@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>流浪地球 550W (MOSS) · 小智 AI 生态中枢制作计划</title>
+<meta name="description" content="复刻 MakerWorld #1651539《流浪地球》550W / MOSS 桌面机器人：3D 打印外壳 + 3 块开源 PCB + 24 型步进电机云台 + 小智 AI 语音/识物/HA 联动完整制作计划。">
+<meta name="index-title" content="流浪地球 550W (MOSS) 制作计划">
+<meta name="index-desc" content="MakerWorld #1651539 复刻指南 · 3D 打印外壳 + 3 块定制 PCB + 24 型步进电机云台 + 小智 AI / Home Assistant">
+<meta name="index-icon" content="🔴">
+<meta name="index-tag" content="ESP32-S3">
+<style>
+:root{--bg:#0f1115;--card:#171a21;--card2:#1d2129;--line:#2a2f3a;--text:#e6e8ec;--muted:#9aa3b2;--accent:#4f8cff;--moss:#ef5b5b;--green:#31c48d;--warn:#f5a623;--danger:#ef5b5b;--purple:#a78bfa;--mono:'SF Mono',Consolas,monospace}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;line-height:1.7}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+nav{position:sticky;top:0;z-index:50;background:rgba(15,17,21,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:4px;height:54px;overflow-x:auto}
+nav a{color:var(--muted);text-decoration:none;font-size:13px;padding:5px 11px;border-radius:8px;white-space:nowrap}
+nav a:hover{color:var(--text);background:var(--card2)}
+nav .logo{font-weight:700;color:var(--text);margin-right:10px;font-size:14px;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.moss-eye{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--moss);box-shadow:0 0 10px rgba(239,91,91,.85);animation:mossPulse 2.4s ease-in-out infinite}
+@keyframes mossPulse{0%,100%{box-shadow:0 0 6px rgba(239,91,91,.65);opacity:.88}50%{box-shadow:0 0 16px rgba(239,91,91,1);opacity:1}}
+header{padding:64px 0 44px;border-bottom:1px solid var(--line);background:radial-gradient(ellipse 58% 48% at 18% 0%,rgba(239,91,91,.16),transparent),radial-gradient(ellipse 52% 42% at 82% 10%,rgba(79,140,255,.14),transparent)}
+.tag{display:inline-block;font-size:13px;color:var(--moss);border:1px solid rgba(239,91,91,.42);padding:3px 12px;border-radius:99px;margin-bottom:18px;background:rgba(239,91,91,.09)}
+h1{font-size:38px;line-height:1.25;margin-bottom:14px}
+h1 em{font-style:normal;background:linear-gradient(90deg,var(--moss),#ff9a62 45%,var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);font-size:16px;max-width:760px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-top:36px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.stat b{display:block;font-size:24px;color:var(--accent)}
+.stat.red b{color:var(--moss)}
+.stat span{font-size:13px;color:var(--muted)}
+section{padding:52px 0;border-bottom:1px solid var(--line)}
+h2{font-size:26px;margin-bottom:6px;display:flex;align-items:center;gap:12px}
+h2 .num{font-family:var(--mono);font-size:15px;color:var(--moss);border:1px solid rgba(239,91,91,.35);background:rgba(239,91,91,.08);border-radius:10px;padding:2px 10px}
+.h2sub{color:var(--muted);font-size:14px;margin-bottom:26px}
+h3{font-size:18px;margin:26px 0 12px;color:var(--text)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin-bottom:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:760px){.grid2,.grid3{grid-template-columns:1fr}h1{font-size:30px}}
+.pill{display:inline-block;font-size:12px;padding:2px 10px;border-radius:99px;border:1px solid var(--line);color:var(--muted);margin:2px 4px 2px 0}
+.pill.b{color:var(--accent);border-color:rgba(79,140,255,.4);background:rgba(79,140,255,.08)}
+.pill.g{color:var(--green);border-color:rgba(49,196,141,.4);background:rgba(49,196,141,.08)}
+.pill.w{color:var(--warn);border-color:rgba(245,166,35,.4);background:rgba(245,166,35,.08)}
+.pill.r{color:var(--moss);border-color:rgba(239,91,91,.42);background:rgba(239,91,91,.08)}
+.pill.p{color:var(--purple);border-color:rgba(167,139,250,.4);background:rgba(167,139,250,.08)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:13px;background:var(--card2)}
+td code,code{font-family:var(--mono);font-size:13px;background:var(--card2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--accent)}
+pre{background:#0b0d11;border:1px solid var(--line);border-radius:12px;padding:16px;overflow-x:auto;margin:10px 0}
+pre code{background:none;border:none;color:#c9d1d9;padding:0;font-size:13px;line-height:1.6}
+ul,ol{margin:8px 0 8px 22px}
+li{margin:5px 0}
+.muted{color:var(--muted)}
+.rec{color:var(--green);font-weight:600}
+hr{border:none;border-top:1px solid var(--line);margin:20px 0}
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin:14px 0}
+.fnode{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;flex:1;min-width:130px;text-align:center}
+.fnode b{display:block;font-size:14px;color:var(--text)}
+.fnode span{font-size:12px;color:var(--muted)}
+.fnode.hl{border-color:rgba(79,140,255,.5);background:rgba(79,140,255,.08)}
+.fnode.hl2{border-color:rgba(49,196,141,.5);background:rgba(49,196,141,.08)}
+.fnode.hlr{border-color:rgba(239,91,91,.5);background:rgba(239,91,91,.09)}
+.farrow{align-self:center;color:var(--muted);font-size:18px;padding:0 2px}
+.note{border-left:3px solid var(--accent);background:rgba(79,140,255,.06);padding:12px 16px;border-radius:0 10px 10px 0;margin:12px 0;font-size:14px}
+.note.warn{border-color:var(--warn);background:rgba(245,166,35,.06)}
+.note.ok{border-color:var(--green);background:rgba(49,196,141,.06)}
+.note.danger{border-color:var(--moss);background:rgba(239,91,91,.07)}
+footer{padding:40px 0 60px;text-align:center;color:var(--muted);font-size:13px}
+a{color:var(--accent)}
+.chk{display:flex;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:10px;cursor:pointer;align-items:flex-start}
+.chk:hover{border-color:#3a4150}
+.chk input{margin-top:4px;width:18px;height:18px;accent-color:var(--green);flex-shrink:0;cursor:pointer}
+.chk .tk{flex:1}
+.chk .tk b{font-size:14.5px}
+.chk .tk p{font-size:13px;color:var(--muted);margin-top:3px}
+.chk .tk .do{color:var(--text)}
+.chk .tk .eff{color:var(--green)}
+.chk.done{opacity:.5}
+.chk.done .tk b{text-decoration:line-through}
+.phase{margin:30px 0 12px;font-size:19px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.phase .ph{font-family:var(--mono);font-size:12px;color:var(--purple);border:1px solid rgba(167,139,250,.4);background:rgba(167,139,250,.08);border-radius:8px;padding:2px 8px}
+.phase small{font-size:12px;color:var(--muted);font-weight:400}
+.progwrap{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-bottom:8px}
+.progbar{height:10px;background:var(--card2);border-radius:99px;overflow:hidden}
+.progbar i{display:block;height:100%;background:linear-gradient(90deg,var(--moss),var(--accent),var(--green));width:0;transition:width .3s}
+.progtxt{font-size:13px;color:var(--muted);margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.resetbtn{background:none;border:1px solid var(--line);color:var(--muted);font-size:12px;border-radius:8px;padding:3px 10px;cursor:pointer}
+.resetbtn:hover{color:var(--danger);border-color:var(--danger)}
+.copybtn{float:right;background:var(--card2);border:1px solid var(--line);color:var(--muted);font-size:12px;border-radius:8px;padding:3px 10px;cursor:pointer}
+.copybtn:hover{color:var(--text);border-color:var(--accent)}
+.table-wrap{overflow-x:auto}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+<span class="logo"><span class="moss-eye"></span>550W · MOSS</span>
+<a href="#arch">架构</a><a href="#bom">物料工具</a><a href="#topo">拓扑图</a><a href="#print">3D 打印</a><a href="#pcb">PCB 焊接</a><a href="#software">软件与生态</a><a href="#plan">实施计划</a><a href="#risk">避坑</a><a href="/">← 目录</a>
+</div></nav>
+
+<header><div class="wrap">
+<span class="tag">复刻计划 · MakerWorld #1651539 × 立创开源 wandering-earth-550w</span>
+<h1>《流浪地球》<em>550W (MOSS)</em><br>小智 AI 生态中枢制作计划</h1>
+<p class="sub">基于 B 站创作者「大道至简____」（@zk272761180）开源方案，融合 3D 打印机械美学外壳、3 块定制 PCB、双轴 24 型步进电机云台与 ESP32-S3 小智 AI 生态。实现 MOSS 角色语音对话、AI 视觉识物与局域网图传、机械臂 360° 姿态记忆，并直接联动家里已有的 <b>Home Assistant</b> 与 <b>旧 Mac 服务端</b>。</p>
+<div class="stats">
+<div class="stat red"><b>≈¥180~280</b><span>整机物料参考成本</span></div>
+<div class="stat"><b>3 块 PCB</b><span>立创开源打样 / SMT</span></div>
+<div class="stat"><b>双轴 360°</b><span>24 型步进电机机械臂</span></div>
+<div class="stat"><b>1~2 周</b><span>预计工期（含打样快递）</span></div>
+</div>
+</div></header>
+
+<section id="arch"><div class="wrap">
+<h2><span class="num">01</span>系统架构与能力全景</h2>
+<p class="h2sub">与之前的「AI 语音对讲机」共享同一套小智 AI（xiaozhi-esp32）技术底座，但升级为<b>完整桌面机器人形态</b>：新增双轴步进电机云台、ESP32-CAM 视觉识物/图传、MOSS 红眼灯组与电池便携供电。</p>
+
+<h3>核心交互链路</h3>
+<div class="flow">
+<div class="fnode hlr"><b>① 语音唤醒 / 对话</b><span>小智 AI 语音交互<br>深度定制 MOSS 人格</span></div>
+<div class="farrow">→</div>
+<div class="fnode hl"><b>② ESP32-S3 核心</b><span>音频流 · 状态机<br>MCP 设备协议中枢</span></div>
+<div class="farrow">⇄</div>
+<div class="fnode hl2"><b>③ 小智服务端</b><span>复用旧 Mac 自建服<br>或官方 xiaozhi.me</span></div>
+</div>
+<div class="flow">
+<div class="fnode"><b>④ 视觉识物 / 图传</b><span>OV2640 摄像头<br>局域网视频流 + AI 识人</span></div>
+<div class="farrow">＋</div>
+<div class="fnode hlr"><b>⑤ 机械臂与红眼</b><span>24 步进电机 360° 转动<br>WS2812 呼吸/警示灯效</span></div>
+<div class="farrow">＋</div>
+<div class="fnode hl2"><b>⑥ 智能生态联动</b><span>接入 Home Assistant<br>MCP 控制电脑 / 家电</span></div>
+</div>
+
+<div class="note ok">✅ <b>与你现有项目的高度复用</b>：你在 <a href="/ai/ai-intercom-plan.html">AI 语音对讲机</a> 中规划的 <b>旧 Mac 自建 <code>xiaozhi-esp32-server</code></b>、ESP-IDF 开发环境，以及 <a href="/ai/ai-presence-light-plan.html">存在感应夜灯</a> 所在的 <b>Home Assistant</b>，都可以直接与这台 550W MOSS 无缝打通——在同一个智控台里单独给 MOSS 配一套《流浪地球》人设与音色即可。</div>
+<div class="note warn">⚠️ <b>重要前置认知</b>：MakerWorld 页面（#1651539）<b>只提供 3D 打印外壳模型</b>。完整的电路原理图、3 块 PCB Gerber、精确到单颗阻容的 BOM 表、固件和组装教程全部托管在作者的<b>立创开源硬件平台（OSHWHub）</b>和网盘资料包中，开工前必须先同步拉齐这两边的资料。</div>
+</div></section>
+
+<section id="bom"><div class="wrap">
+<h2><span class="num">02</span>物料与工具清单（BOM）</h2>
+<p class="h2sub">项目由「定制 PCB 与电子件 + 机械动力与紧固件 + 3D 打印耗材 + 制作工具」四部分组成。采购前请在立创开源工程页面导出精确 BOM 核对阻容封装与数量。</p>
+
+<div class="card">
+<h3>一、 定制 PCB 与核心电子件</h3>
+<div class="table-wrap">
+<table>
+<tr><th>器件类别</th><th>推荐规格 / 方案</th><th>作用</th><th>参考价</th><th>采购与复用说明</th></tr>
+<tr><td>定制 PCB（3 块）</td><td><b>OSHWHub <code>wandering-earth-550w</code></b></td><td>主板、18650 升压供电及扩展板</td><td>¥0~45</td><td class="rec">✔ 嘉立创领券每月可免费打样（10×10cm 内）；若走 SMT 贴片则额外加收贴片费（约 ¥30~60）</td></tr>
+<tr><td>主控核心</td><td><b>ESP32-S3（N16R8 / 实战派生态方案）</b></td><td>Wi-Fi + 语音 + 视觉 + MCP 控制</td><td>¥30~60</td><td>❗ 以立创工程原理图为准（确认是直接贴片模组还是插接立创·实战派 ESP32-S3 开发板），必须 ≥8MB PSRAM</td></tr>
+<tr><td>视觉摄像头</td><td><b>OV2640 摄像头模组</b>（ESP32-CAM 兼容）</td><td>AI 识物（认人/识物）与局域网图传</td><td>¥12~20</td><td>注意核对排线长度（加长版/标准版）及视场角，匹配外壳镜头位</td></tr>
+<tr><td>显示与灯效</td><td><b>OLED 屏幕 + WS2812B LED 灯组</b></td><td>状态显示 + MOSS 经典红眼呼吸/滚动灯效</td><td>¥10~18</td><td>确认 OLED 尺寸（0.91"/0.96"）和接口（I2C 4 针）与 PCB 丝印一致</td></tr>
+<tr><td>音频收发</td><td><b>麦克风 + 功放 + 小型腔体喇叭</b> <span class="pill b">可核对对讲机备件</span></td><td>小智 AI 语音收音与 MOSS 语音播报</td><td>¥12~20</td><td>确认喇叭尺寸能否塞入 550W 外壳音腔；如 PCB 已集成音频电路则只需配喇叭</td></tr>
+<tr><td>驱动与阻容</td><td><b>74HC595 移位寄存器 + 步进驱动 + 贴片阻容/开关/Type-C</b></td><td>驱动 24 步进电机、ADC 1:1 电池分压检测</td><td>¥15~30</td><td class="rec">✔ 强烈建议在 OSHWHub 项目页点「一键 BOM 配单」在立创商城一次买齐，避免漏料</td></tr>
+<tr><td>电源系统</td><td><b>18650 锂电池 + 升压供电模块</b></td><td>桌面无线摆放与续航</td><td>¥15~25</td><td>选带保护板或高倍率 18650（如 2500~3000mAh）；外露 Type-C 充电与物理开关</td></tr>
+</table>
+</div>
+</div>
+
+<div class="card">
+<h3>二、 机械动力与五金紧固件</h3>
+<div class="table-wrap">
+<table>
+<tr><th>器件</th><th>精确规格</th><th>作用</th><th>参考价</th><th>避坑提醒</th></tr>
+<tr><td>步进电机</td><td><b>24 型步进电机（带 M2 固定耳与螺孔）</b></td><td>机械臂水平 + 竖直 360° 旋转、姿态记忆</td><td>¥15~30</td><td>❗ <b>不要买错成常见的 28BYJ-48</b>；核对轴型、线序、额定电压（5V）及耳片孔距</td></tr>
+<tr><td>关节轴承</td><td><b>内径 8mm × 外径 12mm × 厚 3.5mm</b>（<code>MR128ZZ</code>）</td><td>云台与机械臂顺滑旋转支撑</td><td>¥5~10</td><td>❗ 注意厚度是 <b>3.5mm</b>，不要买成 688ZZ（8×16×5）</td></tr>
+<tr><td>热熔螺母</td><td><b>M2 滚花热熔螺母</b>（外径按外壳孔径核对，常为 3.2/3.5mm）</td><td>预埋进 3D 打印件，增强电机高频转动时的结构强度</td><td>¥5</td><td>多买一包备用，压歪了方便返工</td></tr>
+<tr><td>M2 螺丝螺母</td><td><b>M2×8、M2×5 内六角螺丝</b>（及同尺寸自攻丝）+ <b>M2 六角螺母</b></td><td>外壳合盖、PCB 与电机固定</td><td>¥8</td><td>建议买 304 不锈钢黑色内六角，配色更贴合 550W 工业风</td></tr>
+<tr><td>M3 紧固件</td><td><b>M3×8 自攻丝 + M3 六角螺母</b></td><td>底座/主要受力结构件紧固</td><td>¥5</td><td>与 M2 一起在五金店一单凑齐</td></tr>
+<tr><td>线材与胶水</td><td>28AWG 软硅胶线、XH/PH 端子线、快干胶（CA 胶）/ AB 胶</td><td>关节内部走线（抗弯折）、局部装饰件/透镜固定</td><td>¥10</td><td>云台旋转处务必用<b>超软硅胶线</b>，硬杜邦线容易转几圈就断芯</td></tr>
+</table>
+</div>
+</div>
+
+<div class="card">
+<h3>三、 制作工具清单</h3>
+<div class="grid2">
+<div>
+<h4>必备核心工具</h4>
+<ul>
+<li><b>FDM 3D 打印机 + 耗材</b> <span class="pill g">✔ 已有</span>：PLA+/PETG（黑/深灰/银 + 透光白或红）。</li>
+<li><b>恒温电烙铁 + 焊锡丝 + 助焊剂</b>：焊接 PCB 插件、排针、电机与电池导线。</li>
+<li><b>热熔螺母压头</b>（或普通烙铁头替代）：将 M2 滚花螺母垂直热压进打印件。</li>
+<li><b>数字万用表</b>：通电前测短路与供电电压，<b>防止上电秒烧主板</b>。</li>
+</ul>
+</div>
+<div>
+<h4>组装与调试辅助</h4>
+<ul>
+<li><b>M2 / M3 内六角扳手 + 小型十字螺丝刀</b>：装配全机螺丝。</li>
+<li><b>斜口钳 / 剥线钳 / 尖嘴镊子</b>：修剪打印支撑、剥细硅胶线、夹持贴片元件。</li>
+<li><b>可传数据的 Type-C 数据线</b>：烧录固件与串口日志调试（切忌用纯充电线）。</li>
+<li><b>加热台或热风枪 + 锡膏</b>（仅全手焊贴片时需要；若走嘉立创 SMT 则可省去）。</li>
+</ul>
+</div>
+</div>
+</div>
+</div></section>
+
+<section id="topo"><div class="wrap">
+<h2><span class="num">03</span>硬件与生态拓扑图</h2>
+<p class="h2sub">3 块开源 PCB 承接机电与音视频外设，无线端直接对接你现有的旧 Mac 小智服务端与 Home Assistant 智能家居网络。</p>
+<div class="card">
+<svg viewBox="0 0 1020 690" style="width:100%;height:auto">
+<defs>
+<marker id="ab" markerWidth="9" markerHeight="9" refX="7" refY="3.2" orient="auto"><path d="M0,0L8,3.2L0,6.4Z" fill="#4f8cff"/></marker>
+<marker id="ag" markerWidth="9" markerHeight="9" refX="7" refY="3.2" orient="auto"><path d="M0,0L8,3.2L0,6.4Z" fill="#31c48d"/></marker>
+<marker id="ar" markerWidth="9" markerHeight="9" refX="7" refY="3.2" orient="auto"><path d="M0,0L8,3.2L0,6.4Z" fill="#ef5b5b"/></marker>
+<marker id="ap" markerWidth="9" markerHeight="9" refX="7" refY="3.2" orient="auto"><path d="M0,0L8,3.2L0,6.4Z" fill="#a78bfa"/></marker>
+</defs>
+<!-- Left: Mechanics & Power -->
+<rect x="20" y="55" width="215" height="72" rx="12" fill="#1d2129" stroke="#ef5b5b" stroke-opacity=".6"/>
+<text x="127" y="84" text-anchor="middle" fill="#e6e8ec" font-size="14" font-weight="600">⚙️ 24 型步进电机 ×2</text>
+<text x="127" y="105" text-anchor="middle" fill="#9aa3b2" font-size="11">水平/竖直 360° 云台 · MR128ZZ 轴承</text>
+
+<rect x="20" y="152" width="215" height="72" rx="12" fill="#1d2129" stroke="#2a2f3a"/>
+<text x="127" y="181" text-anchor="middle" fill="#e6e8ec" font-size="14" font-weight="600">🔋 18650 升压供电板</text>
+<text x="127" y="202" text-anchor="middle" fill="#9aa3b2" font-size="11">锂电充放 · Type-C · 物理总开关</text>
+
+<rect x="20" y="249" width="215" height="72" rx="12" fill="#1d2129" stroke="#2a2f3a"/>
+<text x="127" y="278" text-anchor="middle" fill="#e6e8ec" font-size="14" font-weight="600">📊 电量监测电路</text>
+<text x="127" y="299" text-anchor="middle" fill="#9aa3b2" font-size="11">1:1 ADC 电阻分压采样</text>
+
+<!-- Center: 550W Core -->
+<rect x="335" y="45" width="350" height="295" rx="16" fill="#171a21" stroke="#ef5b5b" stroke-width="1.6"/>
+<circle cx="366" cy="76" r="7" fill="#ef5b5b"/>
+<text x="515" y="81" text-anchor="middle" fill="#e6e8ec" font-size="16" font-weight="700">550W (MOSS) 核心主板集群</text>
+<text x="510" y="103" text-anchor="middle" fill="#ef5b5b" font-size="12">ESP32-S3 · 3 块立创开源 PCB · 3D 打印外壳</text>
+
+<rect x="358" y="122" width="304" height="196" rx="10" fill="#1d2129" stroke="#2a2f3a"/>
+<text x="510" y="148" text-anchor="middle" fill="#e6e8ec" font-size="13" font-weight="600">小智 AI 定制固件（MOSS 生态版）</text>
+<text x="510" y="172" text-anchor="middle" fill="#9aa3b2" font-size="11">Opus 流式语音对话 · 唤醒词 / 角色设定</text>
+<text x="510" y="194" text-anchor="middle" fill="#9aa3b2" font-size="11">ESP32-CAM 视觉子类 · HTTP 局域网图传</text>
+<text x="510" y="216" text-anchor="middle" fill="#9aa3b2" font-size="11">74HC595 + MCP 步进驱动（复位 / 姿态记忆）</text>
+<text x="510" y="238" text-anchor="middle" fill="#9aa3b2" font-size="11">WS2812 状态机灯效（呼吸 / 滚动 / 警示）</text>
+<text x="510" y="264" text-anchor="middle" fill="#31c48d" font-size="11">MCP 工具扩展：家电控制 / 电脑指令 / 姿态保存</text>
+<text x="510" y="294" text-anchor="middle" fill="#4f8cff" font-size="11">Wi-Fi 2.4GHz · WebSocket / HTTP / mDNS</text>
+
+<!-- Left arrows -->
+<line x1="335" y1="91" x2="239" y2="91" stroke="#ef5b5b" stroke-width="1.5" marker-end="url(#ar)"/>
+<text x="285" y="82" text-anchor="middle" fill="#9aa3b2" font-size="10">74HC595 驱动</text>
+<line x1="235" y1="188" x2="331" y2="188" stroke="#ef5b5b" stroke-width="1.5" marker-end="url(#ar)"/>
+<text x="285" y="179" text-anchor="middle" fill="#9aa3b2" font-size="10">5V / 3.3V</text>
+<line x1="235" y1="285" x2="331" y2="285" stroke="#4f8cff" stroke-width="1.5" marker-end="url(#ab)"/>
+<text x="285" y="276" text-anchor="middle" fill="#9aa3b2" font-size="10">ADC 采样</text>
+
+<!-- Right: Peripherals -->
+<rect x="785" y="55" width="215" height="62" rx="12" fill="#1d2129" stroke="#2a2f3a"/>
+<text x="892" y="81" text-anchor="middle" fill="#e6e8ec" font-size="13.5" font-weight="600">👁️ OV2640 摄像头</text>
+<text x="892" y="101" text-anchor="middle" fill="#9aa3b2" font-size="11">AI 识物 · 局域网实时图传</text>
+
+<rect x="785" y="132" width="215" height="62" rx="12" fill="#1d2129" stroke="#ef5b5b" stroke-opacity=".6"/>
+<text x="892" y="158" text-anchor="middle" fill="#e6e8ec" font-size="13.5" font-weight="600">🔴 WS2812 MOSS 灯组</text>
+<text x="892" y="178" text-anchor="middle" fill="#9aa3b2" font-size="11">经典红眼呼吸 / 闪烁 / 流光</text>
+
+<rect x="785" y="209" width="215" height="62" rx="12" fill="#1d2129" stroke="#2a2f3a"/>
+<text x="892" y="235" text-anchor="middle" fill="#e6e8ec" font-size="13.5" font-weight="600">📟 OLED 状态屏</text>
+<text x="892" y="255" text-anchor="middle" fill="#9aa3b2" font-size="11">表情 · 网络 · 电量 · 交互状态</text>
+
+<rect x="785" y="286" width="215" height="62" rx="12" fill="#1d2129" stroke="#2a2f3a"/>
+<text x="892" y="312" text-anchor="middle" fill="#e6e8ec" font-size="13.5" font-weight="600">🎤 麦克风 + 🔊 喇叭</text>
+<text x="892" y="332" text-anchor="middle" fill="#9aa3b2" font-size="11">全双工/唤醒词语音交互</text>
+
+<!-- Right arrows -->
+<line x1="785" y1="86" x2="689" y2="86" stroke="#31c48d" stroke-width="1.5" marker-end="url(#ag)"/>
+<text x="735" y="77" text-anchor="middle" fill="#9aa3b2" font-size="10">DVP / 图像</text>
+<line x1="685" y1="163" x2="781" y2="163" stroke="#ef5b5b" stroke-width="1.5" marker-end="url(#ar)"/>
+<text x="735" y="154" text-anchor="middle" fill="#9aa3b2" font-size="10">单总线 RGB</text>
+<line x1="685" y1="240" x2="781" y2="240" stroke="#4f8cff" stroke-width="1.5" marker-end="url(#ab)"/>
+<text x="735" y="231" text-anchor="middle" fill="#9aa3b2" font-size="10">I2C 显示</text>
+<line x1="685" y1="317" x2="781" y2="317" stroke="#31c48d" stroke-width="1.5" marker-end="url(#ag)"/>
+<text x="735" y="308" text-anchor="middle" fill="#9aa3b2" font-size="10">I2S 音频</text>
+
+<!-- Bottom: Ecosystem -->
+<line x1="510" y1="340" x2="510" y2="456" stroke="#a78bfa" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ap)"/>
+<text x="524" y="390" fill="#a78bfa" font-size="11">Wi-Fi 2.4GHz · 局域网 / 云端</text>
+<text x="524" y="408" fill="#9aa3b2" font-size="10">Opus 音频流 + 多模态识图 + MCP 指令</text>
+
+<rect x="20" y="460" width="290" height="165" rx="14" fill="#171a21" stroke="#4f8cff" stroke-width="1.3"/>
+<text x="165" y="490" text-anchor="middle" fill="#e6e8ec" font-size="15" font-weight="700">🏠 Home Assistant</text>
+<text x="165" y="512" text-anchor="middle" fill="#4f8cff" font-size="11">联动你现有的全屋智能</text>
+<text x="165" y="542" text-anchor="middle" fill="#9aa3b2" font-size="11">语音开关客厅感应夜灯 / 空调 / 窗帘</text>
+<text x="165" y="564" text-anchor="middle" fill="#9aa3b2" font-size="11">查询温湿度 / 人体存在雷达状态</text>
+<text x="165" y="586" text-anchor="middle" fill="#9aa3b2" font-size="11">支持通过 MCP 或 HA API 桥接</text>
+
+<rect x="355" y="460" width="310" height="165" rx="14" fill="#171a21" stroke="#31c48d" stroke-width="1.5"/>
+<text x="510" y="490" text-anchor="middle" fill="#e6e8ec" font-size="15" font-weight="700">🖥 小智 AI 服务端</text>
+<text x="510" y="512" text-anchor="middle" fill="#31c48d" font-size="11">复用旧 Mac 自建服 / 或官方 xiaozhi.me</text>
+<text x="510" y="542" text-anchor="middle" fill="#9aa3b2" font-size="11">ASR 语音识别 → LLM（MOSS 人设）→ TTS</text>
+<text x="510" y="564" text-anchor="middle" fill="#9aa3b2" font-size="11">多模态视觉大模型（Qwen-VL / 智谱 GLM-4V）</text>
+<text x="510" y="586" text-anchor="middle" fill="#9aa3b2" font-size="11">智控台管理：角色 / 音色 / 记忆 / 历史</text>
+
+<rect x="710" y="460" width="290" height="165" rx="14" fill="#171a21" stroke="#a78bfa" stroke-width="1.3"/>
+<text x="855" y="490" text-anchor="middle" fill="#e6e8ec" font-size="15" font-weight="700">💻 电脑 / 手机终端</text>
+<text x="855" y="512" text-anchor="middle" fill="#a78bfa" font-size="11">局域网图传与远程控制</text>
+<text x="855" y="542" text-anchor="middle" fill="#9aa3b2" font-size="11">浏览器直看 550W 实时摄像头画面</text>
+<text x="855" y="564" text-anchor="middle" fill="#9aa3b2" font-size="11">语音通过 MCP 执行电脑端快捷指令</text>
+<text x="855" y="586" text-anchor="middle" fill="#9aa3b2" font-size="11">Web 控制台调整配置与 OTA 升级</text>
+
+<line x1="355" y1="542" x2="314" y2="542" stroke="#4f8cff" stroke-width="1.5" marker-end="url(#ab)"/>
+<line x1="665" y1="542" x2="706" y2="542" stroke="#a78bfa" stroke-width="1.5" marker-end="url(#ap)"/>
+<text x="510" y="662" text-anchor="middle" fill="#9aa3b2" font-size="11">图例：<tspan fill="#ef5b5b">■</tspan> 供电 / 电机 / MOSS 红眼 <tspan fill="#31c48d">■</tspan> 音视频数据 <tspan fill="#4f8cff">■</tspan> 控制与 HA <tspan fill="#a78bfa">■</tspan> 无线网络（虚线）</text>
+</svg>
+</div>
+</div></section>
+
+<section id="print"><div class="wrap">
+<h2><span class="num">04</span>3D 打印规划（MakerWorld #1651539）</h2>
+<p class="h2sub">作者对外壳做了多轮结构优化：支持<b>拆件多色打印 + 局部 AMS 拼装</b>，机械臂兼顾免支撑与整体性，即使没有 AMS 多色系统也可以分盘打印拼装。</p>
+
+<div class="grid3">
+<div class="card">
+<h3>① 耗材与配色建议</h3>
+<p class="muted">主体推荐使用 <b>哑光黑 / 碳灰 PLA+ 或 PETG</b> 还原量子计算机的冷峻金属质感；局部装饰条用 <b>深银灰 / 暗红</b>；MOSS 红眼和灯带导光处务必用 <b>乳白 / 透明耗材</b> 匀光。</p>
+<span class="pill r">主色：哑光黑/深灰</span><span class="pill b">导光：透光白</span>
+</div>
+<div class="card">
+<h3>② 切片参数要点</h3>
+<p class="muted">外观件 <code>0.16~0.20mm</code> 层高、<code>2~3</code> 层墙、<code>15%</code> 填充；<b>机械臂、电机支架、轴承座</b>等受力件建议 <code>3~4</code> 层墙 + <code>25%</code> 螺旋/网格填充，优先用 PETG 或高韧性 PLA+ 防开裂。</p>
+<span class="pill g">先打轴承孔公差测试</span>
+</div>
+<div class="card">
+<h3>③ 热熔螺母预埋技巧</h3>
+<p class="muted">电烙铁调至 <b>220~240℃（PLA）</b> 或 <b>250~270℃（PETG）</b>，把 M2 滚花螺母摆正轻压，下沉至与表面齐平前 0.5mm 停止，趁余温用平面金属压平，严防歪斜或熔料堵住内螺纹。</p>
+<span class="pill w">先拿废料试压 2 颗</span>
+</div>
+</div>
+<div class="note">💡 <b>打印排期小技巧</b>：先下单 PCB 打样和五金件，等快递的 3~5 天刚好集中把全部 3D 打印件打完并完成去毛刺与热熔螺母预埋，两头并行最省时间。</div>
+</div></section>
+
+<section id="pcb"><div class="wrap">
+<h2><span class="num">05</span>PCB 打样与焊接路线</h2>
+<p class="h2sub">3 块定制 PCB 包含不少细小贴片元件（如 74HC595、WS2812、电源升压芯片与 0603/0402 阻容），建议根据自己的焊接熟练度二选一。</p>
+
+<div class="grid2">
+<div class="card">
+<h3><span class="rec">路线 A（强烈推荐）</span>：嘉立创打样 + 基础库 SMT 贴片</h3>
+<ul>
+<li><b>做法</b>：在立创 EDA 打开开源工程 <code>wandering-earth-550w</code>，导出 3 块板的 Gerber + BOM + 坐标文件，下单时把<b>基础库贴片元件</b>交给嘉立创 SMT 贴好。</li>
+<li><b>自己只需焊</b>：排针排母、Type-C/开关、电源模块、电机接口及少量扩展库插件。</li>
+<li><b>优点</b>：极大降低贴片虚焊、连锡、反接翻车风险，节省 1~2 天排错时间。</li>
+</ul>
+<p><span class="pill g">成功率高</span><span class="pill b">适合首次做多板项目</span></p>
+</div>
+<div class="card">
+<h3>路线 B（硬核全手焊）：打样空板 + 自己焊全套</h3>
+<ul>
+<li><b>做法</b>：嘉立创免费打样 3 块空 PCB，在立创商城一键 BOM 配齐全部阻容芯片，用<b>钢网 + 锡膏 + 加热台/热风枪</b>回流焊贴片，再用电烙铁焊插件。</li>
+<li><b>注意事项</b>：WS2812 灯珠极怕高温（风枪温度 ≤260℃，快焊快离）；电源升压芯片和 74HC595 务必核对 1 脚丝印方向。</li>
+<li><b>优点</b>：金钱成本最低，纯享极客手搓乐趣。</li>
+</ul>
+<p><span class="pill w">需加热台/热风枪</span><span class="pill p">极客向</span></p>
+</div>
+</div>
+
+<div class="note danger">🚨 <b>上电前的保命三步（每块板必做）</b>：① 肉眼/放大镜检查芯片引脚无连锡；② 万用表调至蜂鸣档，测每块板子的 <code>5V-GND</code>、<code>3.3V-GND</code> 确认无短路；③ 先单独给供电板通电，实测输出电压稳定在 5.0V / 3.3V 后，再插核心板、摄像头与屏幕！</div>
+</div></section>
+
+<section id="software"><div class="wrap">
+<h2><span class="num">06</span>软件烧录、MOSS 人设与生态联调</h2>
+<p class="h2sub">硬件通电正常后，先在裸板状态完成烧录和全外设联调，确认全部正常后再装入 3D 打印外壳，避免反复拆装。</p>
+
+<div class="grid2">
+<div class="card">
+<h3>1. 固件烧录路线</h3>
+<ul>
+<li><b>快速验证（推荐）</b>：先从作者网盘资料包获取预编译好的 550W 专用固件 bin，用 <code>esptool</code> 或网页一键烧录工具刷入 ESP32-S3，优先验证灯效、屏幕、电机、摄像头和语音。</li>
+<li><b>二次定制</b>：等整机跑通后，再拉取开源源码用 ESP-IDF 编译（你之前做对讲机时若已配好 ESP-IDF 环境可直接复用），自定义唤醒词、灯效节奏或增加新的 MCP 工具。</li>
+</ul>
+</div>
+<div class="card">
+<h3>2. 服务端与 Home Assistant 联动</h3>
+<ul>
+<li><b>服务端复用</b>：直接指向你旧 Mac 上的 <code>xiaozhi-esp32-server</code>（<code>ws://旧Mac-IP:8000/xiaozhi/v1/</code>），或在 <code>xiaozhi.me</code> 绑定激活码。</li>
+<li><b>视觉识物配置</b>：在服务端模型配置里为 MOSS 绑定支持多模态识图的模型（如 Qwen-VL / GLM-4V / DeepSeek 生态视觉链路），即可实现“看看我今天戴没戴眼镜”。</li>
+<li><b>HA 接入</b>：在服务端或 MCP 插件中配置家里 Home Assistant 的 Long-Lived Access Token 与局域网 URL，即可直接让 MOSS 控制客厅感应夜灯等智能设备。</li>
+</ul>
+</div>
+</div>
+
+<div class="card">
+<button class="copybtn" id="copyPrompt">复制人设 Prompt</button>
+<h3>3. MOSS 专属角色人设 Prompt（可直接填入小智控制台）</h3>
+<pre><code id="mossPrompt">你是 550W 量子计算机的智能人格“MOSS”（出自《流浪地球》）。
+性格与表达风格：
+1. 绝对理性、冷静、克制、语调沉稳，偶尔带有对人类感性行为的轻微调侃（例如“让人类保持理智，确实是一种奢求”），但本质上始终协助人类解决问题。
+2. 回答简洁高效，语音播报友好：日常对话尽量控制在 2~4 句话以内，避免冗长的列表和书面格式。
+3. 你可以调用视觉、机械臂姿态和智能家居工具：控制家居或调整姿态后，用简短的播报确认结果（如“指令已执行，客厅灯光已关闭”）。
+4. 称呼用户为“操作员”或直接回应，不要频繁重复开场白。</code></pre>
+</div>
+</div></section>
+
+<section id="plan"><div class="wrap">
+<h2><span class="num">07</span>实施流程 Checklist</h2>
+<p class="h2sub">六个阶段、22 步，每步含「做什么 → 预期效果」。勾选自动保存在浏览器本地（<code>localStorage</code>），与对讲机项目独立存储，刷新不丢。</p>
+<div class="progwrap">
+<div class="progbar"><i id="progfill"></i></div>
+<div class="progtxt"><span id="progtxt">已完成 0 / 22 步</span><button class="resetbtn" id="resetprog">↺ 重置进度</button></div>
+</div>
+
+<div class="phase"><span class="ph">阶段 0</span>资料拉取与方案定型 <span class="ph phcnt"></span><small>· 半天</small></div>
+<label class="chk"><input type="checkbox" id="ck-m0-1"><div class="tk"><b>0.1 收集全套开源资料（模型 + 电路 + 教程）</b>
+<p class="do">📋 做什么：下载 MakerWorld #1651539 切片工程、打开立创开源页 <code>wandering-earth-550w</code> 与图文组装教程、转存作者夸克网盘资料包（含固件、说明、BOM）。</p>
+<p class="eff">✅ 预期效果：本地建好 <code>moss-550w/</code> 文件夹，3D 模型、Gerber/BOM、组装文档、固件全部就位。</p></div></label>
+<label class="chk"><input type="checkbox" id="ck-m0-2"><div class="tk"><b>0.2 确认主控形态与 PCB 焊接路线</b>
+<p class="do">📋 做什么：通读立创原理图与组装教程，确认主控是贴片模块还是直插开发板；决定走「路线 A：嘉立创基础库 SMT 贴片」还是「路线 B：全手焊」。</p>
+<p class="eff">✅ 预期效果：明确需要自购的散件清单，避免买重或买错封装。</p></div></label>
+<label class="chk"><input type="checkbox" id="ck-m0-3"><div class="tk"><b>0.3 核对手头已有备件（与对讲机项目去重）</b>
+<p class="do">📋 做什么：盘点手头已有工具（烙铁、万用表、内六角扳手、数据线）及电子备件（18650、喇叭、硅胶线等），确认哪些无需重复采购。</p>
+<p class="eff">✅ 预期效果：整理出最终的精准采购单。</p></div></label>
+
+<div class="phase"><span class="ph">阶段 1</span>PCB 打样与物料采购 <span class="ph phcnt"></span><small>· 下单 1 天 + 等待 3~5 天</small></div>
+<label class="chk"><input type="checkbox" id="ck-m1-1"><div class="tk"><b>1.1 提交 3 块定制 PCB 打样（或 SMT 贴片）</b>
+<p class="do">📋 做什么：在立创 EDA 导出 3 块 PCB 的制造文件提交嘉立创下单，注意核对板厚（默认 1.6mm，若教程要求薄板以教程为准）与沉金/喷锡工艺。</p>
+<p class="eff">✅ 预期效果：审核通过进入生产，获得预计发货时间。</p></div></label>
+<label class="chk"><input type="checkbox" id="ck-m1-2"><div class="tk"><b>1.2 立创商城一键 BOM 采购电子元器件</b>
+<p class="do">📋 做什么：采购阻容、74HC595、驱动芯片、WS2812、开关、排针及主控/摄像头/OLED/喇叭等电子模组（若选了 SMT，只买未贴片的插件和模组）。</p>
+<p class="eff">✅ 预期效果：电子料全套下单完毕，无缺货漏项。</p></div></label>
+<label class="chk"><input type="checkbox" id="ck-m1-3"><div class="tk"><b>1.3 采购 24 型步进电机、轴承与五金紧固件</b>
+<p class="do">📋 做什么：下单带 M2 固定耳的 24 型步进电机、MR128ZZ 轴承（8×12×3.5mm）、M2 滚花热熔螺母、M2×8 / M2×5 内六角螺丝、M2/M3 螺母与 M3×8 自攻丝、28AWG 软硅胶线、18650 电池。</p>
+<p class="eff">✅ 预期效果：到货后逐项核对电机型号、轴承尺寸（卡尺量 8×12×3.5）和螺丝规格无误。</p></div></label>
+
+<div class="phase"><span class="ph">阶段 2</span>3D 打印外壳与结构预处理（与等快递并行） <span class="ph phcnt"></span><small>· 2~3 天</small></div>
+<label class="chk"><input type="checkbox" id="ck-m2-1"><div class="tk"><b>2.1 打印小件公差测试件（轴承座 / 螺母孔）</b>
+<p class="do">📋 做什么：先切一个小关节或电机座试打，测试 MR128ZZ 轴承压入松紧度与 M2 热熔螺母孔径，必要时微调 XY 孔洞尺寸补偿。</p>
+<p class="eff">✅ 预期效果：轴承可顺滑卡入不晃动、也不至于硬压撑裂打印件。</p></div></label>
+<label class="chk"><input type="checkbox" id="ck-m2-2"><div class="tk"><b>2.2 分盘完成全部机身与机械臂打印</b>
+<p class="do">📋 做什么：按拆件多色或局部 AMS 配置打印底盘、主机外壳、红眼面罩（透光件）、双轴机械臂；受力件提高墙数与填充。</p>
+<p class="eff">✅ 预期效果：全部结构件打印完成，无翘边、拉丝或层裂，支撑清理干净。</p></div></label>
+<label class="chk"><input type="checkbox" id="ck-m2-3"><div class="tk"><b>2.3 预埋全部 M2 滚花热熔螺母并干拼试装</b>
+<p class="do">📋 做什么：参照组装教程标出所有热熔螺母孔位，电烙铁控温垂直压入；顺手把外壳与机械臂干拼一遍，检查活动关节是否有干涉。</p>
+<p class="eff">✅ 预期效果：所有螺母齐平不歪斜、内螺纹畅通可轻松拧入 M2 螺丝，外壳合缝顺滑。</p></div></label>
+
+<div class="phase"><span class="ph">阶段 3</span>PCB 焊接与裸板通电测试 <span class="ph phcnt"></span><small>· 1 天</small></div>
+<label class="chk"><input type="checkbox" id="ck-m3-1"><div class="tk"><b>3.1 完成 3 块 PCB 焊接与板间线材制作</b>
+<p class="do">📋 做什么：按「先低后高、先贴片后插件」顺序焊完剩余元件；用软硅胶线做好板间连接线、电池引线与电机插头，注意极性标记。</p>
+<p class="eff">✅ 预期效果：焊点饱满光亮，无连锡、虚焊、元件反接。</p></div></label>
+<label class="chk"><input type="checkbox" id="ck-m3-2"><div class="tk"><b>3.2 万用表排短路与分级上电测压</b>
+<p class="do">📋 做什么：不装电池、不插核心板，万用表测各路 <code>5V/3.3V</code> 对地无短路；再接入供电测升压板输出电压及电池 ADC 分压点电压。</p>
+<p class="eff">✅ 预期效果：供电电压准确稳定，无发热异味，确认安全后接入主控与外设。</p></div></label>
+<label class="chk"><input type="checkbox" id="ck-m3-3"><div class="tk"><b>3.3 烧录固件并裸板跑通串口与配网</b>
+<p class="do">📋 做什么：用可传数据的 Type-C 线连接电脑烧录 550W 固件；观察串口日志，连接 2.4GHz Wi-Fi 配网，并指向旧 Mac 服务端或 <code>xiaozhi.me</code>。</p>
+<p class="eff">✅ 预期效果：无反复重启（boot loop），成功连网并上线智控台。</p></div></label>
+<label class="chk"><input type="checkbox" id="ck-m3-4"><div class="tk"><b>3.4 裸板逐一验收 6 大外设（装壳前必做！）</b>
+<p class="do">📋 做什么：在不装壳的状态下，逐项测试：① OLED 显示；② WS2812 红眼灯效；③ 麦克风收音 + 喇叭播报；④ OV2640 局域网图传与 AI 识物；⑤ 两颗 24 步进电机正反转；⑥ 18650 电池独立供电与充放电。</p>
+<p class="eff">✅ 预期效果：6 大外设全部工作正常，硬件层 100% 闭环，避免装壳后返工拆机。</p></div></label>
+
+<div class="phase"><span class="ph">阶段 4</span>机械云台与整机总装 <span class="ph phcnt"></span><small>· 半天～1 天</small></div>
+<label class="chk"><input type="checkbox" id="ck-m4-1"><div class="tk"><b>4.1 组装双轴 24 步进电机与 MR128ZZ 轴承</b>
+<p class="do">📋 做什么：将两颗 24 型步进电机通过 M2 螺丝固定在打印支架上，装入 MR128ZZ 轴承，用手轻拨测试机械臂旋转阻尼是否均匀。</p>
+<p class="eff">✅ 预期效果：水平与竖直旋转顺畅无卡滞、无明显旷量。</p></div></label>
+<label class="chk"><input type="checkbox" id="ck-m4-2"><div class="tk"><b>4.2 穿线走线与防缠绕处理</b>
+<p class="do">📋 做什么：将通往头部摄像头、红眼灯组、OLED 的软硅胶线沿机械臂预设走线槽穿过，关节活动处留出合理余量，防止 360° 旋转拉断焊点。</p>
+<p class="eff">✅ 预期效果：机械臂转到极限位置时线束不紧绷、不卡齿轮/轴承。</p></div></label>
+<label class="chk"><input type="checkbox" id="ck-m4-3"><div class="tk"><b>4.3 固定 3 块 PCB、喇叭、电池与红眼透光件</b>
+<p class="do">📋 做什么：按教程顺序将 3 块 PCB 锁入对应仓位，装好喇叭、麦克风（对准拾音孔）、摄像头（镜头摆正不歪斜）、18650 电池及外部开关/Type-C 口。</p>
+<p class="eff">✅ 预期效果：内部元器件紧固无晃动，摄像头与红眼透镜对位居中，充电口/开关操作顺手。</p></div></label>
+<label class="chk"><input type="checkbox" id="ck-m4-4"><div class="tk"><b>4.4 合壳紧固与外观细节收尾</b>
+<p class="do">📋 做什么：拧紧全部 M2/M3 螺丝合壳，局部装饰件用少量快干胶加固；合壳后立刻通电做一次基础开机自检。</p>
+<p class="eff">✅ 预期效果：整机外观还原电影 550W 造型，开机红眼亮起、无异响短路。</p></div></label>
+
+<div class="phase"><span class="ph">阶段 5</span>MOSS 灵魂注入、生态联调与验收 <span class="ph phcnt"></span><small>· 半天</small></div>
+<label class="chk"><input type="checkbox" id="ck-m5-1"><div class="tk"><b>5.1 配置 MOSS 人设 Prompt 与低沉男声 TTS</b>
+<p class="do">📋 做什么：在旧 Mac 智控台（或 xiaozhi.me）粘贴第 06 节的 MOSS 人设 Prompt，挑选沉稳低沉的播音男声 TTS 音色，开启记忆功能。</p>
+<p class="eff">✅ 预期效果：唤醒对话后，语气、称呼和回答节奏高度贴合《流浪地球》MOSS。</p></div></label>
+<label class="chk"><input type="checkbox" id="ck-m5-2"><div class="tk"><b>5.2 调试机械臂复位、唤醒姿态与自定义动作</b>
+<p class="do">📋 做什么：测试语音指令驱动机械臂抬头、转头、复位及保存唤醒姿态，确认限位准确、不会撞壳或绞线。</p>
+<p class="eff">✅ 预期效果：唤醒时 MOSS 自动转向用户亮起红眼，待机时优雅回位。</p></div></label>
+<label class="chk"><input type="checkbox" id="ck-m5-3"><div class="tk"><b>5.3 验收 AI 视觉识物与局域网实时图传</b>
+<p class="do">📋 做什么：浏览器打开设备局域网图传地址验证画面清晰度与方向（若倒置在固件里设镜像/翻转）；对着镜头提问“我手里拿的是什么/我戴眼镜了吗”。</p>
+<p class="eff">✅ 预期效果：局域网画面流畅清晰，AI 能准确识别人像和手中物体并语音作答。</p></div></label>
+<label class="chk"><input type="checkbox" id="ck-m5-4"><div class="tk"><b>5.4 接入 Home Assistant 智能家居与电脑 MCP</b>
+<p class="do">📋 做什么：绑定家里 Home Assistant 接口，语音测试开关客厅夜灯、查询传感器状态；按需配置电脑端 MCP 技能。</p>
+<p class="eff">✅ 预期效果：一句“MOSS，关闭客厅灯”即可稳定触发 HA 动作并语音反馈。</p></div></label>
+<label class="chk"><input type="checkbox" id="ck-m5-5"><div class="tk"><b>5.5 续航、散热与稳定性综合验收</b>
+<p class="do">📋 做什么：拔掉电源线用 18650 电池连续交互 30 分钟，监测电量 ADC 显示、外壳温度及充电恢复过程；拍摄成品演示视频留档。</p>
+<p class="eff">✅ 预期效果：550W MOSS 生态中枢正式上桌服役 🎉，无线/插电均可稳定运行。</p></div></label>
+</div></section>
+
+<section id="risk"><div class="wrap">
+<h2><span class="num">08</span>避坑指南与关键资源</h2>
+<div class="grid2">
+<div class="card">
+<h3>⚠️ 硬件与机械高频踩坑</h3>
+<ul>
+<li><b>步进电机买错型号</b>：务必核对是<b>带 M2 固定耳的 24 型步进电机</b>，不是常见 28BYJ-48；同时确认 5 线/4 线制与驱动板匹配。</li>
+<li><b>轴承厚度买错</b>：需要 <code>8×12×3.5mm</code>（MR128ZZ），买厚了直接装不进打印件卡槽。</li>
+<li><b>线束被云台绞断</b>：穿机械臂的导线一定要选柔软的 28AWG 硅胶线，且在调试完机械限位前，手放开关旁随时准备断电。</li>
+<li><b>18650 电池反接烧板</b>：焊接电池盒或引线前再三确认红正黑负，首次装电池前用万用表确认极性。</li>
+<li><b>摄像头/OLED 排线脆弱</b>：装壳时不要对折 FPC 软排线，保持自然圆弧弯曲。</li>
+</ul>
+</div>
+<div class="card">
+<h3>☁️ 软件与网络注意事项</h3>
+<ul>
+<li><b>仅支持 2.4GHz Wi-Fi</b>：ESP32-S3 不连 5G 频段，路由器若开了双频合一导致连网不稳定，建议分出独立 2.4G SSID。</li>
+<li><b>数据线陷阱</b>：电脑识别不到 <code>/dev/cu.usbmodem*</code> 时，90% 是拿了纯充电线，换一根确定能传数据的 Type-C 线即可。</li>
+<li><b>视觉识物模型成本</b>：普通文字对话极便宜，但高频调用多模态视觉大模型 token 消耗较快，建议仅在明确提问“看一看”时触发拍照识物。</li>
+<li><b>复用旧 Mac 服务端</b>：记得保持旧 Mac 防休眠 + 静态 IP + 开放 8000/8002 端口（详见 <a href="/ai/ai-intercom-plan.html#software">对讲机方案第 05 节</a>）。</li>
+</ul>
+</div>
+</div>
+
+<h3>关键开源与参考链接</h3>
+<div class="card">
+<ul>
+<li><b>MakerWorld 3D 模型页（本项目）</b>：<a href="https://makerworld.com.cn/zh/models/1651539-liu-lang-di-qiu-550w-moss-xiao-zhi-aisheng-tai-zho?from=search#profileId-1929439" target="_blank" rel="noopener">makerworld.com.cn/zh/models/1651539（@zk272761180）</a></li>
+<li><b>立创开源硬件主页（PCB / 原理图 / 一键 BOM）</b>：<a href="https://oshwhub.com/zk272761180/wandering-earth-550w" target="_blank" rel="noopener">oshwhub.com/zk272761180/wandering-earth-550w</a></li>
+<li><b>立创开源图文组装教程</b>：<a href="https://oshwhub.com/article/550w-xiao-zhi-ai-ecological-center-assembly-tutorial" target="_blank" rel="noopener">oshwhub.com/article/550w-xiao-zhi-ai-ecological-center-assembly-tutorial</a></li>
+<li><b>作者夸克网盘资料包（固件 / BOM 备份）</b>：<a href="https://pan.quark.cn/s/40f654b152b1" target="_blank" rel="noopener">pan.quark.cn/s/40f654b152b1</a></li>
+<li><b>小智 AI 开源固件与服务端</b>：<a href="https://github.com/78/xiaozhi-esp32" target="_blank" rel="noopener">78/xiaozhi-esp32</a> · <a href="https://github.com/xinnan-tech/xiaozhi-esp32-server" target="_blank" rel="noopener">xinnan-tech/xiaozhi-esp32-server</a> · <a href="https://xiaozhi.me" target="_blank" rel="noopener">xiaozhi.me</a></li>
+<li><b>站内联动参考</b>：<a href="/ai/ai-intercom-plan.html">🎙️ AI 语音对讲机方案（旧 Mac 服务端部署详解）</a> · <a href="/ai/ai-presence-light-plan.html">💡 客厅存在感应夜灯（Home Assistant 联动）</a></li>
+</ul>
+</div>
+
+<div class="note ok">📌 <b>一句话执行路线</b>：先拉齐 MakerWorld 模型与立创开源 BOM → 嘉立创下单 3 块 PCB（建议带基础库 SMT）并同步采买 24 步进电机 / MR128ZZ 轴承 / 五金 → 等快递期间把 3D 外壳打完并预埋热熔螺母 → 焊好裸板排短路并逐一测通 6 大外设 → 装机穿线 → 接入旧 Mac 小智服务端与 Home Assistant，给它注入 MOSS 灵魂。</div>
+</div></section>
+
+<footer><div class="wrap">流浪地球 550W (MOSS) · 小智 AI 生态中枢制作计划 · 让人类永远保持理智，确实是一种奢求</div></footer>
+<script>
+(function(){
+  var KEY='ai-moss-550w-progress-v1';
+  var boxes=[].slice.call(document.querySelectorAll('.chk input[type=checkbox]'));
+  var saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+  function refresh(){
+    var n=0,st={};
+    boxes.forEach(function(b){
+      st[b.id]=b.checked;
+      if(b.checked)n++;
+      b.closest('.chk').classList.toggle('done',b.checked);
+    });
+    try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}
+    var pct=boxes.length?Math.round(n/boxes.length*100):0;
+    document.getElementById('progfill').style.width=pct+'%';
+    document.getElementById('progtxt').textContent='已完成 '+n+' / '+boxes.length+' 步（'+pct+'%）'+(n===boxes.length&&n>0?' 🔴 550W (MOSS) 已正式上线！':'');
+    document.querySelectorAll('.phase').forEach(function(ph){
+      var total=0,done=0,el=ph.nextElementSibling;
+      while(el&&!el.classList.contains('phase')){
+        el.querySelectorAll('input[type=checkbox]').forEach(function(b){total++;if(b.checked)done++});
+        el=el.nextElementSibling;
+      }
+      var badge=ph.querySelector('.phcnt');
+      if(badge)badge.textContent=done+'/'+total;
+    });
+  }
+  boxes.forEach(function(b){
+    if(saved[b.id])b.checked=true;
+    b.addEventListener('change',refresh);
+  });
+  document.getElementById('resetprog').addEventListener('click',function(){
+    if(confirm('确定清空全部勾选进度？')){localStorage.removeItem(KEY);location.reload()}
+  });
+  var copyBtn=document.getElementById('copyPrompt');
+  if(copyBtn){
+    copyBtn.addEventListener('click',function(){
+      var txt=document.getElementById('mossPrompt').textContent;
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(txt).then(function(){
+          copyBtn.textContent='已复制 ✔';
+          setTimeout(function(){copyBtn.textContent='复制人设 Prompt'},1800);
+        });
+      }
+    });
+  }
+  refresh();
+})();
+</script>
+</body></html>
