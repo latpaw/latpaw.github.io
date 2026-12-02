@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>创客焊接与造物入门指南 · 3D 打印 × 电路板 DIY 互动手册</title>
+<meta name="description" content="给零基础新手的电子焊接与 3D 打印机电配合实战指南：涵盖电烙铁选购、五步焊接动画、焊点显微镜诊断、热熔螺母公差计算，以及小智 AI 与流浪地球 550W MOSS 制作全流程。">
+<meta name="index-title" content="创客焊接与造物入门指南">
+<meta name="index-desc" content="零基础电子焊接 + 3D 打印外壳机电配合互动手册 · 焊点显微镜、热熔螺母公差计算器、小智 AI 与 MOSS 实战指南">
+<meta name="index-icon" content="⚡">
+<meta name="index-tag" content="Hardware DIY">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0e14'/%3E%3Cpath d='M18 5L8 18h7l-1 9 10-13h-7l1-9z' fill='%23f59e0b'/%3E%3C/svg%3E">
+<script>
+(() => {
+  try {
+    const t = localStorage.getItem('latpaw-theme');
+    if (t === 'light') document.documentElement.dataset.theme = 'light';
+  } catch {}
+})();
+</script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="read-progress" id="readProgress" aria-hidden="true"></div>
+<div class="backdrop" aria-hidden="true"></div>
+
+<!-- Top Navigation -->
+<nav>
+  <div class="wrap">
+    <a class="nav-logo" href="#top">
+      <span class="logo-dot"></span>
+      <span>焊接与造物</span>
+      <span class="hide-sm" style="color:var(--muted);font-weight:500">· Maker Lab</span>
+    </a>
+    <div class="nav-links" aria-label="章节导航">
+      <a href="#basics">原理与动作</a>
+      <a href="#tools">工具避坑</a>
+      <a href="#glossary">耗材百科</a>
+      <a href="#skills">实操技法</a>
+      <a href="#defects">焊点医院</a>
+      <a href="#game">🎮 焊接游戏</a>
+      <a href="#print3d">3D打印配合</a>
+      <a href="#projects">小智&amp;MOSS</a>
+      <a href="#safety">安全排错</a>
+      <a href="#checklist">7天通关</a>
+    </div>
+    <div class="nav-actions">
+      <button class="icon-btn" id="themeToggle" type="button" title="切换明暗主题" aria-label="切换明暗主题">
+        <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+        </svg>
+      </button>
+      <a class="icon-btn" href="/">← 目录</a>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero -->
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <span class="badge">ZERO-TO-MAKER · 电子焊接 × 3D 打印机电配合手册</span>
+        <h1>从零拿起电烙铁，<br>造出你的 <em>小智 AI 与 MOSS</em></h1>
+        <p class="hero-sub">专为<strong>没摸过电烙铁的 DIY 爱好者</strong>打造。用直观剖面动画、交互式焊点显微镜、热熔螺母公差计算器与避坑清单，帮你打通「<strong>买工具 → 焊稳电路板 → 3D 打印严丝合缝外壳 → 点亮智能小硬件</strong>」的完整闭环。</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#game">🎮 动手试焊小智 / MOSS →</a>
+          <a class="btn btn-secondary" href="#basics">5 秒焊接模拟</a>
+          <a class="btn btn-secondary" href="#print3d">热熔螺母与 3D 公差</a>
+        </div>
+        <div class="stats">
+          <div class="stat"><b>¥165+</b><span>新手不踩坑起步价</span></div>
+          <div class="stat pcb"><b>6 个</b><span>互动实验 + 焊接游戏</span></div>
+          <div class="stat blue"><b>330℃</b><span>有铅黄金作业温度</span></div>
+          <div class="stat"><b>7 天</b><span>零基础出师路径</span></div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="hero-visual-head">
+          <span>WORKBENCH // ESP32-S3 + PLA SHELL</span>
+          <span class="live-pill"><i></i>330℃ READY</span>
+        </div>
+        <div id="heroBenchSlot"></div>
+        <div class="hero-visual-foot">
+          <span>C245 K-TIP · Sn63/Pb37</span>
+          <span>M2 HEAT-SET INSERTS</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- =========================================================
+     SECTION 01 · 核心原理与 5 秒黄金动作
+     ========================================================= -->
+<section id="basics">
+  <div class="wrap">
+    <h2><span class="num">01</span>3 分钟建立正确认知：焊接不是“抹胶水”</h2>
+    <p class="h2sub">90% 的新手第一次焊出“圆滚滚的锡球”或根本挂不上锡，根源只有一个——<strong>把焊锡当成了热熔胶</strong>。先理解底层的冶金原理，手感瞬间开窍。</p>
+
+    <div class="grid3">
+      <div class="card card-compact">
+        <h3>🔥 1. 本质是“金属浸润”</h3>
+        <p class="muted">焊锡熔化后并不是“粘”在铜表面，而是在高温下与铜焊盘、元件引脚发生微米级扩散，生成一层极牢固的<strong>铜锡合金层（IMC）</strong>。<strong>前提是：焊盘和引脚自己必须先烫热</strong>，液态锡才会主动铺开！</p>
+        <span class="pill amber">不能只烫锡丝</span><span class="pill green">要同时烫两块金属</span>
+      </div>
+      <div class="card card-compact">
+        <h3>✨ 2. 助焊剂是“隐藏外挂”</h3>
+        <p class="muted">空气中铜和锡表面都有肉眼看不见的氧化膜，液态锡根本沾不上去。<strong>松香 / 免洗助焊膏</strong>受热瞬间溶解氧化层、降低液态锡表面张力，让焊锡听话地流向焊盘。<strong>哪里焊不顺、哪里拉尖，点一点助焊剂立刻丝滑！</strong></p>
+        <span class="pill blue">焊锡丝内自带松香芯</span><span class="pill">补焊需额外加助焊膏</span>
+      </div>
+      <div class="card card-compact">
+        <h3>⏱️ 3. 黄金 3~5 秒节拍</h3>
+        <p class="muted">好焊点讲究“快准稳”：接触预热 <code>1~1.5s</code> → 送锡浸润 <code>1s</code> → 先撤锡丝再撤烙铁 → 静止冷却 <code>2s</code>。时间太短会冷焊，停留超过 <code>6~8s</code> 则助焊剂烧干、甚至把 PCB 铜箔焊盘烤脱胶！</p>
+        <span class="pill green">稳住别抖</span><span class="pill red">别拿嘴猛吹冷却</span>
+      </div>
+    </div>
+
+    <!-- INTERACTIVE LAB 1 -->
+    <div class="lab-panel">
+      <div class="lab-header">
+        <div class="lab-title"><span class="lab-badge">INTERACTIVE LAB 01</span>黄金 5 步焊接剖面模拟器</div>
+        <span class="small-muted">点击右侧步骤或播放节奏，观察烙铁、焊盘、锡丝与凹面火山口的形成</span>
+      </div>
+      <div class="lab-body">
+        <div class="sim-grid">
+          <div class="sim-stage">
+            <div id="simSvgStage"></div>
+            <div class="sim-hud">
+              <span>节拍：<strong id="simTime">0.0s → 1.5s</strong></span>
+              <span>热状态：<strong id="simTemp">焊盘升至 ~310℃</strong></span>
+            </div>
+            <div class="sim-explain" id="simExplain"></div>
+          </div>
+
+          <div class="sim-controls">
+            <button type="button" class="step-btn active" data-step="0">
+              <span class="step-num">1</span>
+              <div><strong>双接触预热（1~1.5 秒）</strong><span>烙铁头 45° 同时贴紧焊盘与引脚</span></div>
+            </button>
+            <button type="button" class="step-btn" data-step="1">
+              <span class="step-num">2</span>
+              <div><strong>对侧送锡（1 秒）</strong><span>焊锡丝贴到引脚与焊盘夹角处，而非怼烙铁尖</span></div>
+            </button>
+            <button type="button" class="step-btn" data-step="2">
+              <span class="step-num">3</span>
+              <div><strong>毛细浸润成火山口（0.5 秒）</strong><span>焊锡铺满焊盘、呈光亮微凹弧面立刻停止送锡</span></div>
+            </button>
+            <button type="button" class="step-btn" data-step="3">
+              <span class="step-num">4</span>
+              <div><strong>先撤走焊锡丝</strong><span>烙铁暂留 0.3 秒平滑收口，防止锡丝粘死在板上</span></div>
+            </button>
+            <button type="button" class="step-btn" data-step="4">
+              <span class="step-num">5</span>
+              <div><strong>后撤烙铁 · 静止 2 秒</strong><span>顺引脚提起，手绝对不能抖，等合金凝固变硬</span></div>
+            </button>
+            <div class="sim-playbar">
+              <button type="button" class="play-btn" id="simPlayBtn">▶ 演示完整 5 秒标准节奏</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SECTION 02 · 新手工具与耗材避坑指南
+     ========================================================= -->
+<section id="tools">
+  <div class="wrap">
+    <h2><span class="num">02</span>工具与耗材避坑：少花冤枉钱，体验直接拉满</h2>
+    <p class="h2sub">现在已经 2026 年了，<strong>请彻底远离 20 块钱一根的木柄外热式/老式 907 烙铁</strong>！现代智能恒温一体芯烙铁只要百元出头，能让新手少走 90% 的劝退弯路。</p>
+
+    <h3>一、核心发热芯怎么选？（T12 vs C210 vs C245）</h3>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>发热芯规格</th><th>功率与热容量</th><th>手感与升温</th><th>最适合干什么</th><th>新手购买建议</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>C245</b> <span class="pill green">全能首选</span></td>
+              <td>70W~130W · 热容极大</td>
+              <td>握距短、3~5 秒化锡，焊大地线/粗线毫无压力</td>
+              <td>小智 AI / MOSS 多板、排针、电源粗线、贴片、3D 热熔螺母通吃</td>
+              <td><b>预算允许直接一步到位！</b>容错率最高，用十年不后悔</td>
+            </tr>
+            <tr>
+              <td><b>T12</b> <span class="pill amber">国民性价比</span></td>
+              <td>65W~75W · 热容中等</td>
+              <td>握距略长，8~12 秒化锡，发热芯 ¥15 一根极便宜</td>
+              <td>普通洞洞板、ESP32 开发板排针、偶尔维修小家电</td>
+              <td>预算卡在 ¥150 内时的经典选择，皮实耐造</td>
+            </tr>
+            <tr>
+              <td><b>C210</b> <span class="pill blue">微焊精修</span></td>
+              <td>35W~50W · 热容偏小</td>
+              <td>笔身极细轻如钢笔，3 秒极速升温</td>
+              <td>手机主板、0402/0201 超微贴片、无人机细排线</td>
+              <td><b>不建议做唯一主力！</b>焊电源座、粗线和接地脚容易“刮痧”化不开锡</td>
+            </tr>
+            <tr>
+              <td><b>老式外热式 / 907</b> <span class="pill red">避坑淘汰</span></td>
+              <td>升温慢、温漂极大</td>
+              <td>2 分钟才热、容易干烧发黑氧化</td>
+              <td>仅适合应急烫塑料洞</td>
+              <td><b>千万别买！</b>极易把新手劝退、烫坏 PCB 焊盘</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note">💡 <b>桌面焊台 vs PD 快充便携烙铁？</b> 常在固定书桌折腾首选<b>桌面焊台</b>（带自动休眠座，放回就降温护烙铁头、硅胶手柄线轻软不拽手）；桌面空间紧张或常带出门选 <b>100W PD 便携烙铁</b>（搭配一条软硅胶 Type-C 线 + 65W/100W 氮化镓充电头即可起飞）。</div>
+    </div>
+
+    <!-- INTERACTIVE LAB 2 -->
+    <div class="lab-panel">
+      <div class="lab-header">
+        <div class="lab-title"><span class="lab-badge">INTERACTIVE LAB 02</span>新手工具梯度配置器（按预算直接抄作业）</div>
+        <span class="small-muted">切换档位查看完整清单与选购避坑理由</span>
+      </div>
+      <div class="lab-body">
+        <div class="seg-tabs">
+          <button type="button" class="seg-btn" data-tier="entry">🥉 入门尝鲜（~¥165）</button>
+          <button type="button" class="seg-btn active" data-tier="maker">🥈 创客黄金档（~¥340 · 推荐）</button>
+          <button type="button" class="seg-btn" data-tier="pro">🥇 进阶贴片档（~¥620）</button>
+        </div>
+        <div class="kit-summary">
+          <div>
+            <strong id="kitTitle" style="font-size:16px"></strong>
+            <p class="muted" id="kitDesc" style="margin-top:3px"></p>
+          </div>
+          <div class="kit-price" id="kitPrice"></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th style="width:120px">类别</th><th>推荐规格与买法</th><th style="width:95px">参考价</th><th>为什么这么选（避坑点）</th></tr>
+            </thead>
+            <tbody id="kitTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <h3>二、烙铁头形状图鉴：为什么老手劝你别一上来就用“特尖头”？</h3>
+    <div class="grid3">
+      <div class="tip-card">
+        <div class="tip-svg-box" data-tip-svg="K"></div>
+        <h4>K 刀头 <span class="pill green">★★★★★ 万能神头</span></h4>
+        <p>形状像小刀。<b>尖端能点焊小电容，侧面能躺着拖焊多脚芯片，刀刃能轻松化开大面积地线</b>。一把烙铁只留一个头就选它！</p>
+      </div>
+      <div class="tip-card">
+        <div class="tip-svg-box" data-tip-svg="BC"></div>
+        <h4>BC / C 马蹄头 <span class="pill green">★★★★★ 排针神器</span></h4>
+        <p>斜切圆柱面，天然自带小凹槽能存一点锡。焊 ESP32 的 2.54mm 排针、拖焊 74HC595 芯片、给硅胶线挂锡极其顺手。</p>
+      </div>
+      <div class="tip-card">
+        <div class="tip-svg-box" data-tip-svg="B"></div>
+        <h4>B 圆锥头 <span class="pill blue">★★★★☆ 常规通用</span></h4>
+        <p>圆润的圆锥尖，各个方向都能下刀，适合常规直插电阻、电容、按钮等单点焊接。</p>
+      </div>
+      <div class="tip-card">
+        <div class="tip-svg-box" data-tip-svg="I"></div>
+        <h4>I 特尖头 <span class="pill red">★★☆☆☆ 新手陷阱</span></h4>
+        <p>很多新手以为“越尖越好焊精细件”，其实尖端极细、<b>热量根本传不到尖尖上</b>，极易氧化不沾锡！只做显微缝隙补焊用。</p>
+      </div>
+      <div class="tip-card">
+        <div class="tip-svg-box" data-tip-svg="INSERT"></div>
+        <h4>热熔螺母阶梯压头 <span class="pill amber">★★★★★ 3D 打印必备</span></h4>
+        <p>带细导向圆柱尖，套入 M2/M3 铜螺母内孔自动定心，把螺母笔直压进 3D 打印壳，永不歪斜、不毁原装焊锡头！</p>
+      </div>
+      <div class="tip-card" style="justify-content:center;background:var(--copper-soft);border-color:rgba(245,158,11,.35)">
+        <h4>🛡️ 烙铁头延寿 10 倍口诀</h4>
+        <p style="color:var(--text)"><b>“干活擦净，关机厚挂锡！”</b><br>每次准备放下休眠或关机断电前，务必给烙铁头裹上一层亮晶晶的新焊锡再断电。这层锡能隔绝氧气防止发黑“烧死”，一根好头能用 3~5 年！</p>
+      </div>
+    </div>
+
+    <h3>三、焊锡丝与助焊剂 4 大天坑（买错直接毁板）</h3>
+    <div class="grid2">
+      <div class="card card-compact">
+        <h4>✅ 焊锡丝怎么选</h4>
+        <ul>
+          <li><b>新手强烈选「63/37 有铅共晶锡丝」</b>：熔点仅 <code>183℃</code>，从固态直接变液态没有糊状半凝固区，焊点天生银亮饱满、不易虚焊。（日常 DIY 极少量使用，不进嘴、焊后洗手完全安全）</li>
+          <li><b>环保无铅选「SAC305」</b>：熔点 <code>217℃</code>，烙铁需调高 30℃ 左右，焊点冷却后呈正常哑光银灰。</li>
+          <li><b>线径选 <code>0.8mm</code></b>：粗细最百搭；焊精细贴片可另备一卷 <code>0.5mm</code>。</li>
+          <li><b>❌ 直接扔掉买烙铁白送的小卷杂牌锡</b>，也别买网红吹嘘的“低温万能焊铝锡”（一掰就碎）。</li>
+        </ul>
+      </div>
+      <div class="card card-compact">
+        <h4>✅ 助焊剂怎么选</h4>
+        <ul>
+          <li><b>首选「天然松香」或「免洗针筒助焊膏（如 NC-559 / RMA-223 正品）」</b>：温和无腐蚀、流动性好，焊完用棉签蘸无水酒精一擦就干干净净。</li>
+          <li><b>❌ 严禁使用「强酸性焊锡膏 / 五金焊油」焊电路板！</b>那些几块钱一大盒、气味刺鼻的焊油是焊铁皮水管的，带导电腐蚀性，一周内就能让你的 ESP32 铜线发绿霉断！</li>
+          <li><b>清洁用黄铜丝球</b>：轻轻戳几下就能刮掉黑渣，还不像滴水海绵那样急剧降温导致镀层开裂。</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         GLOSSARY: 焊接耗材与周边神器大百科（吸锡带 / 洗板水 / 12 样必备好物）
+         ========================================================= -->
+    <div id="glossary" class="glossary-anchor">
+      <h3>四、焊接耗材与周边神器大百科（吸锡带、洗板水等 12 样好物用法全解）</h3>
+      <p class="muted" style="margin-bottom:14px">除了电烙铁和焊锡丝，老手工作台上常备的那些“吸锡带、洗板水、金手指胶带、低温锡、蓝丁胶”到底都是干嘛的、怎么用才不翻车？一次科普透彻。</p>
+
+      <!-- Confused Pairs Callout -->
+      <div class="grid2" style="margin-bottom:16px">
+        <div class="card card-compact" style="border-color:rgba(245,158,11,.38)">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
+            <h4 style="margin:0">⚠️ 最容易买混①：助焊膏 vs 焊锡膏</h4>
+            <span class="pill amber">一字之差 · 完全不同</span>
+          </div>
+          <ul>
+            <li><b>助焊膏（Flux Paste）</b>：淡黄半透明啫喱，<b>不含任何金属锡！</b>作用是除氧化、让焊锡丝滑流动，拖焊芯片、解连锡、补焊必备。</li>
+            <li><b>焊锡膏（Solder Paste）</b>：深灰色像水泥糊一样，<b>里面是微米级锡粉 + 助焊剂</b>，配合钢网 + 加热台/热风枪做 SMT 贴片回流焊用的！手焊排针千万别买错它。</li>
+          </ul>
+        </div>
+        <div class="card card-compact" style="border-color:rgba(96,165,250,.38)">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
+            <h4 style="margin:0">⚠️ 最容易买混②：洗板水 vs 无水酒精</h4>
+            <span class="pill blue">日常 DIY 优先 99% IPA</span>
+          </div>
+          <ul>
+            <li><b>环保洗板水（PCB Cleaner）</b>：去重度松香污渍极快，但部分强效款气味大、<b>会腐蚀发白 ABS / 光固化树脂外壳与屏幕涂层</b>。</li>
+            <li><b>99% 异丙醇（IPA）或 99.7% 无水乙醇</b>：气味温和、挥发快无水渍、对绝大多数塑料安全，日常清理小智/MOSS 板子首选！（<b>别用 75% 医用酒精</b>，含 25% 水易留白霜和氧化）</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Interactive Glossary Panel -->
+      <div class="lab-panel">
+        <div class="lab-header">
+          <div class="lab-title"><span class="lab-badge">ENCYCLOPEDIA</span>焊接耗材与神器图鉴（12 样）</div>
+          <span class="small-muted" id="glossaryCount">显示 12 / 12 项 · 点击分类快速筛选</span>
+        </div>
+        <div class="lab-body">
+          <div class="glossary-bar">
+            <div class="chip-group" id="glossaryFilters">
+              <button type="button" class="choice-chip active" data-gcat="all">全部 (12)</button>
+              <button type="button" class="choice-chip" data-gcat="desolder">拆焊返修 (3)</button>
+              <button type="button" class="choice-chip" data-gcat="clean">助焊与清洁 (4)</button>
+              <button type="button" class="choice-chip" data-gcat="assist">固定与绝缘 (3)</button>
+              <button type="button" class="choice-chip" data-gcat="repair">贴片与修补 (2)</button>
+            </div>
+            <input type="search" id="glossarySearch" class="glossary-search" placeholder="搜索：吸锡带、洗板水、蓝丁胶…" aria-label="搜索焊接耗材与工具">
+          </div>
+          <div class="glossary-grid" id="glossaryGrid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SECTION 03 · 实战焊接技法与智能温度速查
+     ========================================================= -->
+<section id="skills">
+  <div class="wrap">
+    <h2><span class="num">03</span>核心实战技法 &amp; 智能温度速查器</h2>
+    <p class="h2sub">掌握下面这 6 招，你就能拿下 95% 的开源硬件（从 ESP32 开发板、音频功放模块到立创定制 PCB）。</p>
+
+    <!-- INTERACTIVE LAB 3 -->
+    <div class="lab-panel">
+      <div class="lab-header">
+        <div class="lab-title"><span class="lab-badge">INTERACTIVE LAB 03</span>智能温度与工况速查器</div>
+        <span class="small-muted">选择你的焊锡种类与当前操作场景，立即获取推荐温度与手法要点</span>
+      </div>
+      <div class="lab-body">
+        <div class="advisor-controls">
+          <div>
+            <span class="ctrl-label">1. 你手上的焊锡丝类型</span>
+            <div class="chip-group">
+              <button type="button" class="choice-chip active" data-solder="leaded">63/37 有铅（新手推荐）</button>
+              <button type="button" class="choice-chip" data-solder="leadfree">SAC305 无铅</button>
+              <button type="button" class="choice-chip" data-solder="lowmelt">138℃ 低温锡（拆焊）</button>
+            </div>
+          </div>
+          <div>
+            <span class="ctrl-label">2. 当前作业场景</span>
+            <div class="chip-group">
+              <button type="button" class="choice-chip active" data-scene="header">排针 / 直插元件</button>
+              <button type="button" class="choice-chip" data-scene="gnd">大面积 GND / 粗线</button>
+              <button type="button" class="choice-chip" data-scene="smd">0603 贴片 / SOP 芯片</button>
+              <button type="button" class="choice-chip" data-scene="sensitive">WS2812 / Type-C / 硅麦</button>
+              <button type="button" class="choice-chip" data-scene="desolder">吸锡带拆焊返修</button>
+              <button type="button" class="choice-chip" data-scene="insert_pla">PLA 热熔螺母</button>
+              <button type="button" class="choice-chip" data-scene="insert_petg">PETG 热熔螺母</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="advisor-result">
+          <div class="temp-dial">
+            <div class="temp-val" id="advTemp">320~340℃</div>
+            <div class="temp-sub" id="advMelt">熔点 183℃ · 新手首选</div>
+            <div class="temp-bar-track"><div class="temp-bar-fill" id="advBar" style="width:65%"></div></div>
+          </div>
+          <div>
+            <div class="advisor-meta">
+              <div class="advisor-kv"><small>推荐烙铁头</small><strong id="advTip">K 刀头 / BC2</strong></div>
+              <div class="advisor-kv"><small>单点加热时长</small><strong id="advDwell">2 ~ 3 秒</strong></div>
+              <div class="advisor-kv"><small>模式 / 焊料</small><strong id="advAlloy">63/37 有铅共晶</strong></div>
+            </div>
+            <p class="advisor-tip" id="advNote"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card card-compact">
+        <h3>① 排针防焊歪秘籍（小智 / ESP32 必用）</h3>
+        <ol>
+          <li>把排针直接插在<b>面包板</b>（或配套排母）上当治具，再把开发板扣上去，天然保证 90° 垂直！</li>
+          <li><b>先只点焊最两端的 2 颗引脚</b>（千万别直接全焊完）。</li>
+          <li>拿起板子目视检查排针有没有倾斜：若歪了，单手扶正排针、烙铁轻轻重烫那 1 颗定位脚瞬间就摆正了。</li>
+          <li>确认笔直后，按 5 秒节拍一口气焊完剩余所有引脚。</li>
+        </ol>
+      </div>
+
+      <div class="card card-compact">
+        <h3>② 硅胶线对接 &amp; 挂锡手法</h3>
+        <ol>
+          <li><b>铁律：两根线对接前，先把热缩管套进其中一根线并推远！</b>（忘套热缩管是每个创客的必经社死瞬间）</li>
+          <li>剥开 <code>3~4mm</code> 铜丝、顺时针拧紧，烙铁头贴紧铜丝 + 送锡<b>预先挂一层薄锡</b>（Tinning），焊盘也预先上一小坨锡。</li>
+          <li>镊子夹住挂好锡的线头压在焊盘上，烙铁轻按 <code>1.5s</code> 融合即撤，拉扯一下确认牢固。</li>
+          <li>推回热缩管，用热风枪（或打火机外焰快速扫过）收紧绝缘。</li>
+        </ol>
+      </div>
+
+      <div class="card card-compact">
+        <h3>③ 贴片阻容（0805/0603）与多脚芯片拖焊</h3>
+        <ul>
+          <li><b>阻容“一端定位法”</b>：先在其中一个空焊盘上挂一点锡 → 左手镊子夹元件平放 → 右手烙铁融化那端锡把元件粘平 → 放开镊子焊死另一端 → 最后回头补焊第一端。</li>
+          <li><b>SOP-8/16 芯片（如 MOSS 用的 74HC595）</b>：先对角定住 2 脚防错位 → 整排引脚涂上一层免洗助焊膏 → K 刀头/马蹄头沾少量锡，<b>沿着引脚排匀速轻轻拖过去</b>！表面张力会自动把锡精准分给每一根脚，丝毫不连锡！</li>
+        </ul>
+      </div>
+
+      <div class="card card-compact">
+        <h3>④ 怕热娇气器件防护（WS2812 / INMP441）</h3>
+        <ul>
+          <li><b>WS2812B 彩灯（MOSS 红眼）</b>：本体是塑料封装，最忌高温久烤！温度降到 <code>290~300℃</code>，焊完一脚停顿 3 秒散热再焊对角脚。</li>
+          <li><b>INMP441 硅麦</b>：底部或顶部有极细微的拾音孔，焊接时<b>严禁让液态松香或洗板水灌进拾音孔</b>，否则麦克风膜片粘死直接无声！</li>
+          <li><b>注意极性丝印</b>：芯片缺口/圆点对准 PCB 1 脚；二极管横杠、LED 缺角/短脚均为负极，焊前双人核对两遍。</li>
+        </ul>
+      </div>
+
+      <div class="card card-compact">
+        <h3>⑤ 拆焊返修：吸锡带 + 反直觉“加锡法”</h3>
+        <ul>
+          <li><b>焊点死活化不开？先补一点新锡！</b> 旧焊点（尤其是工厂无铅锡）表面氧化导热极差，补一丁点 63/37 有铅新锡（或 138℃ 低温锡）瞬间拉低熔点、热传导暴增！</li>
+          <li><b>吸锡带正确撤离</b>：吸锡带压在焊点上 → 带少量锡的宽头烙铁压住吸锡带 → 看到编织铜网变银吸满锡后，<b>烙铁与吸锡带必须同时提起来</b>！严禁先拿烙铁留下吸锡带，冷却粘死后硬扯直接撕飞焊盘！</li>
+        </ul>
+      </div>
+
+      <div class="card card-compact">
+        <h3>⑥ 终极保底：焊盘真掉了怎么救？</h3>
+        <ul>
+          <li>别慌！PCB 只是表面一层铜皮脱胶，电路完全能救回。</li>
+          <li>顺着掉焊盘原本连接的那条浅绿色走线，用美工刀片<b>极轻地刮掉 3mm 绿色阻焊油</b>，露出闪亮紫铜。</li>
+          <li>给露出的铜线上锡，用细漆包线（或剪下的电阻脚）焊一段<b>飞线</b>直连元件引脚。</li>
+          <li>通电测试无误后，点一滴 UV 固化绿油或热熔胶固定防扯断。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SECTION 04 · 焊点诊断医院（交互显微镜）
+     ========================================================= -->
+<section id="defects">
+  <div class="wrap">
+    <h2><span class="num">04</span>焊点诊断医院：一眼识别 8 种常见焊点</h2>
+    <p class="h2sub">焊完一块板子别急着插电！先对照下面这个剖面显微镜自检一遍，能帮你揪出 95% 的虚焊与短路隐患。</p>
+
+    <!-- INTERACTIVE LAB 4 -->
+    <div class="lab-panel">
+      <div class="lab-header">
+        <div class="lab-title"><span class="lab-badge">INTERACTIVE LAB 04</span>焊点显微镜诊断器</div>
+        <span class="small-muted">点击下方任意一种焊点形态，查看剖面图、成因与一招修复方案</span>
+      </div>
+      <div class="lab-body">
+        <div class="defect-grid" id="defectGrid"></div>
+        <div class="defect-detail">
+          <div class="microscope-box" id="defectSvgSlot"></div>
+          <div class="defect-info">
+            <h4 id="defectTitle"></h4>
+            <div class="diag-block"><b>👁️ 肉眼特征（怎么看出来）</b><span id="defectLook"></span></div>
+            <div class="diag-block"><b>🔍 翻车原因（为什么会这样）</b><span id="defectCause"></span></div>
+            <div class="diag-block fix"><b>🛠️ 一招急救（怎么完美修好）</b><span id="defectFix"></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     INTERACTIVE MINI-GAME · 创客焊台大挑战（小智 & MOSS 硬件试焊）
+     ========================================================= -->
+<section id="game">
+  <div class="wrap">
+    <h2><span class="num">PLAY</span>创客焊台大挑战：亲手试焊「小智」与「MOSS」小硬件</h2>
+    <p class="h2sub">光看不练假把式！在这里调好焊台温度，鼠标或手指<strong>按住焊盘加热，在绿色黄金区间松手</strong>，体验焊接小智硅麦、功放板、怕热的 MOSS 红眼灯环以及 3D 打印外壳热熔螺母——最后按下通电自检点亮你的作品！</p>
+
+    <div class="lab-panel game-panel">
+      <div class="lab-header">
+        <div class="lab-title"><span class="lab-badge" style="color:var(--copper);background:var(--copper-soft);border-color:rgba(245,158,11,.4)">MINI GAME</span>电子工作台模拟挑战（4 关真实硬件）</div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span class="game-hud-pill">完成度 <b id="gamePadProg">0 / 6</b></span>
+          <span class="game-hud-pill amber">得分 <b id="gameScore">0</b></span>
+          <button type="button" class="resetbtn" id="gameSoundBtn">🔊 音效开</button>
+        </div>
+      </div>
+
+      <div class="lab-body">
+        <!-- 4 Hardware Level Selector -->
+        <div class="seg-tabs game-levels" style="margin-bottom:14px">
+          <button type="button" class="seg-btn active" data-glevel="0">① 🎙️ 小智 INMP441 硅麦</button>
+          <button type="button" class="seg-btn" data-glevel="1">② 🔊 小智 MAX98357 功放</button>
+          <button type="button" class="seg-btn" data-glevel="2">③ 🔴 MOSS 红眼灯板</button>
+          <button type="button" class="seg-btn" data-glevel="3">④ 🔩 3D 外壳 M2 热熔螺母</button>
+        </div>
+
+        <p class="game-mission" id="gameMissionText"></p>
+
+        <div class="game-layout">
+          <!-- Left: Interactive Canvas Workbench -->
+          <div class="game-canvas-wrap">
+            <canvas id="solderGameCanvas" aria-label="创客焊接交互小游戏画布"></canvas>
+            <div class="game-feedback" id="gameFeedback" data-kind="info"></div>
+          </div>
+
+          <!-- Right: Digital Soldering Station Console -->
+          <aside class="game-console">
+            <div class="station-box">
+              <div class="station-head">
+                <span>数显恒温焊台 (C245)</span>
+                <strong id="gameTempVal" class="station-temp">330℃</strong>
+              </div>
+              <input type="range" id="gameTempSlider" min="180" max="420" step="5" value="330" aria-label="调节电烙铁温度">
+              <div class="station-scale"><span>180℃ (PLA)</span><span>300℃ (LED)</span><span>420℃</span></div>
+              <p class="station-hint" id="gameTempHint"></p>
+            </div>
+
+            <div class="station-box">
+              <span class="ctrl-label" style="margin-bottom:8px">手头工具（快捷键 1 / 2 / 3）</span>
+              <div class="tool-stack">
+                <button type="button" class="gtool-btn active" data-gtool="iron">
+                  <b>🔥 1. 电烙铁 + 锡丝</b>
+                  <span>按住焊盘加热至绿区松手</span>
+                </button>
+                <button type="button" class="gtool-btn" data-gtool="flux">
+                  <b>🍯 2. 免洗助焊膏</b>
+                  <span>点击焊盘涂抹，拓宽完美绿区</span>
+                </button>
+                <button type="button" class="gtool-btn" data-gtool="wick">
+                  <b>🧶 3. 吸锡带（返修）</b>
+                  <span>按住连锡/虚焊/多锡焊盘清干净</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="game-actions">
+              <button type="button" class="btn-power" id="gamePowerBtn">⚡ 上电保命检查 &amp; 点亮！</button>
+              <button type="button" class="btn-reset-lv" id="gameResetBtn">↺ 重置本关</button>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SECTION 05 · 3D 打印 × 电路板黄金配合法则
+     ========================================================= -->
+<section id="print3d">
+  <div class="wrap">
+    <h2><span class="num">05</span>3D 打印 × 电路板黄金配合法则（机电融合）</h2>
+    <p class="h2sub">把裸露的电路板塞进自己打印的精致外壳里，才是 DIY 最上头的瞬间！这一章把 3D 打印机和电烙铁的跨界配合秘籍一次讲透。</p>
+
+    <h3>一、电烙铁的隐藏神技：预埋热熔铜螺母（Heat-Set Inserts）</h3>
+    <p class="muted" style="margin-bottom:14px">在 PLA/PETG 外壳上直接拧自攻螺丝，拆装两次就会滑丝开裂；用 3D 打印留孔 + 电烙铁把带滚花的黄铜螺母热熔压入，就能获得<strong>堪比工业模具、可反复拆装上百次</strong>的金属螺纹！</p>
+
+    <!-- INTERACTIVE LAB 5 -->
+    <div class="lab-panel">
+      <div class="lab-header">
+        <div class="lab-title"><span class="lab-badge">INTERACTIVE LAB 05</span>热熔铜螺母孔径与烙铁温度计算器</div>
+        <span class="small-muted">选择螺母规格与打印耗材，获取精确建模孔径与电烙铁温度</span>
+      </div>
+      <div class="lab-body">
+        <div class="calc-layout">
+          <div>
+            <span class="ctrl-label">1. 选择铜螺母规格</span>
+            <div class="chip-group" style="margin-bottom:14px">
+              <button type="button" class="choice-chip active" data-insert="M2">M2（小智/MOSS主力）</button>
+              <button type="button" class="choice-chip" data-insert="M2_5">M2.5（开发板孔）</button>
+              <button type="button" class="choice-chip" data-insert="M3">M3（标准通用）</button>
+              <button type="button" class="choice-chip" data-insert="M4">M4（云台/底座）</button>
+            </div>
+
+            <span class="ctrl-label">2. 选择 3D 打印耗材</span>
+            <div class="chip-group">
+              <button type="button" class="choice-chip active" data-filament="PLA">PLA / PLA+</button>
+              <button type="button" class="choice-chip" data-filament="PETG">PETG</button>
+              <button type="button" class="choice-chip" data-filament="ABS">ABS / ASA</button>
+            </div>
+
+            <div class="calc-metrics">
+              <div class="metric-box"><small>CAD 建议建模孔径</small><strong id="calcHole">Ø 3.05 mm</strong></div>
+              <div class="metric-box warm"><small>电烙铁推荐温度</small><strong id="calcTemp">195~215℃</strong></div>
+              <div class="metric-box"><small>螺丝柱最小壁厚</small><strong id="calcWall">≥ 1.2 mm</strong></div>
+              <div class="metric-box"><small>预留孔深（防顶底）</small><strong id="calcDepth">螺母高 +0.6 mm</strong></div>
+            </div>
+
+            <div class="note ok" id="calcNote" style="margin-top:14px"></div>
+          </div>
+
+          <div class="microscope-box" id="calcSvgSlot"></div>
+        </div>
+      </div>
+    </div>
+
+    <h3>二、机电装配 6 条血泪公差（照着做一次合盖！）</h3>
+    <div class="grid3">
+      <div class="card card-compact">
+        <h4>📐 1. 先定定位孔 + 留足间隙</h4>
+        <p class="muted">FDM 打印机受挤出膨胀影响，尺寸绝不能画“零公差”。<b>PCB 边缘与外壳内壁单边至少留 <code>+0.25~0.35mm</code></b>；上下壳止口卡扣留 <code>+0.15~0.20mm</code>；切片软件中把圆孔的「水平孔洞补偿」设为 <code>+0.1mm</code>。</p>
+      </div>
+      <div class="card card-compact">
+        <h4>🔌 2. Type-C 开孔防“插不到底”</h4>
+        <p class="muted">Type-C 金属头宽 8.3×2.5mm，但数据线橡胶护套粗得多！外壳开孔至少留到 <b><code>9.2×3.4mm</code></b>（甚至外扩倒角），且<b>接口附近壁厚局部减薄到 <code>1.0~1.2mm</code></b>，否则粗编织快充线直接卡在门外。</p>
+      </div>
+      <div class="card card-compact">
+        <h4>🎤 3. 麦克风防“声学短路”</h4>
+        <p class="muted">小智/MOSS 语音唤醒不灵，80% 是外壳漏声！外壳拾音孔开 <b><code>Ø1.5~2.0mm</code></b>，并与 INMP441 进音孔 100% 对正，中间用一圈 <b>3M 泡棉胶密封声道</b>，彻底隔绝机身内部的喇叭回声。</p>
+      </div>
+      <div class="card card-compact">
+        <h4>🔊 4. 喇叭音腔要气密+厚壁</h4>
+        <p class="muted">没音腔的喇叭听起来像破蚊子！优先直接买带密封塑胶音腔的 <code>4Ω 3W</code> 腔体喇叭；若自己打印音腔，壁厚做到 <b><code>2.5~3.0mm</code></b> 防共振，并在内壁涂一层 UV 胶/AB 胶封住层纹微漏气。</p>
+      </div>
+      <div class="card card-compact">
+        <h4>🧵 5. 硅胶线走线槽与接插件</h4>
+        <p class="muted">特软硅胶线虽然耐烫不怕烙铁碰，但外皮偏粗！PCB 背面/侧边必须预留 <b><code>3~4mm</code> 理线空间</b>，防止合盖压断焊盘。模块间尽量用 <b><code>JST-PH2.0 / XH2.54</code></b> 插头而非全焊死，以后拆修省十倍心！</p>
+      </div>
+      <div class="card card-compact">
+        <h4>✂️ 6. 5 分钟“局部试配切片”大法</h4>
+        <p class="muted">千万别花 6 小时打完整个外壳才发现 Type-C 偏了 1mm！在 Bambu Studio / PrusaSlicer 里用<b>切割工具只截取接口+定位柱那一小块</b>，10 分钟花 3 克料试装无误后，再全盘打印！</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>三、DIY 常用硅胶线线径（AWG）速查表</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>线径规格</th><th>外径参考</th><th>安全载流</th><th>典型 DIY 用途（小智 / MOSS）</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>28 AWG</code></td><td>≈ 1.2 mm</td><td>≤ 1.0 A</td><td>I2C 屏幕（OLED）、I2S 麦克风（INMP441）、按钮、WS2812 信号线</td></tr>
+            <tr><td><code>24 AWG</code> <span class="pill green">最常用</span></td><td>≈ 1.6 mm</td><td>≤ 2.5 A</td><td>5V/3.3V 板间供电、MAX98357A 喇叭线、24 型步进电机驱动线</td></tr>
+            <tr><td><code>20~22 AWG</code></td><td>≈ 1.8~2.1 mm</td><td>≤ 4~6 A</td><td>18650 电池总电源线、多舵机/大电流升压主板干线</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- INTERACTIVE EXPLODED VIEW -->
+    <div class="explode-wrap">
+      <div class="explode-head">
+        <div>
+          <strong style="font-size:15.5px">📦 3D 打印 × 焊接硬件五层装配爆炸图</strong>
+          <div style="font-size:12.5px;color:#94a3b8">拖动右侧滑块，观察外壳、屏幕/硅麦、PCB 主板、喇叭电池与热熔螺母底壳如何层层咬合</div>
+        </div>
+        <label class="explode-slider-wrap">
+          <span>合盖</span>
+          <input id="explodeRange" type="range" min="0" max="100" value="72">
+          <span>展开 <b id="explodePct" style="color:#2dd4a0">72%</b></span>
+        </label>
+      </div>
+      <div id="explodeSvgSlot"></div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SECTION 06 · 实战案例：小智 AI & 流浪地球 550W MOSS
+     ========================================================= -->
+<section id="projects">
+  <div class="wrap">
+    <h2><span class="num">06</span>实战落地：把「小智 AI」和「550W MOSS」造出来</h2>
+    <p class="h2sub">学完焊接和 3D 打印配合，最好的巩固就是立刻做一个摆在桌上每天都能聊天的真硬件！下面给出从入门到进阶的两套实操路线。</p>
+
+    <div class="grid2">
+      <!-- Case A: Xiaozhi AI -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+          <span class="pill green">入门首战 · 难度 ★★☆☆☆</span>
+          <span class="pill blue">物料 ≈ ¥80~120</span>
+        </div>
+        <h3>🎙️ 案例 A：小智 AI 语音桌宠 / 对讲机</h3>
+        <p class="muted" style="margin-bottom:12px">最适合新手的“第一台毕业作品”：无需自己画板、不涉及极细贴片，只需焊接排针和几根模块连线，装进 3D 打印小外壳就能语音对话！</p>
+        <ul>
+          <li><b>核心套件</b>：<b>ESP32-S3（务必认准 N16R8：16M Flash / 8M PSRAM！千万别买无 PSRAM 丐版）</b> + INMP441 麦克风 + MAX98357A 功放 + 4Ω 3W 腔体喇叭 + 0.96" OLED/彩屏。</li>
+          <li><b>焊接任务</b>：① 用面包板夹正焊好各模块排针；② 28AWG 硅胶线连接麦克风/屏幕，24AWG 连接喇叭与电源；③ 注意 <b>INMP441 的 L/R 引脚必须按代码接 GND 或 3V3</b>（悬空会录不到音！）。</li>
+          <li><b>3D 打印配合</b>：在 MakerWorld 或嘉立创模型库下载适配外壳，压入 4 颗 M2 热熔螺母，麦克风贴一圈泡棉胶对准拾音孔，先裸机烧录测试语音成功后再装壳！</li>
+        </ul>
+        <div class="note ok" style="margin-top:14px">
+          👉 站内完整实战图纸与服务端方案：<a class="inline-link" href="/ai/ai-intercom-plan.html"><b>ESP32-S3 AI 语音对讲机完整方案 →</b></a>
+        </div>
+      </div>
+
+      <!-- Case B: MOSS 550W -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+          <span class="pill red">进阶代表作 · 难度 ★★★★☆</span>
+          <span class="pill amber">物料 ≈ ¥180~280</span>
+        </div>
+        <h3>🔴 案例 B：《流浪地球》550W (MOSS) 桌面机器人</h3>
+        <p class="muted" style="margin-bottom:12px">集大成之作！融合多色 3D 打印机械美学外壳、3 块立创开源定制 PCB、双轴 24 型步进电机云台、OV2640 视觉识物与 WS2812 经典红眼。</p>
+        <ul>
+          <li><b>新手破局神技（强烈推荐）</b>：3 块定制 PCB 里有 0603 阻容、74HC595 和电源升压芯片。下单嘉立创免费打样时，直接把<b>基础库贴片元件交给「嘉立创 SMT 贴片」</b>（几十块钱省掉 90% 翻车风险）！自己只需手焊排针、开关、电机座与灯组！</li>
+          <li><b>专属焊接雷区</b>：① WS2812 红眼灯珠控温 ≤300℃ 快焊；② 18650 电池盒红正黑负严防接反（反接秒烧升压芯片）；③ 步进电机走线预留松弛弧度，防止 360° 旋转扯断焊点。</li>
+          <li><b>3D 打印要点</b>：机械臂和轴承座用 3~4 层墙 + 25% 填充（优先 PETG/PLA+），先打一个轴承孔测试件确认松紧再大批量开打。</li>
+        </ul>
+        <div class="note warn" style="margin-top:14px">
+          👉 站内完整复刻计划与 BOM 清单：<a class="inline-link" href="/ai/ai-moss-550w-plan.html"><b>流浪地球 550W (MOSS) 制作计划 →</b></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SECTION 07 · 安全守则、上电保命三步 & 排错表
+     ========================================================= -->
+<section id="safety">
+  <div class="wrap">
+    <h2><span class="num">07</span>安全守则、上电保命三步 &amp; 故障速查</h2>
+    <p class="h2sub">焊接很简单，但 350℃ 的烙铁和锂电池绝不是玩具。养成下面这套工程师习惯，保命又不烧板。</p>
+
+    <h3>一、每次焊完板子，插电前必做「保命三步」</h3>
+    <div class="flow">
+      <div class="fnode hl-amber">
+        <b>① 目视 + 放大镜扫雷</b>
+        <span>检查所有密集引脚有无连锡桥接；确认芯片 1 脚圆点、二极管/电解电容/WS2812/电池盒正负极 100% 无反接。</span>
+      </div>
+      <div class="farrow">→</div>
+      <div class="fnode hl-red">
+        <b>② 万用表蜂鸣档测短路</b>
+        <span><b>断电状态！</b>黑表笔顶 GND，红表笔依次测 <code>5V</code>、<code>3.3V</code>、<code>VIN</code>。滴一下立刻停是电容充电正常；<b>长鸣不止 = 死短路，严禁通电！</b></span>
+      </div>
+      <div class="farrow">→</div>
+      <div class="fnode hl-green">
+        <b>③ 分步上电测电压</b>
+        <span>先只给底板/电源板通电，用直流电压档测出稳定 <code>5.0V / 3.3V</code> 且芯片不烫手后，<b>断电</b>再插 ESP32、屏幕和摄像头！</span>
+      </div>
+    </div>
+
+    <div class="grid2" style="margin-top:18px">
+      <div class="card card-compact">
+        <h3>🛡️ 工作台安全 5 条底线</h3>
+        <ol>
+          <li><b>绝对不要伸手接掉落的电烙铁！</b> 烙铁滑落时本能缩手躲开——“掉落的烙铁没有手柄，浑身都是烫伤”。</li>
+          <li><b>开窗通风 / 开桌面排烟扇</b>：松香烟雾会刺激呼吸道，不要把鼻子凑在焊点正上方猛吸。</li>
+          <li><b>焊后用肥皂彻底洗手</b>：有铅焊锡的铅不会在 350℃ 气化（铅沸点 1749℃），但会沾在手指上，<b>严禁边焊边吃零食</b>。</li>
+          <li><b>桌面垫防静电耐高温硅胶垫</b>：保护书桌不被烫黑，且自带磁吸格子防止 M2 螺丝和 0603 电容滚丢。</li>
+          <li><b>敬畏 18650 / 锂聚合物电池</b>：剪电池线时<b>一次只剪一根</b>（两根一起剪直接被剪刀短路起火！），焊电池引线前先做好绝缘隔离。</li>
+        </ol>
+      </div>
+
+      <div class="card card-compact">
+        <h3>🔧 新手高频故障速查表</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>翻车现象</th><th>最可能原因与排查</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><b>插电脑没串口 / 烧录失败</b></td><td>① 用了只能充电的残血 Type-C 线；② 没装 <code>CH343 / CP2102</code> 驱动；③ 需按住板子 <code>BOOT</code> 键再插线。</td></tr>
+              <tr><td><b>小智反复重启报错</b></td><td>① 买成无 PSRAM 或 N8R2 内存不足；② 喇叭一响就重启 = 供电电流不够（换 5V2A 电源或在电源脚并一颗 470μF 电容）。</td></tr>
+              <tr><td><b>喇叭滋滋电流声</b></td><td>功放与主控地线接触不良/虚焊，或 MAX98357A 与 Wi-Fi 天线贴得太近。</td></tr>
+              <tr><td><b>麦克风完全录不到音</b></td><td>① INMP441 的 <code>L/R</code> 脚悬空没接地；② 焊接时松香流进底部拾音孔堵死了振膜。</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SECTION 08 · 新手 7 天通关打卡清单
+     ========================================================= -->
+<section id="checklist">
+  <div class="wrap">
+    <h2><span class="num">08</span>新手 7 天通关打卡清单（自动保存在本地）</h2>
+    <p class="h2sub">跟着这份渐进式练习路径打卡，每完成一步勾选一项，从零基础一路通关到拥有自己的 3D 打印智能硬件！</p>
+
+    <div class="progwrap">
+      <div class="progbar"><i id="chkProgBar"></i></div>
+      <div class="progtxt">
+        <span id="chkProgText">已完成 0 / 12 项（0%）</span>
+        <button type="button" class="resetbtn" id="chkResetBtn">重置打卡进度</button>
+      </div>
+    </div>
+
+    <div class="phase-title"><span class="phase-tag">DAY 1-2</span>装备开箱与安全就绪</div>
+    <label class="chk"><input type="checkbox" data-id="d1">
+      <div class="tk"><b>配齐核心焊接装备（C245/T12 烙铁 + 63/37 0.8mm 锡丝 + 助焊膏 + 万用表）</b><p>扔掉白送的杂牌锡丝，把硅胶垫铺好、开窗或打开桌面排烟扇。</p></div>
+    </label>
+    <label class="chk"><input type="checkbox" data-id="d2">
+      <div class="tk"><b>完成新烙铁头首次“开刃上锡”与保养演练</b><p>升温至 250℃ 趁热裹一层新锡，再升到 330℃ 练习黄铜丝球清洁 + 关机厚挂锡。</p></div>
+    </label>
+
+    <div class="phase-title"><span class="phase-tag">DAY 3</span>废板 / 洞洞板首焊通关（核心肌肉记忆）</div>
+    <label class="chk"><input type="checkbox" data-id="d3">
+      <div class="tk"><b>在几块钱的焊接练习板上连续焊出 10 个银亮凹面“火山口”</b><p>默念五步节奏：双接触 1.5s → 对侧送锡 → 先撤锡丝 → 后撤烙铁静止 2s。</p></div>
+    </label>
+    <label class="chk"><input type="checkbox" data-id="d4">
+      <div class="tk"><b>故意制造一次连锡，并用“涂助焊膏 + 干净 K 刀头轻拖”完美解开</b><p>解过一次连锡，以后面对密集芯片再也不会手抖心慌。</p></div>
+    </label>
+    <label class="chk"><input type="checkbox" data-id="d5">
+      <div class="tk"><b>学会吸锡带拆焊 + 给两根 24AWG 硅胶线挂锡对接并套热缩管</b><p>记住：吸锡带和烙铁必须一起提起；先套热缩管再焊线！</p></div>
+    </label>
+
+    <div class="phase-title"><span class="phase-tag">DAY 4</span>3D 打印与电烙铁跨界合体</div>
+    <label class="chk"><input type="checkbox" data-id="d6">
+      <div class="tk"><b>3D 打印一块 10 分钟公差试配块（含 M2/M3 孔与 Type-C 槽）</b><p>实测自家打印机水平收缩率，确认 Type-C 编织线头能顺畅插到底。</p></div>
+    </label>
+    <label class="chk"><input type="checkbox" data-id="d7">
+      <div class="tk"><b>换上热熔阶梯压头（PLA 设 205℃），笔直压入 4 颗 M2 铜螺母</b><p>靠自重慢压、齐平前 0.3mm 撤铁用平铁压平，冷却 15 秒后拧螺丝测试不滑丝。</p></div>
+    </label>
+
+    <div class="phase-title"><span class="phase-tag">DAY 5-6</span>首台作品落成：点亮「小智 AI」</div>
+    <label class="chk"><input type="checkbox" data-id="d8">
+      <div class="tk"><b>用面包板固定焊正 ESP32-S3 (N16R8)、INMP441 与 MAX98357A 排针</b><p>先焊对角两脚校正垂直度，核对 INMP441 L/R 接地且拾音孔干净无松香。</p></div>
+    </label>
+    <label class="chk"><input type="checkbox" data-id="d9">
+      <div class="tk"><b>执行「上电保命三步」，万用表确认 5V/3.3V 无短路后裸机烧录配网</b><p>先在裸板状态确认语音唤醒、大模型对话和喇叭音质全部正常。</p></div>
+    </label>
+    <label class="chk"><input type="checkbox" data-id="d10">
+      <div class="tk"><b>将电路板、腔体喇叭与泡棉密封硅麦装入 3D 打印外壳，拧紧合盖！</b><p>整理硅胶线防挤压，恭喜你亲手诞生了人生第一台定制 AI 硬件！</p></div>
+    </label>
+
+    <div class="phase-title"><span class="phase-tag">DAY 7+</span>进阶挑战：550W MOSS 与自由造物</div>
+    <label class="chk"><input type="checkbox" data-id="d11">
+      <div class="tk"><b>体验一次「嘉立创免费打样 + 基础库 SMT 贴片」流程</b><p>学会导出立创开源工程的 Gerber/BOM/坐标文件，开启高复杂度多板项目大门。</p></div>
+    </label>
+    <label class="chk"><input type="checkbox" data-id="d12">
+      <div class="tk"><b>完成《流浪地球》550W MOSS（或其他多板+电机项目）整机装调</b><p>把步进电机云台、红眼灯效、视觉摄像头和 Home Assistant 生态全部玩转！</p></div>
+    </label>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>⚡ 创客焊接与造物入门指南 · 专为 3D 打印 × 电路板 DIY 爱好者整理</p>
+    <p style="margin-top:6px">
+      <a href="/">← 返回 AI 实验目录</a> ·
+      <a href="/ai/ai-intercom-plan.html">AI 语音对讲机方案</a> ·
+      <a href="/ai/ai-moss-550w-plan.html">流浪地球 550W MOSS 制作计划</a>
+    </p>
+  </div>
+</footer>
+
+<script src="diagrams.js"></script>
+<script src="app.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

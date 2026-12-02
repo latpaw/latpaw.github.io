@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>个人 3D 打印定制入门指南 · 单色 × 多色 DIY 全流程科普</title>
+<meta name="description" content="写给完全不懂怎么开始的个人 DIY 爱好者：家用 3D 打印单色与多色耗材路线深度对比、AMS 废料省料模拟器、零建模定制方法、设备清单、切片 5 参数实验与翻车急诊室。">
+<meta name="index-title" content="个人 3D 打印定制入门指南">
+<meta name="index-desc" content="个人 DIY 3D 打印零基础科普 · 单色 vs 多色 AMS 废料模拟器、设备选型、不懂建模怎么定制、切片实验室与翻车急诊室">
+<meta name="index-icon" content="🧊">
+<meta name="index-tag" content="Hardware DIY">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0f17'/%3E%3Cpolygon points='16,5 27,11 27,21 16,27 5,21 5,11' fill='none' stroke='%2338bdf8' stroke-width='2.2'/%3E%3Cpolyline points='5,11 16,17 27,11' fill='none' stroke='%23f472b6' stroke-width='2'/%3E%3Cline x1='16' y1='17' x2='16' y2='27' stroke='%2334d399' stroke-width='2'/%3E%3C/svg%3E">
+<script>
+(() => {
+  try {
+    const t = localStorage.getItem('latpaw-theme');
+    if (t === 'light') document.documentElement.dataset.theme = 'light';
+  } catch {}
+})();
+</script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="read-progress" id="readProgress" aria-hidden="true"></div>
+<div class="backdrop" aria-hidden="true"></div>
+
+<!-- Top Navigation -->
+<nav>
+  <div class="wrap">
+    <a class="nav-logo" href="#top">
+      <span class="logo-dots" aria-hidden="true">
+        <i style="background:#38bdf8"></i>
+        <i style="background:#f472b6"></i>
+        <i style="background:#34d399"></i>
+      </span>
+      <span>个人 3D 打印</span>
+      <span class="hide-sm" style="color:var(--muted);font-weight:500">· DIY Guide</span>
+    </a>
+    <div class="nav-links" aria-label="章节导航">
+      <a href="#intro">怎么玩</a>
+      <a href="#colormode">单色vs多色</a>
+      <a href="#gear">设备耗材</a>
+      <a href="#workflow">6步流程</a>
+      <a href="#postprocess">打磨上色</a>
+      <a href="#failures">翻车急诊</a>
+      <a href="#care">安全维护</a>
+      <a href="#checklist">7天上手</a>
+    </div>
+    <div class="nav-actions">
+      <button class="icon-btn" id="themeToggle" type="button" title="切换明暗主题" aria-label="切换明暗主题">
+        <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+        </svg>
+      </button>
+      <a class="icon-btn" href="/">← 目录</a>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero -->
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <span class="badge">PERSONAL DIY · 非农场批量 · 个人定制化 3D 打印科普</span>
+        <h1>想玩个人 3D 打印，<br>却不知道 <em>从哪开始？</em></h1>
+        <p class="hero-sub">2026 年的个人家用 3D 打印机已经彻底“家电化”——<strong>不用开工厂、不用通宵手拧调平、甚至完全不会 CAD 建模也能立刻定制专属物件</strong>。这份手册专为个人 DIY 爱好者打造，讲透<strong>单色与多色路线差异、避坑设备清单、零基础 6 步全流程与实操注意点</strong>。</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#intro">先测测我适合哪种路线 →</a>
+          <a class="btn btn-secondary" href="#colormode">单色 vs 多色废料模拟</a>
+          <a class="btn btn-secondary" href="#workflow">零建模 6 步上手</a>
+        </div>
+        <div class="stats">
+          <div class="stat"><b>¥1,200+</b><span>家用单色起步价</span></div>
+          <div class="stat pink"><b>¥2,200+</b><span>4色多色套装起步</span></div>
+          <div class="stat green"><b>15 分钟</b><span>现代新机开箱首打</span></div>
+          <div class="stat amber"><b>¥0 建模</b><span>AI+参数化定制工具</span></div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="hero-visual-head">
+          <span>DESKTOP STUDIO // FDM + 4-COLOR AMS</span>
+          <span class="live-pill"><i></i>220℃ / 60℃ PRINTING</span>
+        </div>
+        <div id="heroPrinterSlot"></div>
+        <div class="hero-visual-foot">
+          <span>PLA MATTE · 0.20mm LAYER</span>
+          <span>AUTO BED LEVELING</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- =========================================================
+     SECTION 01 · 个人定制化都在玩什么 & 路线决策器
+     ========================================================= -->
+<section id="intro">
+  <div class="wrap">
+    <h2><span class="num">01</span>现在个人 DIY 都在打印什么？（告别“买后吃灰”）</h2>
+    <p class="h2sub">很多人对 3D 打印的印象还停留在“打个塑料小摆件没啥用”或“搞几十台机器开农场卖萝卜刀”。实际上，<strong>个人定制化 3D 打印最迷人的地方，是解决生活里买不到、或专属于你自己的独一无二的小需求</strong>。</p>
+
+    <div class="grid4">
+      <div class="card card-compact">
+        <h3>🗂️ 家居收纳与修补</h3>
+        <p class="muted">按自家抽屉尺寸打印 <b>Gridfinity 模块化收纳格</b>、宜家洞洞板专属挂件、路由器壁挂架，或者用卡尺量尺寸，10 分钟复刻家里断掉的冰箱/拉杆箱塑料卡扣！</p>
+        <span class="pill green">单色主力</span><span class="pill">超有成就感</span>
+      </div>
+      <div class="card card-compact">
+        <h3>🎁 专属定制礼物</h3>
+        <p class="muted">把家人/宠物照片一键转成<b>透光浮雕小夜灯（Lithophane）</b>、刻名字的多色钥匙扣/冰箱贴、或者用 AI 把自拍变成 Q 版立体手办送朋友，成本只要几块钱！</p>
+        <span class="pill pink">多色 / 浮雕</span><span class="pill">零建模可做</span>
+      </div>
+      <div class="card card-compact">
+        <h3>🤖 智能硬件外壳</h3>
+        <p class="muted">配合电烙铁和 ESP32 开发板，亲手打印<b>小智 AI 语音桌宠、流浪地球 MOSS 550W 机器人</b>、客制化键盘或相机兔笼，真正实现从软件到物理实体的全栈造物。</p>
+        <span class="pill cyan">创客跨界</span><span class="pill amber">配热熔螺母</span>
+      </div>
+      <div class="card card-compact">
+        <h3>🧸 桌搭与解压潮玩</h3>
+        <p class="muted">一体成型的铰链关节龙、磁吸解压推牌、多色动漫徽章、桌搭发光名牌灯箱，晚上开打、第二天早上就能直接拿到手里把玩。</p>
+        <span class="pill pink">多色惊艳</span><span class="pill">模型库免费下</span>
+      </div>
+    </div>
+
+    <!-- INTERACTIVE LAB 1: Route Decision Finder -->
+    <div class="lab-panel">
+      <div class="lab-header">
+        <div class="lab-title"><span class="lab-badge">INTERACTIVE LAB 01</span>30 秒个人入门路线决策器</div>
+        <span class="small-muted">点选你的真实情况，立刻生成最适合你的起步路线（不花冤枉钱）</span>
+      </div>
+      <div class="lab-body">
+        <div class="quiz-grid">
+          <div>
+            <div class="quiz-q">
+              <span class="ctrl-label">1. 你最想打印什么类型的东西？</span>
+              <div class="chip-group">
+                <button type="button" class="choice-chip" data-q="goal" data-val="utility">家居收纳 / 修补配件</button>
+                <button type="button" class="choice-chip active" data-q="goal" data-val="gift">定制礼物 / 钥匙扣 / 灯箱</button>
+                <button type="button" class="choice-chip" data-q="goal" data-val="hardware">小智 / MOSS 电子外壳</button>
+                <button type="button" class="choice-chip" data-q="goal" data-val="figure">彩色手办 / 桌搭摆件</button>
+              </div>
+            </div>
+
+            <div class="quiz-q">
+              <span class="ctrl-label">2. 你的全套起步预算（含机器 + 耗材工具）？</span>
+              <div class="chip-group">
+                <button type="button" class="choice-chip" data-q="budget" data-val="low">¥1,500 以内（先尝鲜）</button>
+                <button type="button" class="choice-chip active" data-q="budget" data-val="mid">¥2,000 ~ ¥3,500（主流甜点）</button>
+                <button type="button" class="choice-chip" data-q="budget" data-val="high">¥4,500 以上（一步到位）</button>
+              </div>
+            </div>
+
+            <div class="quiz-q" style="margin-bottom:0">
+              <span class="ctrl-label">3. 准备把打印机放在家里哪里？</span>
+              <div class="chip-group">
+                <button type="button" class="choice-chip" data-q="env" data-val="desk">小书桌一角（空间紧凑）</button>
+                <button type="button" class="choice-chip active" data-q="env" data-val="study">独立书房 / 封闭阳台</button>
+                <button type="button" class="choice-chip" data-q="env" data-val="pet">客厅 / 家里有小孩或猫咪</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="route-card">
+            <span class="route-tag" id="routeTag">推荐路线</span>
+            <h4 id="routeTitle"></h4>
+            <p id="routeDesc"></p>
+            <div class="route-kpis">
+              <div class="route-kpi"><small>建议机型区间</small><strong id="routeMachine"></strong></div>
+              <div class="route-kpi"><small>色彩方案</small><strong id="routeColor"></strong></div>
+              <div class="route-kpi"><small>推荐起步耗材</small><strong id="routeFilament"></strong></div>
+              <div class="route-kpi"><small>首周必打项目</small><strong id="routeFirst"></strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SECTION 02 · 核心分叉口：单色耗材 vs 多色耗材深度对比
+     ========================================================= -->
+<section id="colormode">
+  <div class="wrap">
+    <h2><span class="num">02</span>单色耗材 vs 多色耗材：新手最该提前看懂的真相</h2>
+    <p class="h2sub">“要不要加钱买多色（AMS / 自动换料）？”是所有新手纠结的第一道题。下面先讲清两种路线的优缺点，再用模拟器让你亲眼看见<strong>多色“拉屎”废料的真相和省料黑科技</strong>。</p>
+
+    <div class="grid2">
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
+          <h3 style="margin:0">🟢 路线 A：单色耗材路线</h3>
+          <span class="pill green">零废料 · 省钱高效</span>
+        </div>
+        <ul>
+          <li><b>核心优势</b>：机器便宜 ¥800~¥1,500、打印速度快、<b>几乎 0 废料</b>、表面纯净无串色风险、占地面积小。</li>
+          <li><b>单色绝不等于“只能纯白/纯黑”！3 个降维玩法</b>：
+            <ol>
+              <li><b>Z 轴暂停分层换色</b>：切片时在指定层高加一个「暂停」，机器停下后你花 30 秒手动换一卷线继续打，<b>零废料打出双色/三色立体字牌、钥匙扣、冰箱贴！</b></li>
+              <li><b>拆件分盘拼装</b>：像 MOSS 机器人的白壳 + 黑框 + 红眼，按颜色分盘单色打完再卡扣/胶水拼合，颜值甚至超过一体多色！</li>
+              <li><b>白色 PLA + 丙烯马克笔手涂</b>：自由配色、涂出漫画勾线质感，最后喷一层哑光保护漆即大功告成。</li>
+            </ol>
+          </li>
+          <li><b>局限</b>：同一高度层内有复杂多色图案（如彩色渐变徽章、复杂卡通公仔）时无法一次一体成型。</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
+          <h3 style="margin:0">🩷 路线 B：多色耗材路线（AMS / CFS / ACE）</h3>
+          <span class="pill pink">全自动 4~16 色 · 定制神器</span>
+        </div>
+        <ul>
+          <li><b>核心优势</b>：一次装上 4 卷（甚至并联 8~16 卷）不同颜色耗材，全自动切丝、回抽、换色打印！彩色钥匙扣、动漫摆件、Logo 灯箱睡一觉直接成型；还能实现<b>“同色用完自动续料”</b>与<b>“PLA + PETG 互相做零间隙易撕支撑”</b>的隐藏神技！</li>
+          <li><b>新手必须提前知道的代价（“拉屎”现象）</b>：
+            主流单喷头多色机每次换色，都必须挤出一小段过渡料把喷嘴里的旧颜色冲干净（俗称“拉屎/Poop”），并在模型旁打一个擦料塔。<b>如果一个 5cm 高的小模型每层都要换 4 次色，冲刷废料可能比模型本身还重，时间也会翻 3~4 倍！</b>
+          </li>
+          <li><b>资深玩家的 4 个省料绝招</b>：
+            ① <b>同盘拼多件</b>（打 1 个和打 6 个换色废料完全一样，均摊极省）；② 开启<b>「冲刷至对象填充/支撑」</b>；③ 调低冲刷系数至 <code>0.6~0.7</code>（黑换白除外）；④ 尽量躺平摆放减少 Z 轴高度上的换色层数！
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- INTERACTIVE LAB 2: Mono vs Multi-Color Purge Simulator -->
+    <div class="lab-panel">
+      <div class="lab-header">
+        <div class="lab-title"><span class="lab-badge pink">INTERACTIVE LAB 02</span>单色 vs 多色「废料与成本」模拟器</div>
+        <span class="small-muted">以一个 22g 定制 4 色桌面小摆件（PLA ¥70/kg）为例，对比不同方案与同盘数量</span>
+      </div>
+      <div class="lab-body">
+        <div class="mc-grid">
+          <div>
+            <span class="ctrl-label">1. 选择打印色彩方案</span>
+            <div class="chip-group" style="margin-bottom:12px">
+              <button type="button" class="choice-chip" data-mcmode="mono">纯单色打印</button>
+              <button type="button" class="choice-chip" data-mcmode="layer">单色分层暂停换色</button>
+              <button type="button" class="choice-chip" data-mcmode="split">拆件分盘拼装</button>
+              <button type="button" class="choice-chip pink active" data-mcmode="ams">AMS 4色一体打印</button>
+            </div>
+
+            <div class="slider-row">
+              <span>2. 同盘打印数量</span>
+              <input type="range" id="mcCount" min="1" max="8" value="1">
+              <strong id="mcCountLabel" style="font-family:var(--mono);color:var(--pink);min-width:42px;text-align:right">1 件</strong>
+            </div>
+
+            <label class="toggle-pill" id="mcOptWrap">
+              <input type="checkbox" id="mcOpt">
+              <span><b>开启 AMS 省料优化</b>（冲刷系数 0.65 + 废料排入内部填充）</span>
+            </label>
+
+            <div class="kpi-4">
+              <div class="kpi-box"><small>预计整盘耗时</small><strong id="mcTime">2.8 小时</strong></div>
+              <div class="kpi-box pink"><small>换色冲刷废料</small><strong id="mcWaste">74 g</strong></div>
+              <div class="kpi-box green"><small>均摊单件耗材费</small><strong id="mcCost">¥6.7 / 件</strong></div>
+              <div class="kpi-box amber"><small>有效单件重量</small><strong>22 g</strong></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="stage-box" id="mcSvgSlot"></div>
+            <div class="note pink" id="mcTip" style="margin-bottom:0"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SECTION 03 · 需要哪些设备、小工具与耗材
+     ========================================================= -->
+<section id="gear">
+  <div class="wrap">
+    <h2><span class="num">03</span>需要哪些设备与耗材？（个人 DIY 理性避坑清单）</h2>
+    <p class="h2sub">只看个人桌面定制，不需要工业机、不需要搞农场。先避开最大的一个选型大坑：<strong>家庭用优先选 FDM 热熔线材机，别盲目第一台就买光固化树脂机</strong>。</p>
+
+    <div class="note danger">
+      🚨 <b>新手第一台机器必看：FDM（线材热熔） vs SLA（光固化树脂）</b><br>
+      很多新手看到网上光固化树脂打出的动漫兵人极其细腻，冲动买回卧室——结果大崩溃！<b>光固化用的是有毒刺鼻的液态光敏树脂</b>，每打完一件都要戴手套用大桶酒精清洗、再放进 UV 二次固化箱照射，废液还不能直接倒下水道。<br>
+      👉 <b>个人家用/书房 DIY 首选 FDM 线材机</b>：固体塑料丝（如玉米淀粉基 PLA）干净无毒、取出即用，综合实用性高出十倍！（只有专门做微缩模型且有独立排风工作间的玩家才建议入光固化）
+    </div>
+
+    <!-- INTERACTIVE LAB 3: Equipment Configurator -->
+    <div class="lab-panel">
+      <div class="lab-header">
+        <div class="lab-title"><span class="lab-badge">INTERACTIVE LAB 03</span>个人 DIY 设备清单配置器（按路线抄作业）</div>
+        <span class="small-muted">切换单色 / 多色与入门 / 封箱档位，查看全套装备与避坑建议</span>
+      </div>
+      <div class="lab-body">
+        <div class="seg-tabs">
+          <button type="button" class="seg-btn" data-eq="mono_entry">🟢 单色极简入门（~¥1,400）</button>
+          <button type="button" class="seg-btn" data-eq="mono_pro">🔵 单色大尺寸主力（~¥2,600）</button>
+          <button type="button" class="seg-btn active" data-eq="multi_desk">🩷 桌面多色套装（~¥2,600 · 热门）</button>
+          <button type="button" class="seg-btn" data-eq="multi_enclosed">🟣 封箱全能多色（~¥5,000）</button>
+        </div>
+        <div class="kit-summary">
+          <div>
+            <strong id="eqTitle" style="font-size:16px"></strong>
+            <p class="muted" id="eqDesc" style="margin-top:3px"></p>
+          </div>
+          <div class="kit-price" id="eqPrice"></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th style="width:110px">类别</th><th>推荐设备 / 耗材规格</th><th style="width:115px">参考价</th><th>选购逻辑与避坑点</th></tr>
+            </thead>
+            <tbody id="eqTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <h3>四大常用 FDM 耗材大白话选型表（新手先买 PLA 就对了！）</h3>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>耗材类型</th><th>手感与特性</th><th>耐温与气味</th><th>新手难度</th><th>最适合的个人定制场景</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>PLA / PLA+ / 哑光 PLA</b> <span class="pill green">90%主力</span></td>
+              <td>最好打、不翘边、色彩极其丰富（哑光遮层纹、丝绸金属光泽、夜光、木纹）</td>
+              <td>耐温约 55℃（忌暴晒车内）；几乎无味或微甜玉米味</td>
+              <td>★☆☆☆☆ 极易</td>
+              <td>摆件、透光浮雕照片、Gridfinity 抽屉收纳、桌面装饰、室内电子外壳</td>
+            </tr>
+            <tr>
+              <td><b>PETG</b> <span class="pill cyan">实用韧性</span></td>
+              <td>比 PLA 更有韧性抗摔、微透光防水；可与 PLA 互相充当不粘连支撑界面</td>
+              <td>耐温约 75~80℃；几乎无气味</td>
+              <td>★★☆☆☆ 容易（需烘干防拉丝）</td>
+              <td>承重挂钩、户外花盆/支架、手机车载支架、MOSS 机械臂与齿轮受力件</td>
+            </tr>
+            <tr>
+              <td><b>TPU (95A)</b> <span class="pill purple">弹性软胶</span></td>
+              <td>类似硅胶/橡胶的柔软回弹手感，耐磨抗冲击</td>
+              <td>耐温约 80℃；无明显刺鼻味</td>
+              <td>★★★☆☆ 中等（需慢速打印，通常不进 AMS）</td>
+              <td>定制防摔手机壳、机器脚垫减震块、手表带、无人机护圈、软玩具</td>
+            </tr>
+            <tr>
+              <td><b>ABS / ASA</b> <span class="pill red">进阶工程</span></td>
+              <td>强度高、极耐晒耐高温（乐高积木同款材质）</td>
+              <td>耐温 100℃+；<b>有刺鼻气味，必须封箱 + 排风</b></td>
+              <td>★★★★☆ 较高（易翘边）</td>
+              <td>汽车暴晒内饰件、高温电机支架（新手前期完全不需要碰！）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SECTION 04 · 零基础 6 步全流程 & 切片 5 参数实验室
+     ========================================================= -->
+<section id="workflow">
+  <div class="wrap">
+    <h2><span class="num">04</span>个人定制 6 步全流程（不懂建模也能今天就玩起来！）</h2>
+    <p class="h2sub">很多人卡在第一步以为“必须先学三个月 Blender/SolidWorks 才能买打印机”。大错特错！现代个人定制完全可以按下面 6 步丝滑跑通：</p>
+
+    <div class="steps-grid">
+      <div class="step-card">
+        <span class="step-badge">STEP 01 · 获取/定制模型</span>
+        <h4>3 条零门槛搞定 3D 模型</h4>
+        <p><b>① 现成免费库：</b>MakerWorld、Printables、立创模型库海量免费下载。<br><b>② 0 建模在线定制：</b>用 <b>MakerLab</b> 改字牌/照片浮雕/灯箱，或用 <b>Tripo AI / Meshy / 混元 3D</b> 上传一张照片 10 秒生成 3D 手办！<br><b>③ 进阶精准画件：</b>用 <b>Tinkercad</b>（积木式拼装，1 小时上手）或 <b>Fusion 360 / Shapr3D</b> 画精准卡扣外壳。</p>
+      </div>
+      <div class="step-card">
+        <span class="step-badge">STEP 02 · 切片翻译</span>
+        <h4>用切片软件生成打印指令</h4>
+        <p>把下载的 <code>.stl</code> 或 <code>.3mf</code> 拖进 <b>Bambu Studio</b> 或开源的 <b>OrcaSlicer</b>。选好你的机器与耗材，只需检查 <b>5 个核心参数</b>（层高、墙数、填充、支撑、裙边），点「切片」即可看到精确耗时、用料克数和废料预览！</p>
+      </div>
+      <div class="step-card">
+        <span class="step-badge">STEP 03 · 备料与洗板</span>
+        <h4>装好耗材 + 确保热床干净</h4>
+        <p>确认耗材干爽不发脆（受潮先烘干）；<b>绝对不要用油乎乎的手直接摸 PEI 打印钢板</b>——只要摸出指纹油渍，模型极易脱落炒面！感觉粘性下降就拿去厨房用<b>洗洁精 + 温水</b>洗净擦干。</p>
+      </div>
+      <div class="step-card">
+        <span class="step-badge">STEP 04 · 盯紧首层</span>
+        <h4>Wi-Fi 一键开打，死盯前 2 分钟</h4>
+        <p>点击发送打印，机器会自动校准并开始画第一层。<b>85% 的打印翻车都发生在第 1~2 层！</b>只要前两层线条平顺、紧紧贴在钢板上不翘边、不拉丝，你就可以放心去做别的事，手机 App 随时瞄一眼进度即可。</p>
+      </div>
+      <div class="step-card">
+        <span class="step-badge">STEP 05 · 降温取件</span>
+        <h4>等凉再弯板，绝不暴力硬铲</h4>
+        <p>打印结束后别心急拿金属铲子硬撬（一铲就刮废百元 PEI 涂层）！耐心等热床降到 <b>35℃ 以下</b>，拿起磁吸柔性钢板轻轻往两边一弯，模型会“啪”的一声自己完整弹下来！</p>
+      </div>
+      <div class="step-card">
+        <span class="step-badge">STEP 06 · 拆支撑与后处理</span>
+        <h4>修边、上色或装入电子硬件</h4>
+        <p>用斜口水口钳轻轻掰掉树状支撑、修边刀顺着边缘一刮去毛刺；想要更惊艳？用丙烯马克笔手涂勾线，或配合 <a class="inline-link" href="/ai/soldering-guide/"><b>电烙铁预埋 M2/M3 热熔螺母</b></a> 装进电路板合盖成型！</p>
+      </div>
+    </div>
+
+    <!-- INTERACTIVE LAB 4: Slicer 5-Parameter Visualizer -->
+    <div class="lab-panel">
+      <div class="lab-header">
+        <div class="lab-title"><span class="lab-badge">INTERACTIVE LAB 04</span>切片核心 5 参数交互实验室</div>
+        <span class="small-muted">切片软件虽然有几百个参数，新手其实只要懂这 5 个！点点看内部结构和耗时变化</span>
+      </div>
+      <div class="lab-body">
+        <div class="slicer-grid">
+          <div>
+            <div class="slicer-ctrl">
+              <span class="ctrl-label">1. 层高（Layer Height）— 决定表面细腻度与速度</span>
+              <div class="chip-group">
+                <button type="button" class="choice-chip" data-sp="layer" data-val="0.08">0.08mm 极细浮雕</button>
+                <button type="button" class="choice-chip" data-sp="layer" data-val="0.12">0.12mm 精致手办</button>
+                <button type="button" class="choice-chip" data-sp="layer" data-val="0.16">0.16mm 高颜值</button>
+                <button type="button" class="choice-chip active" data-sp="layer" data-val="0.2">0.20mm 通用标准</button>
+                <button type="button" class="choice-chip" data-sp="layer" data-val="0.28">0.28mm 极速草稿</button>
+              </div>
+            </div>
+
+            <div class="slicer-ctrl">
+              <span class="ctrl-label">2. 墙层数（Wall Loops）— 决定结构强度的头号因素！</span>
+              <div class="chip-group">
+                <button type="button" class="choice-chip active" data-sp="walls" data-val="2">2 层墙（常规摆件）</button>
+                <button type="button" class="choice-chip" data-sp="walls" data-val="3">3 层墙（结实外壳）</button>
+                <button type="button" class="choice-chip" data-sp="walls" data-val="4">4 层墙（承重挂钩/机械臂）</button>
+              </div>
+            </div>
+
+            <div class="slicer-ctrl">
+              <span class="ctrl-label">3. 稀疏填充密度（Infill）— 内部骨架（不是越实心越好）</span>
+              <div class="chip-group">
+                <button type="button" class="choice-chip" data-sp="infill" data-val="10">10% 轻量化</button>
+                <button type="button" class="choice-chip active" data-sp="infill" data-val="15">15% 黄金默认</button>
+                <button type="button" class="choice-chip" data-sp="infill" data-val="25">25% 高强度</button>
+                <button type="button" class="choice-chip" data-sp="infill" data-val="100">100% 实心（浮雕专用）</button>
+              </div>
+            </div>
+
+            <div class="slicer-ctrl">
+              <span class="ctrl-label">4. 悬空支撑（Supports）— 托住悬空胳膊/房檐</span>
+              <div class="chip-group">
+                <button type="button" class="choice-chip" data-sp="support" data-val="none">关闭（无悬空）</button>
+                <button type="button" class="choice-chip active" data-sp="support" data-val="tree">树状支撑（新手首选·易剥离）</button>
+                <button type="button" class="choice-chip" data-sp="support" data-val="grid">传统网格支撑</button>
+              </div>
+            </div>
+
+            <div class="slicer-ctrl" style="margin-bottom:0">
+              <span class="ctrl-label">5. 底面裙边（Brim）— 防小底面倒塌 / 防大平面翘边</span>
+              <div class="chip-group">
+                <button type="button" class="choice-chip active" data-sp="brim" data-val="false">关闭（底面够大）</button>
+                <button type="button" class="choice-chip" data-sp="brim" data-val="true">开启 5mm 外裙边（增强抓地）</button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="stage-box">
+              <div id="slicerSvgSlot"></div>
+              <div class="slicer-meters">
+                <div class="meter-card"><small>预计打印耗时</small><strong id="mTime">1.0×</strong><div class="meter-bar"><i id="bTime" style="width:40%"></i></div></div>
+                <div class="meter-card"><small>耗材相对用量</small><strong id="mMat">55%</strong><div class="meter-bar"><i id="bMat" style="width:55%"></i></div></div>
+                <div class="meter-card"><small>表面细腻度</small><strong id="mFin">标准实用</strong><div class="meter-bar"><i id="bFin" style="width:62%"></i></div></div>
+                <div class="meter-card"><small>结构抗摔强度</small><strong id="mStr">结实耐用</strong><div class="meter-bar"><i id="bStr" style="width:68%"></i></div></div>
+              </div>
+            </div>
+            <div class="note ok" id="slicerAdvice" style="margin-bottom:0"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         POST-PROCESSING: 单色打印后的打磨、抛光与上色全攻略
+         ========================================================= -->
+    <div id="postprocess" class="post-anchor">
+      <h3>单色打印之后，一定要打磨、抛光、上色吗？（3 档后处理方案）</h3>
+      <p class="muted" style="margin-bottom:14px"><b>先说大实话：90% 的日常实用件（收纳盒、支架、选了哑光/丝绸 PLA 的摆件）完全不需要打磨抛光上色！</b>拆掉支撑、刮掉毛刺就能直接用。只有当你打算把单色件做成<strong>“看不出层纹的精致手办/电影道具/高级漆面外壳”</strong>时，才按下面的 3 档按需加码。</p>
+
+      <div class="lab-panel">
+        <div class="lab-header">
+          <div class="lab-title"><span class="lab-badge pink">POST-PROCESSING</span>单色成品 3 档精修工艺切换器</div>
+          <span class="small-muted">按你的耐心、预算与居家环境切换查看完整工序与工具</span>
+        </div>
+        <div class="lab-body">
+          <div class="seg-tabs">
+            <button type="button" class="seg-btn" data-pp="lazy">🥉 L1 懒人直出档（3 分钟·0粉尘）</button>
+            <button type="button" class="seg-btn active" data-pp="marker">🥈 L2 居家丙烯手涂档（30 分钟·无毒）</button>
+            <button type="button" class="seg-btn" data-pp="pro">🥇 L3 手办级水磨喷漆档（彻底消层纹）</button>
+          </div>
+
+          <div class="pp-head">
+            <div>
+              <strong id="ppTitle" style="font-size:16.5px"></strong>
+              <p class="muted" id="ppSub" style="margin-top:3px"></p>
+            </div>
+            <div class="pp-badges" id="ppBadges"></div>
+          </div>
+
+          <div class="pp-steps" id="ppSteps"></div>
+
+          <div class="grid2" style="margin-top:14px">
+            <div class="diag-block" style="margin-bottom:0">
+              <b>🧰 这一档需要准备的小工具</b>
+              <span id="ppTools"></span>
+            </div>
+            <div class="diag-block fix" style="margin-bottom:0">
+              <b>⚠️ 关键避坑与居家安全提醒</b>
+              <span id="ppWarn"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Material Polishing & Painting Pitfalls -->
+      <div class="grid3">
+        <div class="card card-compact">
+          <h4>💧 铁律 1：PLA 打磨必须“水磨”</h4>
+          <p class="muted">PLA 软化温度仅 <code>55~60℃</code>！拿高速电动磨头干磨，3 秒摩擦生热塑料就化掉糊满砂纸。老实把砂纸<b>蘸水手工湿磨</b>：既降温防化塑料，又把塑料粉尘锁在水里不呛鼻！</p>
+        </div>
+        <div class="card card-compact">
+          <h4>🧪 铁律 2：丙酮熏蒸抛光对 PLA 无效！</h4>
+          <p class="muted">网上常见“倒点丙酮熏一下变成镜面”的视频<b>只适用于 ABS / ASA</b>，对 PLA 和 PETG 几乎完全不起作用！而且丙酮易燃且有强刺激性气味，家庭卧室新手绝对不推荐玩。</p>
+        </div>
+        <div class="card card-compact">
+          <h4>🎨 铁律 3：PETG 上色差，想涂色优先打 PLA</h4>
+          <p class="muted">PETG 韧性强，砂纸打磨反而容易起毛起绒，且表面太滑不易挂漆；<b>如果一个模型你打算后期打磨、补土或手绘上色，打印时务必首选白色或浅灰色 PLA！</b></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SECTION 05 · 新手翻车急诊室
+     ========================================================= -->
+<section id="failures">
+  <div class="wrap">
+    <h2><span class="num">05</span>新手翻车急诊室：8 大常见故障一眼自救</h2>
+    <p class="h2sub">就算最贵的打印机偶尔也会遇到炒面、翘边或拉丝。遇到问题别慌，点选你看到的画面，10 秒找到病根与一招立解方案！</p>
+
+    <!-- INTERACTIVE LAB 5 -->
+    <div class="lab-panel">
+      <div class="lab-header">
+        <div class="lab-title"><span class="lab-badge pink">INTERACTIVE LAB 05</span>3D 打印翻车诊断仪</div>
+        <span class="small-muted">点击下方任意故障卡片查看示意图、原因与修复步骤</span>
+      </div>
+      <div class="lab-body">
+        <div class="defect-grid" id="failGrid"></div>
+        <div class="defect-detail">
+          <div class="stage-box" id="failSvgSlot"></div>
+          <div>
+            <h4 id="failTitle" style="font-size:19px;margin-bottom:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap"></h4>
+            <div class="diag-block"><b>👁️ 翻车画面特征</b><span id="failLook"></span></div>
+            <div class="diag-block"><b>🔍 最常见原因</b><span id="failCause"></span></div>
+            <div class="diag-block fix"><b>🛠️ 一招自救方案</b><span id="failFix"></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SECTION 06 · 居家摆放、健康安全与日常维护
+     ========================================================= -->
+<section id="care">
+  <div class="wrap">
+    <h2><span class="num">06</span>居家摆放、健康安全与省心保养要点</h2>
+    <p class="h2sub">打算在家里长期愉快地玩 3D 打印，这 4 个生活细节一定要在开机前就安排妥当。</p>
+
+    <div class="grid2">
+      <div class="card card-compact">
+        <h3>🏠 1. 放哪里 &amp; 噪音怎么降？</h3>
+        <ul>
+          <li><b>首选独立书房、封闭阳台或通风储物间</b>，尽量不要紧贴床头通宵打印（虽然现在电机很静音，但高速冷却风扇仍有 45~55 分贝呼呼声）。</li>
+          <li><b>桌面一定要稳！</b>高速打印机加速度极大，放在摇晃的廉价小桌上会产生巨大共振噪音和模型振纹；桌下垫一块厚实橡胶防震垫（或混凝土板+海绵）降噪立竿见影。</li>
+          <li><b>有小朋友或猫咪的家庭</b>：强烈建议选全封闭门机型，防止好奇小手/猫爪伸进 220℃ 高温喷嘴或高速皮带里。</li>
+        </ul>
+      </div>
+
+      <div class="card card-compact">
+        <h3>🌬️ 2. 气味、空气与防火安全</h3>
+        <ul>
+          <li><b>PLA / PETG 虽无毒但仍建议微通风</b>：热熔塑料会释放极微量超细颗粒（UFP），打印时把窗户留一条缝，或者在房间配一台带 HEPA + 活性炭滤网的空气净化器即可安心使用。</li>
+          <li><b>ABS / ASA 严禁无排风室内裸打</b>：会释放苯乙烯刺鼻气味，必须封箱 + 排风管引出窗外。</li>
+          <li><b>远离窗帘纸张等易燃物</b>：现代正规品牌机都有热失控保护，但周围仍应留出至少 15cm 散热空间，不要堆放废纸箱。</li>
+        </ul>
+      </div>
+
+      <div class="card card-compact">
+        <h3>💧 3. 耗材防潮 = 减少 70% 的奇怪故障</h3>
+        <ul>
+          <li>耗材拆开真空袋后就开始吸收空气中的水分，尤其是南方潮湿天和 <b>PETG / TPU / 丝绸 PLA</b>。</li>
+          <li><b>极简防潮法</b>：买几个十几块钱的密封储物箱（或大号真空压缩袋），里面丢几包可重复烘干的<b>橙色变色硅胶干燥剂</b>，不打印的料卷随手放回密封！</li>
+          <li><b>真受潮了也别扔</b>：放进耗材烘干盒按推荐温度烘 4~6 小时，立刻满血复活！</li>
+        </ul>
+      </div>
+
+      <div class="card card-compact">
+        <h3>🔧 4. 每月 3 分钟极简保养</h3>
+        <ul>
+          <li><b>洗热床</b>：每打 10~15 盘或手摸脏了，用洗洁精温水洗一次 PEI 钢板。</li>
+          <li><b>清废料</b>：多色机及时倒掉“接屎盒”，顺手清理掉进机箱缝隙里的零星塑料丝，防止卡住 Z 轴丝杆。</li>
+          <li><b>润光轴</b>：每累计打印 100~200 小时，按机器自带提示用无尘纸擦干净导轨灰尘，涂一丁点随机附赠的润滑油/润滑脂即可。</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="note ok">
+      ⚡ <b>玩会 3D 打印后，下一步做什么最酷？</b> 把 3D 打印机和电烙铁结合起来！你可以直接查看本站配套的 <a class="inline-link" href="/ai/soldering-guide/"><b>创客焊接与造物入门指南</b></a>（含热熔螺母公差计算器与 3D 外壳装配爆炸图），亲手打造属于自己的 <a class="inline-link" href="/ai/ai-intercom-plan.html"><b>小智 AI 语音对讲机</b></a> 或 <a class="inline-link" href="/ai/ai-moss-550w-plan.html"><b>流浪地球 550W MOSS 桌面机器人</b></a>！
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SECTION 07 · 个人定制新手 7 天上手打卡清单
+     ========================================================= -->
+<section id="checklist">
+  <div class="wrap">
+    <h2><span class="num">07</span>零基础 7 天上手打卡清单（先体验再买机，绝不吃灰！）</h2>
+    <p class="h2sub">不知道怎么迈出第一步？照着下面 10 项循序渐进打卡（进度自动保存在你的浏览器本地），先 0 元摸透软件，再开心开箱造物！</p>
+
+    <div class="progwrap">
+      <div class="progbar"><i id="chkProgBar"></i></div>
+      <div class="progtxt">
+        <span id="chkProgText">已完成 0 / 10 项（0%）</span>
+        <button type="button" class="resetbtn" id="chkResetBtn">重置打卡进度</button>
+      </div>
+    </div>
+
+    <div class="phase-title"><span class="phase-tag">DAY 1</span>0 元云体验（先别急着下单机器！）</div>
+    <label class="chk"><input type="checkbox" data-id="p1">
+      <div class="tk"><b>逛 30 分钟 MakerWorld / Printables 模型库，收藏 5 个你真心想打的东西</b><p>检验自己是“真有定制需求”还是“三分钟热度”，同时看看它们是单色还是多色。</p></div>
+    </label>
+    <label class="chk"><input type="checkbox" data-id="p2">
+      <div class="tk"><b>免费下载 Bambu Studio 或 OrcaSlicer，并体验一次 MakerLab / Tripo AI</b><p>试着在网页上做一个刻自己名字的钥匙扣或照片浮雕，拖进切片软件看一眼耗时和耗材成本。</p></div>
+    </label>
+
+    <div class="phase-title"><span class="phase-tag">DAY 2-3</span>理性下单与开箱首打</div>
+    <label class="chk"><input type="checkbox" data-id="p3">
+      <div class="tk"><b>按路线决策结果备齐主机（单色/多色）、2~4 卷 PLA、游标卡尺与密封防潮箱</b><p>在家里选好稳固通风的桌子，备好洗洁精（洗 PEI 板用）与斜口水口钳。</p></div>
+    </label>
+    <label class="chk"><input type="checkbox" data-id="p4">
+      <div class="tk"><b>完成开箱自动校准，打印人生第一件自带测试件（小船或打印刮刀）</b><p>亲眼盯着前 2 分钟首层平稳粘牢，打完等热床降到 35℃ 以下弯板自然取件！</p></div>
+    </label>
+
+    <div class="phase-title"><span class="phase-tag">DAY 4-5</span>定制你的第一批专属作品</div>
+    <label class="chk"><input type="checkbox" data-id="p5">
+      <div class="tk"><b>打印一件真正的个人定制礼物（透光照片浮雕夜灯 或 姓名钥匙扣）</b><p>用白色 PLA 设 0.12mm 层高 + 100% 填充打浮雕，对着灯光那一刻绝对惊艳！</p></div>
+    </label>
+    <label class="chk"><input type="checkbox" data-id="p6">
+      <div class="tk"><b>玩转一次进阶色彩技巧（单色 Z 轴暂停换色 / 拆件拼装 / AMS 拼盘省料）</b><p>多色机务必体验一次“同盘多打 + 废料排入填充”，亲眼对比废料暴降的效果。</p></div>
+    </label>
+    <label class="chk"><input type="checkbox" data-id="p7">
+      <div class="tk"><b>打一件解决自家真实痛点的实用物件（Gridfinity 抽屉格或专属支架）</b><p>用游标卡尺量准尺寸，体验“家里缺啥直接印出来”的顶级爽感！</p></div>
+    </label>
+
+    <div class="phase-title"><span class="phase-tag">DAY 6-7</span>迈向自由造物与跨界升级</div>
+    <label class="chk"><input type="checkbox" data-id="p8">
+      <div class="tk"><b>用 Tinkercad 或 Fusion 360 亲手画一个小配件（并记住留 +0.25mm 公差）</b><p>哪怕只是一个带刻字的笔筒或耳机挂钩，从此你拥有了“把脑中想法变成实物”的超能力。</p></div>
+    </label>
+    <label class="chk"><input type="checkbox" data-id="p9">
+      <div class="tk"><b>学会用 PETG 打一件高韧性受力件（并把用完的耗材密封防潮保存）</b><p>感受 PLA 与 PETG 在抗摔和耐温上的区别，养成良好的防潮收纳习惯。</p></div>
+    </label>
+    <label class="chk"><input type="checkbox" data-id="p10">
+      <div class="tk"><b>进阶联动：尝试 3D 打印外壳 + 热熔螺母 + 电路板焊接，做一台智能小硬件！</b><p>前往 <a class="inline-link" href="/ai/soldering-guide/">创客焊接指南</a>，把小智 AI 或 550W MOSS 真正搬上你的书桌！</p></div>
+    </label>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>🧊 个人 3D 打印定制入门指南 · 只看个人 DIY，帮你零门槛开启桌面造物</p>
+    <p style="margin-top:6px">
+      <a href="/">← 返回 AI 实验目录</a> ·
+      <a href="/ai/soldering-guide/">创客焊接与造物指南</a> ·
+      <a href="/ai/ai-moss-550w-plan.html">流浪地球 550W MOSS 制作计划</a>
+    </p>
+  </div>
+</footer>
+
+<script src="diagrams.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
