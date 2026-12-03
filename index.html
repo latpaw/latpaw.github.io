@@ -962,6 +962,15 @@ footer .wrap{
         <div class="arrow">→</div>
       </a>
 
+      <a class="entry" href="/ai/sudoku/">
+        <div class="icon">🔢</div>
+        <div class="body">
+          <div class="title">小小数字工坊<span class="pill">SUDOKU</span></div>
+          <div class="desc">4 / 6 / 9 宫与对角线、窗口变体 · 四档难度 · 在线试玩、A4 打印与 PDF 下载</div>
+        </div>
+        <div class="arrow">→</div>
+      </a>
+
       <a class="entry" href="/ai/3d-maze/">
         <div class="icon">🍬</div>
         <div class="body">
@@ -1100,7 +1109,7 @@ footer .wrap{
     if (/esp32|ld2410|hardware|iot|毫米波|雷达|对讲机|夜灯|硬件|wiring|plan\.html/.test(href + ' ' + pill + ' ' + text)) {
       return 'hardware';
     }
-    if (/maze|3d|迷宫|解谜|game|puzzle/.test(href + ' ' + pill + ' ' + text)) {
+    if (/maze|3d|sudoku|迷宫|数独|解谜|game|puzzle/.test(href + ' ' + pill + ' ' + text)) {
       return 'puzzle';
     }
     if (/interactive|lab|periodic|rubik|history|transistor|互动|实验|全景图|周期表/.test(href + ' ' + pill + ' ' + text)) {

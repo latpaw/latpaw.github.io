@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#365a43">
+  <meta name="description" content="小小数字工坊 · 支持 4 宫、6 宫、9 宫及对角线与窗口变体数独，四档难度、唯一解校验，支持在线试玩、A4 打印、矢量 PDF 和 300 DPI 高清图片下载。">
+  <title>小小数字工坊 · 把数字格排成小思考</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+  <script src="js/variants.js" defer></script>
+  <script src="js/sudoku.js" defer></script>
+  <script src="js/document.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="小小数字工坊首页">
+      <svg class="brand-logo" viewBox="0 0 44 44" fill="none" aria-hidden="true">
+        <rect x="1" y="1" width="42" height="42" rx="13" fill="#365a43"/>
+        <rect x="11" y="11" width="22" height="22" rx="3" stroke="#f6f5e9" stroke-width="2.2"/>
+        <path d="M18.33 11v22M25.67 11v22M11 18.33h22M11 25.67h22" stroke="#f6f5e9" stroke-width="1.6" stroke-opacity=".85"/>
+        <rect x="19.3" y="19.3" width="5.4" height="5.4" rx="1.2" fill="#edb16b"/>
+        <path d="m33 6 1 2.4 2.5 1.1-2.5 1-1 2.5-1.1-2.5L29.5 9.5l2.4-1.1L33 6Z" fill="#edb16b"/>
+      </svg>
+      <span><strong>小小数字工坊<span class="brand-dot">.</span></strong><small>LITTLE SUDOKU CLUB</small></span>
+    </a>
+    <nav class="header-nav" aria-label="主导航">
+      <button type="button" class="nav-tab active" data-view="workshop" aria-pressed="true">制作练习纸</button>
+      <button type="button" class="nav-tab" data-view="play" aria-pressed="false">在线试玩</button>
+      <button type="button" data-action="guide">打印小贴士<span data-icon="arrow-up-right"></span></button>
+    </nav>
+    <span class="header-note"><span class="status-dot"></span>把屏幕时间，变成纸上时光</span>
+  </header>
+
+  <main class="main-shell">
+    <section class="intro" aria-labelledby="page-title">
+      <div class="intro-copy">
+        <div class="eyebrow"><span class="tiny-star">✳</span> 4×4 · 6×6 · 9×9 SUDOKU WORKSHOP</div>
+        <h1 id="page-title">把数字格，排成一场<span>小思考<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 8Q91-2 197 5"/></svg></span>。</h1>
+        <p>四宫启蒙、六宫进阶、九宫经典，还有对角线与窗口变体。每道题都经唯一解校验，既可打印练习，也能在线试玩。</p>
+      </div>
+      <div class="intro-sticker" aria-hidden="true">
+        <svg viewBox="0 0 145 105" fill="none">
+          <rect x="34" y="16" width="66" height="66" rx="8" fill="#eef2e6" stroke="#8da27f" stroke-width="1.6"/>
+          <path d="M56 16v66M78 16v66M34 38h66M34 60h66" stroke="#a6b79a" stroke-width="1.2"/>
+          <rect x="57" y="39" width="20" height="20" rx="3" fill="#f7e3c5"/>
+          <text x="45" y="32" font-size="12" font-weight="700" fill="#546d4c" text-anchor="middle">4</text>
+          <text x="67" y="54" font-size="13" font-weight="700" fill="#b47435" text-anchor="middle">6</text>
+          <text x="89" y="75" font-size="12" font-weight="700" fill="#546d4c" text-anchor="middle">9</text>
+          <path d="m114 14 2.4 6.2 6.6.6-5 4 1.6 6.2-5.6-3.4-5.6 3.4 1.6-6.2-5-4 6.6-.6 2.4-6.2Z" fill="#efbc7c"/>
+          <path d="m20 66 3 9 9 2.2-9 3-3 9-2.2-9-9-3 9-2.2 2.2-9Z" fill="#dbe3cc"/>
+        </svg>
+        <span>一步推理，一点成就感</span>
+      </div>
+    </section>
+
+    <!-- Workshop View (Printable A4 Generator) -->
+    <div id="workshop-view" class="workbench">
+      <aside class="config-column" aria-label="数独制作设置">
+        <section class="config-card">
+          <div class="section-heading"><span class="step-number">01</span><h2>准备一场思考</h2><span class="small-tag">多页批量</span></div>
+          <div class="quantity-row">
+            <div><label for="page-count">一次生成几页？</label><p>每页按所选排版自动填满</p></div>
+            <div class="stepper">
+              <button type="button" data-action="decrease-pages" aria-label="减少一页"><span data-icon="minus"></span></button>
+              <input id="page-count" type="number" min="1" max="20" value="2" inputmode="numeric" aria-label="生成页数，1到20页">
+              <button type="button" data-action="increase-pages" aria-label="增加一页"><span data-icon="plus"></span></button>
+            </div>
+          </div>
+          <div class="quick-pages" role="group" aria-label="快捷页数选择">
+            <button type="button" data-quick-pages="1">1 页</button>
+            <button type="button" data-quick-pages="2" class="active">2 页</button>
+            <button type="button" data-quick-pages="4">4 页</button>
+            <button type="button" data-quick-pages="6">6 页</button>
+            <button type="button" data-quick-pages="10">10 页</button>
+          </div>
+          <div class="quantity-row sub-quantity-row">
+            <div><label for="puzzle-count">题目总数</label><p>支持 1–120 题，也可微调单题数量</p></div>
+            <div class="stepper">
+              <button type="button" data-action="decrease" aria-label="减少一道数独"><span data-icon="minus"></span></button>
+              <input id="puzzle-count" type="number" min="1" max="120" value="8" inputmode="numeric" aria-label="数独数量，1到120道">
+              <button type="button" data-action="increase" aria-label="增加一道数独"><span data-icon="plus"></span></button>
+            </div>
+          </div>
+          <div class="list-heading">
+            <span>我的数独 <small id="puzzle-count-label">08</small></span>
+            <button type="button" class="text-button" data-action="batch"><span data-icon="sliders"></span>批量设置</button>
+          </div>
+          <div id="sudoku-list" class="sudoku-list"></div>
+          <div class="generation-actions">
+            <button type="button" class="primary-button generate-button" data-action="generate"><span data-icon="sparkles"></span>全部重新生成<span data-icon="arrow-right"></span></button>
+            <button type="button" class="random-button" data-action="random"><span data-icon="shuffle"></span>帮我随机搭配</button>
+          </div>
+          <div class="local-note"><span data-icon="check-circle"></span>设置自动保存，每道题均通过唯一解校验</div>
+        </section>
+
+        <section class="config-card paper-settings">
+          <div class="section-heading"><span class="step-number">02</span><h2>准备好纸和笔</h2><span data-icon="file" class="heading-icon"></span></div>
+          <div class="setting-toggle">
+            <label for="minimal-mode"><span>极简模式</span><small>只展示数独盘面，隐藏标题和题号</small></label>
+            <input id="minimal-mode" class="switch" type="checkbox" role="switch" aria-controls="paper-details">
+          </div>
+          <div id="paper-details" class="paper-details">
+            <label class="field-label" for="sheet-title">练习纸标题</label>
+            <input class="text-input" id="sheet-title" type="text" maxlength="24" value="我的数独练习纸" placeholder="给这次练习起个名字">
+            <div class="setting-toggle">
+              <label for="name-line"><span>姓名与日期</span></label>
+              <input id="name-line" class="switch" type="checkbox" role="switch" checked>
+            </div>
+          </div>
+          <div class="grid-style-setting">
+            <span class="field-label">棋盘风格</span>
+            <div class="grid-style-options segmented" role="group" aria-label="数独棋盘风格">
+              <button type="button" data-grid-style="classic" aria-pressed="true" class="active"><span data-icon="grid-classic"></span>经典</button>
+              <button type="button" data-grid-style="rounded" aria-pressed="false"><span data-icon="grid-rounded"></span>柔角</button>
+              <button type="button" data-grid-style="shaded" aria-pressed="false"><span data-icon="grid-shaded"></span>宫格底色</button>
+            </div>
+          </div>
+          <div class="setting-toggle">
+            <label for="ink-mode"><span>黑白省墨</span><small>高对比度灰度线条，适合家用打印</small></label>
+            <input id="ink-mode" class="switch" type="checkbox" role="switch" checked>
+          </div>
+          <div class="setting-toggle">
+            <label for="answer-pages"><span>附上答案页</span><small>答案单独放在练习纸后面</small></label>
+            <input id="answer-pages" class="switch" type="checkbox" role="switch">
+          </div>
+        </section>
+
+        <div class="parent-note">
+          <span data-icon="heart"></span>
+          <p>慢慢观察也没关系，<br>每填对一格，都是清晰的逻辑进步。</p>
+          <svg viewBox="0 0 44 32" aria-hidden="true"><path d="M5 23c0-17 28-21 32-5 4 15-18 15-16 4 1-8 18-4 15 7"/></svg>
+        </div>
+      </aside>
+
+      <section class="preview-column" aria-label="A4打印预览">
+        <div class="preview-header">
+          <div class="preview-title"><span class="step-number">03</span><h2>练习纸，准备就绪</h2><span class="live-dot">实时预览</span></div>
+          <div class="export-actions">
+            <button type="button" class="outline-button" id="print-all-btn" data-action="print"><span data-icon="printer"></span><span id="print-btn-label">打印全部 (2 页)</span></button>
+            <button type="button" class="primary-button" id="download-pdf" data-action="pdf"><span data-icon="download"></span><span>下载 PDF</span></button>
+          </div>
+        </div>
+        <div class="preview-controls">
+          <div class="layout-setting">
+            <span class="control-label">每页题数</span>
+            <div class="segmented" role="group" aria-label="每页数独数量">
+              <button type="button" data-layout="1" aria-pressed="false"><span data-icon="layout-one"></span>1 题</button>
+              <button type="button" data-layout="2" aria-pressed="false"><span data-icon="layout-two"></span>2 题</button>
+              <button type="button" data-layout="4" aria-pressed="true" class="active"><span data-icon="layout-four"></span>4 题</button>
+              <button type="button" data-layout="6" aria-pressed="false"><span data-icon="layout-six"></span>6 题</button>
+            </div>
+          </div>
+          <div class="preview-right-controls">
+            <div class="segmented preview-mode-toggle" role="group" aria-label="预览视图">
+              <button type="button" data-preview-mode="single" class="active" aria-pressed="true">单页</button>
+              <button type="button" data-preview-mode="all" aria-pressed="false">多页总览</button>
+            </div>
+            <label class="answer-toggle"><input id="show-solution" type="checkbox"><span data-icon="eye"></span>查看答案</label>
+          </div>
+        </div>
+        <div class="preview-stage" id="preview-stage">
+          <div id="single-preview-pane">
+            <div class="paper-dimensions"><span>A4</span><i></i>210 × 297 mm<i></i><span>纵向</span></div>
+            <div class="paper-wrap" id="paper-wrap"><div class="paper" id="paper" aria-live="polite"></div></div>
+            <div class="page-navigation">
+              <button type="button" data-action="prev-page" aria-label="上一页"><span data-icon="chevron-left"></span></button>
+              <div id="page-indicator">第 <strong>1</strong> 页 <span>/ 2</span></div>
+              <button type="button" data-action="next-page" aria-label="下一页"><span data-icon="chevron-right"></span></button>
+            </div>
+            <div id="page-pills" class="page-pills" aria-label="快速跳转页码"></div>
+          </div>
+          <div id="multi-preview-pane" class="multi-preview-pane" hidden>
+            <div class="multi-preview-hint" id="multi-preview-hint">共 2 页 A4，点击「打印全部」或「下载 PDF」将一次性输出以下所有页面（点击任意页面可放大查看）</div>
+            <div id="multi-preview-grid" class="multi-preview-grid"></div>
+          </div>
+        </div>
+        <div class="preview-footer">
+          <span><span data-icon="check-circle"></span><span id="print-summary">8 道数独 · 2 张练习纸 · A4 批量打印</span></span>
+          <button type="button" class="text-button" data-action="png"><span data-icon="image"></span>下载当前页图片</button>
+        </div>
+        <div class="print-tip">
+          <span data-icon="lightbulb"></span>
+          <p>小贴士：点击 <strong>打印全部</strong> 会将所有练习页（及已开启的答案页）一次性送入打印机；打印设置请选择 <strong>A4 · 实际大小（100%）</strong>。</p>
+          <button type="button" data-action="guide" aria-label="查看打印指南"><span data-icon="arrow-up-right"></span></button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Interactive Play View -->
+    <section id="play-view" class="play-workbench" aria-label="在线试玩数独" hidden>
+      <div class="play-card">
+        <div class="play-header">
+          <div class="play-title-group">
+            <span class="step-number">▶</span>
+            <div>
+              <h2 id="play-heading">九宫标准 · 简单</h2>
+              <p id="play-subtitle">1–9 经典数独，逻辑推理的纯粹乐趣</p>
+            </div>
+          </div>
+          <div class="play-header-actions">
+            <button type="button" class="outline-button" data-action="print-current"><span data-icon="printer"></span><span>打印此题</span></button>
+            <button type="button" class="primary-button" data-action="play-new"><span data-icon="sparkles"></span><span>换一新题</span></button>
+          </div>
+        </div>
+
+        <div class="play-controls-bar">
+          <div class="play-selector-group">
+            <span class="control-label">宫格规格</span>
+            <div id="play-variants" class="difficulty-options play-var-options" role="group" aria-label="试玩宫格规格"></div>
+          </div>
+          <div class="play-selector-group">
+            <span class="control-label">难度</span>
+            <div id="play-difficulties" class="difficulty-options play-diff-options" role="group" aria-label="试玩难度"></div>
+          </div>
+          <div class="play-stats">
+            <span class="stat-pill"><span data-icon="clock"></span><strong id="play-timer">00:00</strong></span>
+            <span class="stat-pill">剩余 <strong id="play-remaining">0</strong> 格</span>
+            <span class="stat-pill conflict-pill" id="play-conflict-pill" hidden>冲突 <strong id="play-conflicts">0</strong></span>
+          </div>
+        </div>
+
+        <div class="play-body">
+          <div class="play-board-area">
+            <div id="play-board" class="play-board" role="grid" aria-label="数独棋盘"></div>
+            <div id="play-complete-banner" class="play-complete-banner" hidden>
+              <div>
+                <strong>太棒啦！顺利完成这道数独！</strong>
+                <span id="play-complete-meta">用时 00:00</span>
+              </div>
+              <button type="button" class="primary-button" data-action="play-new">再来一题<span data-icon="arrow-right"></span></button>
+            </div>
+          </div>
+
+          <div class="play-panel">
+            <div class="play-panel-section">
+              <div class="play-panel-label">点击填入 · 支持键盘方向键与数字键</div>
+              <div id="play-pad" class="play-pad"></div>
+            </div>
+
+            <div class="play-tools-grid">
+              <button type="button" class="tool-btn" data-action="play-undo"><span data-icon="undo"></span><span>撤销</span></button>
+              <button type="button" class="tool-btn" data-action="play-erase"><span data-icon="eraser"></span><span>擦除</span></button>
+              <button type="button" class="tool-btn" id="play-notes-btn" data-action="play-notes" aria-pressed="false"><span data-icon="pencil"></span><span>草稿模式</span></button>
+              <button type="button" class="tool-btn" data-action="play-hint"><span data-icon="lightbulb"></span><span>给个提示</span></button>
+            </div>
+
+            <div class="play-panel-section play-from-list">
+              <div class="play-panel-label">
+                <span>从练习纸选题试玩</span>
+                <button type="button" class="text-button" data-action="play-reset">重置本题</button>
+              </div>
+              <div id="play-queue" class="play-queue"></div>
+            </div>
+
+            <div class="play-shortcuts">
+              快捷键：方向键移动 · <code>1–9</code> 填入 · <code>N</code> 切换草稿 · <code>Backspace</code> 擦除 · <code>⌘/Ctrl+Z</code> 撤销
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <span>小小数字工坊 <i>·</i> 用逻辑点亮纸上时光</span>
+      <span>4 / 6 / 9 宫与变体 <b>·</b> 唯一解校验 <b>·</b> 本地生成</span>
+    </footer>
+  </main>
+
+  <!-- Variant Picker Dialog -->
+  <dialog id="variant-dialog" class="variant-dialog" aria-labelledby="variant-dialog-title">
+    <div class="dialog-heading">
+      <div>
+        <span class="eyebrow">PICK A SUDOKU BOARD</span>
+        <h2 id="variant-dialog-title">选择喜欢的数独规格</h2>
+        <p>从 4 宫启蒙到 9 宫标准，还有对角线与窗口变体。</p>
+      </div>
+      <button type="button" class="icon-button" data-close="variant-dialog" aria-label="关闭规格选择"><span data-icon="x"></span></button>
+    </div>
+    <div id="variant-dialog-body" class="variant-dialog-body"></div>
+  </dialog>
+
+  <!-- Batch Settings Dialog -->
+  <dialog id="batch-dialog" class="small-dialog" aria-labelledby="batch-title">
+    <div class="dialog-heading">
+      <div>
+        <span class="eyebrow">MAKE IT YOURS</span>
+        <h2 id="batch-title">一起设置，轻松出题</h2>
+        <p>将下面的设置应用到当前列表中的全部数独。</p>
+      </div>
+      <button type="button" class="icon-button" data-close="batch-dialog" aria-label="关闭批量设置"><span data-icon="x"></span></button>
+    </div>
+    <form id="batch-form">
+      <label class="field-label" for="batch-variant">宫格规格</label>
+      <select class="text-input batch-select" id="batch-variant">
+        <option value="__keep__">保持每题当前规格不变</option>
+      </select>
+      <label class="field-label">数独难度</label>
+      <div id="batch-difficulties" class="difficulty-options batch-difficulties" role="group" aria-label="批量设置难度"></div>
+      <label class="field-label" for="batch-mode">显示样式</label>
+      <select class="text-input" id="batch-mode">
+        <option value="standard">标准数字</option>
+        <option value="notes">候选草稿（空格带铅笔定位点）</option>
+        <option value="symbols">趣味符号（4/6宫图形 · 9宫字母）</option>
+      </select>
+      <label class="check-row"><input id="batch-refresh" type="checkbox">同时全部换新题</label>
+      <button class="primary-button dialog-submit" type="submit">应用到全部数独<span data-icon="check"></span></button>
+    </form>
+  </dialog>
+
+  <!-- Print & Play Guide Dialog -->
+  <dialog id="guide-dialog" class="small-dialog guide-dialog" aria-labelledby="guide-title">
+    <div class="dialog-heading">
+      <div>
+        <span class="eyebrow">A LITTLE HELP</span>
+        <h2 id="guide-title">让纸上与屏幕的推理都更顺手</h2>
+      </div>
+      <button type="button" class="icon-button" data-close="guide-dialog" aria-label="关闭指南"><span data-icon="x"></span></button>
+    </div>
+    <div class="guide-item"><span>01</span><div><h3>先选 4 宫、6 宫还是 9 宫</h3><p>幼儿启蒙推荐从「4×4 四宫 · 入门」开始，配合「趣味符号」图形更易上手；小学生可用「6×6 六宫」过渡；熟悉规则后可挑战「9×9 标准」、对角线（X 数独）与窗口（Windoku）变体。</p></div></div>
+    <div class="guide-item"><span>02</span><div><h3>四档难度，真实逻辑分级</h3><p>每道题均通过严格唯一解校验。「入门」和「简单」仅需基础排除即可解出；「进阶」和「挑战」提示数更少，需要区块排除、数对或深度推理。</p></div></div>
+    <div class="guide-item"><span>03</span><div><h3>多页批量生成，一键同时打印</h3><p>直接选择「生成页数」（支持 1–20 页、最多 120 题）和每页 1/2/4/6 题排版，可切换「多页总览」检查全部页面。点击「打印全部」或「下载 PDF」会将所有练习页与答案页一次性输出，打印请选择 A4 · 实际大小（100%）并关闭浏览器页眉页脚。</p></div></div>
+    <div class="guide-item"><span>04</span><div><h3>一键切换「在线试玩」</h3><p>点击顶部「在线试玩」或题目旁的播放按钮，即可直接在网页里解题。支持草稿候选数、自动冲突提示、逻辑提示、撤销与单题打印。</p></div></div>
+    <button type="button" class="primary-button dialog-submit" data-close="guide-dialog">知道啦，开始思考<span data-icon="arrow-right"></span></button>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="print-root" aria-hidden="true"></div>
+</body>
+</html>
