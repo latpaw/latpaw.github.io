@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>零基础钢琴工坊 · 看谱、练琴游戏与音乐原理互动实验室</title>
+<meta name="description" content="专为完全不懂音乐的零基础新手打造：3分钟看懂五线谱、简谱与钢琴键对应关系，边玩随机识谱钢琴小游戏，边用声波示波器与和弦调色盘弄懂音乐原理。">
+<meta name="index-title" content="零基础钢琴工坊">
+<meta name="index-desc" content="完全不懂音乐也能立刻上手：黑键 2+3 定位、五线谱↔简谱↔琴键实时翻译台、随机谱子练琴小游戏，以及声波、十二平均律与和弦情绪互动实验">
+<meta name="index-icon" content="🎹">
+<meta name="index-tag" content="Interactive">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c0e14'/%3E%3Crect x='5' y='7' width='5' height='18' rx='1.4' fill='%23f7f4ec'/%3E%3Crect x='11' y='7' width='5' height='18' rx='1.4' fill='%23f7f4ec'/%3E%3Crect x='17' y='7' width='5' height='18' rx='1.4' fill='%23f7f4ec'/%3E%3Crect x='23' y='7' width='4' height='18' rx='1.4' fill='%23f7f4ec'/%3E%3Crect x='8.6' y='7' width='3.4' height='10.5' rx='1' fill='%23f5b858'/%3E%3Crect x='14.6' y='7' width='3.4' height='10.5' rx='1' fill='%23f5b858'/%3E%3C/svg%3E">
+<script>
+(() => {
+  try {
+    const t = localStorage.getItem('latpaw-theme');
+    if (t === 'light') document.documentElement.dataset.theme = 'light';
+  } catch {}
+})();
+</script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="read-progress" id="readProgress" aria-hidden="true"></div>
+<div class="backdrop" aria-hidden="true"></div>
+
+<!-- Top Navigation -->
+<nav class="top-nav">
+  <div class="wrap">
+    <a class="nav-logo" href="#top">
+      <span class="logo-keys" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>零基础钢琴工坊</span>
+      <span class="hide-sm nav-sub">· Piano Lab</span>
+    </a>
+
+    <div class="nav-links" aria-label="章节导航">
+      <a href="#keys">01 认琴键</a>
+      <a href="#translator">02 看谱翻译台</a>
+      <a href="#rhythm">03 节奏跟弹</a>
+      <a href="#game">🎮 练琴游戏</a>
+      <a href="#theory">🔬 音乐原理</a>
+      <a href="#ear-lab">👂 听音辨高</a>
+      <a href="#checklist">7天上手</a>
+    </div>
+
+    <div class="nav-actions">
+      <span class="midi-badge" id="midiBadge" hidden>🎹 MIDI 已连接</span>
+      <label class="timbre-wrap" title="切换钢琴音色">
+        <span class="sr-only">切换音色</span>
+        <select id="timbreSelect" class="timbre-select">
+          <option value="piano">🎹 三角钢琴</option>
+          <option value="epiano">🎵 复古电钢</option>
+          <option value="musicbox">✨ 八音盒</option>
+        </select>
+      </label>
+      <button class="icon-btn" id="muteToggle" type="button" title="静音" aria-label="切换静音">🔊</button>
+      <button class="icon-btn" id="themeToggle" type="button" title="切换明暗主题" aria-label="切换明暗主题">
+        <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+        </svg>
+      </button>
+      <a class="icon-btn" href="/">← 目录</a>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero -->
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <span class="badge">ZERO-TO-PIANO · 零乐理基础也能玩的互动钢琴课堂</span>
+        <h1>完全不懂音乐，<br>也能 <em>看懂谱子、按响第一首歌</em></h1>
+        <p class="hero-sub">面对 88 个黑白键和五线谱上的“小蝌蚪”一头雾水？没关系！在这里不用死背枯燥乐理——通过<strong>实时双向乐谱翻译台</strong>、<strong>不限时的随机谱子练琴小游戏</strong>，以及<strong>能看能听的声学原理实验</strong>，哪怕弹得很慢，你也能看懂谱子、亲手按出旋律。</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#translator">🎹 开始看谱 ↔ 琴键对照 →</a>
+          <a class="btn btn-secondary" href="#game">🎮 直接玩随机练琴游戏</a>
+          <a class="btn btn-ghost" href="#theory">🔬 探索音乐原理</a>
+        </div>
+        <div class="hero-stats">
+          <div class="hstat"><b>3 秒</b><span>用黑键 2+3 规律找准 Do</span></div>
+          <div class="hstat mint"><b>双谱同步</b><span>五线谱 + 简谱即时互译</span></div>
+          <div class="hstat sky"><b>不限时跟弹</b><span>哪怕很慢也零压力</span></div>
+          <div class="hstat rose"><b>电脑键盘</b><span>A~L 键也能当钢琴弹</span></div>
+        </div>
+      </div>
+
+      <!-- Hero 右侧：即时动起来的迷你互动预览 -->
+      <div class="hero-stage">
+        <div class="stage-head">
+          <span class="stage-title">LIVE PREVIEW // 谱子怎么变成琴键？</span>
+          <span class="live-pill"><i></i><span id="heroLiveNote">C4 · Do (简谱 1)</span></span>
+        </div>
+        <div class="hero-mini-score" id="heroMiniScore"></div>
+        <div class="hero-mini-piano" id="heroMiniPiano"></div>
+        <div class="stage-foot">
+          <button class="btn btn-primary btn-sm" id="heroPlayDemo" type="button">▶ 播放《小星星》看谱子如何变琴键</button>
+          <span class="stage-hint">也可以直接点上面的音符或琴键试听 ↑</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- =========================================================
+       SECTION 01 · 3 秒看懂钢琴键（黑键 2+3 密码）
+       ========================================================= -->
+  <section class="section" id="keys">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="sec-num">01</span>
+        <div>
+          <h2>3 秒驯服钢琴键盘：记住「黑键 2+3 密码」</h2>
+          <p class="sec-sub">钢琴看起来密密麻麻有 88 个键，其实它只是把 <strong>12 个键（7白+5黑）</strong>像复读机一样不断重复！只要认清黑键是 <strong>「2个一组、3个一组」</strong> 交替排列的，你就永远不会在琴键上迷路。</p>
+        </div>
+      </div>
+
+      <div class="rule-cards">
+        <div class="rule-card is-rose">
+          <div class="rule-icon">✌️</div>
+          <div>
+            <h3>找「2 个黑键」→ 左边紧挨着就是 C (Do / 1)</h3>
+            <p>把每组 2 个黑键想象成一对“双胞胎筷子”，贴在它们最左边的那个白键，永远是 <strong>C（唱 Do，简谱 1）</strong>。键盘正中间那颗就是大名鼎鼎的 <strong>中央 C（C4）</strong>！</p>
+          </div>
+        </div>
+        <div class="rule-card is-mint">
+          <div class="rule-icon">🤟</div>
+          <div>
+            <h3>找「3 个黑键」→ 左边紧挨着就是 F (Fa / 4)</h3>
+            <p>每组 3 个黑键像一把“三叉戟”，贴在它们最左边的白键永远是 <strong>F（唱 Fa，简谱 4）</strong>。有了 C 和 F 两个路标，剩下的 <strong>D E G A B</strong> 按字母顺序往右数就全知道了！</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="studio-card">
+        <div class="card-toolbar">
+          <div class="toolbar-left">
+            <span class="pill-tag">互动实验 1A</span>
+            <strong>动手认路标：试着闭着眼睛找 C 和 F！</strong>
+          </div>
+          <div class="seg-group">
+            <button type="button" class="seg-btn is-active" id="quizFreeExplore">自由点按观察</button>
+            <button type="button" class="seg-btn" id="quizFindC">🎯 测验：找齐所有 C (Do)</button>
+            <button type="button" class="seg-btn" id="quizFindF">🎯 测验：找齐所有 F (Fa)</button>
+          </div>
+        </div>
+
+        <div class="coach-bar" id="finderStatus" data-tone="neutral">
+          👆 任意点击下方白键或黑键，观察上方彩色分组框——每组「2个黑键」最左白键都是 C，「3个黑键」最左白键都是 F！
+        </div>
+
+        <div id="finderPianoSlot"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SECTION 02 · 「乐谱 ↔ 琴键」双向实时翻译台（核心功能 #1）
+       ========================================================= -->
+  <section class="section" id="translator">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="sec-num">02</span>
+        <div>
+          <h2>「乐谱 ↔ 琴键」双向实时翻译台</h2>
+          <p class="sec-sub">五线谱本质上是一张<strong>「竖着的音高阶梯图」</strong>——线和空格（间）交替往上爬，每往上爬半格，钢琴键就往<strong>右边移 1 个白键</strong>！试试<strong>点上面的谱子</strong>看琴键亮灯，或者<strong>弹下面的琴键</strong>看音符跳到五线谱上。</p>
+        </div>
+      </div>
+
+      <div class="studio-card translator-card">
+        <!-- 顶部控制栏 -->
+        <div class="card-toolbar">
+          <div class="seg-group" role="group" aria-label="认谱口诀图层">
+            <button type="button" class="seg-btn is-active" data-staff-overlay="anchors">★ 3大锚点法（推荐）</button>
+            <button type="button" class="seg-btn" data-staff-overlay="face">四个间：FACE</button>
+            <button type="button" class="seg-btn" data-staff-overlay="lines">五条线：EGBDF</button>
+            <button type="button" class="seg-btn" data-staff-overlay="none">纯净谱面</button>
+          </div>
+
+          <div class="magic-actions">
+            <button type="button" class="mini-action" id="magicFlatBtn" title="往左挪半个键（降号 ♭）">♭ 往左半格</button>
+            <button type="button" class="mini-action" id="magicNaturalBtn" title="回到中央 C4">回到中央 C</button>
+            <button type="button" class="mini-action" id="magicSharpBtn" title="往右挪半个键（升号 ♯）">♯ 往右半格</button>
+          </div>
+        </div>
+
+        <!-- 双向视图主体：左侧互动五线谱 + 右侧实时音符解码卡 -->
+        <div class="translator-grid">
+          <div class="staff-stage">
+            <div id="translatorStaffSlot"></div>
+            <div class="staff-quick-note">
+              <span>💡 新手秘籍：不用背全图！先死记 3 个锚点（<strong>下加一线 C4</strong>、<strong>谱号漩涡二线 G4</strong>、<strong>第三间 C5</strong>），看到任何陌生音符，就从最近的锚点上下数 1~2 格！</span>
+            </div>
+          </div>
+
+          <aside class="inspector-panel" aria-live="polite">
+            <div class="insp-top">
+              <div>
+                <span class="insp-kicker">当前音符解码</span>
+                <div class="insp-big-name" id="inspName">C4</div>
+              </div>
+              <div class="insp-badges">
+                <div class="insp-pill"><span>唱名</span><b id="inspSolfege">Do</b></div>
+                <div class="insp-pill"><span>简谱</span><b id="inspJianpu">1</b></div>
+                <div class="insp-pill"><span>频率</span><b id="inspFreq">261.63 Hz</b></div>
+              </div>
+            </div>
+
+            <div class="insp-block">
+              <span class="insp-label">📍 五线谱位置与口诀</span>
+              <div class="insp-pos" id="inspPos">下加一线 · ★ 核心锚点</div>
+              <p class="insp-tip" id="inspTip">最著名的「中央 C」！音符肚子被一条小短线穿过，像一串冰糖葫芦。两个黑键左边就是它！</p>
+            </div>
+
+            <div class="insp-block">
+              <span class="insp-label">✋ 右手建议指法</span>
+              <div class="insp-finger-row">
+                <strong id="inspFinger">大拇指 (1指)</strong>
+                <div class="hand-dots" id="inspHand" aria-hidden="true">
+                  <span class="is-active">1</span>
+                  <span>2</span>
+                  <span>3</span>
+                  <span>4</span>
+                  <span>5</span>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <!-- 键盘选项条 -->
+        <div class="piano-options-bar">
+          <label class="chk-pill"><input type="checkbox" id="trToggleRainbow" checked><span>🌈 彩虹辅助色</span></label>
+          <label class="chk-pill"><input type="checkbox" id="trToggleJianpu" checked><span>123 简谱数字</span></label>
+          <label class="chk-pill"><input type="checkbox" id="trToggleKeys" checked><span>⌨️ 电脑按键提示</span></label>
+          <label class="chk-pill"><input type="checkbox" id="toggleGrandStaff"><span>🎼 开启双手大谱表（含低音区 C3–C6）</span></label>
+          <span class="kbd-tip">💻 直接按电脑键盘 <code>A S D F G H J K</code>（黑键 <code>W E T Y U</code>）即可弹奏！</span>
+        </div>
+
+        <div id="translatorPianoSlot"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SECTION 03 · 节奏积木 & 零压力慢速逐音跟弹
+       ========================================================= -->
+  <section class="section" id="rhythm">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="sec-num">03</span>
+        <div>
+          <h2>看懂长短节奏，再慢速亲手弹完第一句</h2>
+          <p class="sec-sub">知道「按哪个键」后，乐谱里唯一剩下的秘密就是<strong>「按多久」</strong>——音符长得越空心，按住的时间就越长；实心带小尾巴就越快。点击下方积木听听区别！</p>
+        </div>
+      </div>
+
+      <!-- 节奏积木 -->
+      <div class="studio-card rhythm-box">
+        <div class="rhythm-header">
+          <div>
+            <span class="pill-tag">互动实验 1C · 节奏积木</span>
+            <strong>点击任意音符卡片，听听它在 4 拍里的长度：</strong>
+          </div>
+          <div class="rhythm-meter" id="rhythmMeter" aria-label="4拍节拍灯">
+            <span>1</span><span>2</span><span>3</span><span>4</span>
+          </div>
+        </div>
+
+        <div class="rhythm-grid">
+          <button type="button" class="rhythm-card" data-rhythm="whole">
+            <div class="rc-glyph" aria-hidden="true">
+              <svg viewBox="0 0 44 44"><ellipse cx="22" cy="24" rx="10" ry="7" fill="none" stroke="currentColor" stroke-width="3"/></svg>
+            </div>
+            <b>全音符</b>
+            <span class="rc-beats">4 拍 · 简谱 <code>1 - - -</code></span>
+            <small>空心圆无杆 · 按住数四拍</small>
+          </button>
+          <button type="button" class="rhythm-card" data-rhythm="half">
+            <div class="rc-glyph" aria-hidden="true">
+              <svg viewBox="0 0 44 44"><ellipse cx="18" cy="31" rx="7.5" ry="5.5" transform="rotate(-18 18 31)" fill="none" stroke="currentColor" stroke-width="2.6"/><line x1="24.5" y1="29" x2="24.5" y2="8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+            </div>
+            <b>二分音符</b>
+            <span class="rc-beats">2 拍 · 简谱 <code>1 -</code></span>
+            <small>空心圆带杆 · 按住数两拍</small>
+          </button>
+          <button type="button" class="rhythm-card" data-rhythm="quarter">
+            <div class="rc-glyph" aria-hidden="true">
+              <svg viewBox="0 0 44 44"><ellipse cx="18" cy="31" rx="7.5" ry="5.5" transform="rotate(-18 18 31)" fill="currentColor"/><line x1="24.5" y1="29" x2="24.5" y2="8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+            </div>
+            <b>四分音符</b>
+            <span class="rc-beats">1 拍 · 简谱 <code>1</code></span>
+            <small>实心圆带杆 · 一拍按一下</small>
+          </button>
+          <button type="button" class="rhythm-card" data-rhythm="eighth">
+            <div class="rc-glyph" aria-hidden="true">
+              <svg viewBox="0 0 44 44"><ellipse cx="16" cy="32" rx="7" ry="5" transform="rotate(-18 16 32)" fill="currentColor"/><line x1="22" y1="30" x2="22" y2="9" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M22 9 C31 12, 34 19, 29 26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+            </div>
+            <b>八分音符</b>
+            <span class="rc-beats">半拍 · 简谱 <code>1̲</code></span>
+            <small>带小尾巴 · 一拍均匀弹两下</small>
+          </button>
+          <button type="button" class="rhythm-card" data-rhythm="rest">
+            <div class="rc-glyph" aria-hidden="true">
+              <svg viewBox="0 0 44 44"><path d="M18 9 L26 17 L18 24 L26 32 C22 31, 18 33, 20 37" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <b>四分休止符</b>
+            <span class="rc-beats">停 1 拍 · 简谱 <code>0</code></span>
+            <small>手指抬起呼吸休息一拍</small>
+          </button>
+        </div>
+
+        <div class="coach-bar" id="rhythmLiveMsg" data-tone="neutral">
+          👆 点上面任意一张音符卡片，边看右上角 1-2-3-4 拍子灯，边听它占了多长时间！
+        </div>
+      </div>
+
+      <!-- 慢速逐音跟弹实战台 -->
+      <div class="studio-card step-practice-card" id="stepPracticeBox">
+        <div class="card-toolbar">
+          <div class="toolbar-left">
+            <span class="pill-tag is-mint">慢速实战 · 零压力等待模式</span>
+            <strong>按一下走一步，再慢也能完整弹出一句歌！</strong>
+          </div>
+          <div class="seg-group">
+            <button type="button" class="seg-btn is-active" data-step-song="twinkle">✨ 小星星前句</button>
+            <button type="button" class="seg-btn" data-step-song="ode">🎶 欢乐颂前句</button>
+            <button type="button" class="seg-btn" data-step-song="tigers">🐯 两只老虎前句</button>
+          </div>
+        </div>
+
+        <div class="step-guide-bar">
+          <div id="stepGuideText" class="step-guide-text"></div>
+          <div class="step-guide-actions">
+            <button type="button" class="mini-action" id="stepAutoNextBtn">👀 帮我按这一步</button>
+            <button type="button" class="mini-action" id="stepResetBtn">↺ 从头重来</button>
+          </div>
+        </div>
+
+        <div class="score-scroll-wrap" id="stepScoreWrap"></div>
+        <div id="stepPianoSlot"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SECTION 04 · 钢琴闯关小游戏（核心功能 #2）
+       ========================================================= -->
+  <section class="section section-game" id="game">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="sec-num is-gold">04</span>
+        <div>
+          <h2>🎮 钢琴识谱闯关小游戏：随机出谱，练出肌肉记忆</h2>
+          <p class="sec-sub">每次随机生成一段<strong>真正好听的简短乐句</strong>（或者挑一首经典旋律盲弹），不限制手速——按错键还会有<strong>方向性教练提示</strong>！熟练后关掉「亮灯引导」或「琴键标签」，就是真·看谱盲弹大师。</p>
+        </div>
+      </div>
+
+      <div class="studio-card game-console">
+        <!-- 游戏模式选择 + 战绩概览 -->
+        <div class="game-top-bar">
+          <div class="mode-tabs" role="tablist">
+            <button type="button" class="mode-tab is-active" data-game-mode="random">🎲 随机谱子练琴</button>
+            <button type="button" class="mode-tab" data-game-mode="melody">🎵 经典曲目盲弹</button>
+            <button type="button" class="mode-tab" data-game-mode="blitz">⚡ 60 秒闪电识谱</button>
+          </div>
+
+          <div class="game-career-stats">
+            <span>累计弹对 <b id="statTotalHits">0</b> 音</span>
+            <span>最高连击 <b id="statBestStreak">0</b></span>
+            <span>通关 <b id="statRoundsWon">0</b> 首</span>
+            <span>闪电最高 <b id="statBlitzBest">0分</b></span>
+          </div>
+        </div>
+
+        <!-- 难度选择行（随机 & 闪电模式） -->
+        <div class="game-sub-row" id="gameLevelRow">
+          <span class="row-label">难度分级：</span>
+          <button type="button" class="level-chip is-active" data-level="1">🌱 Lv.1 五指入门 (C–G)</button>
+          <button type="button" class="level-chip" data-level="2">🌿 Lv.2 完整八度 (C4–C5)</button>
+          <button type="button" class="level-chip" data-level="3">🌳 Lv.3 高音跨度 (C4–G5)</button>
+          <button type="button" class="level-chip" data-level="4">⚡ Lv.4 黑键探险 (含♯/♭)</button>
+        </div>
+
+        <!-- 经典曲目选择行（经典模式） -->
+        <div class="game-sub-row" id="gameMelodyRow" style="display:none"></div>
+
+        <!-- 60秒闪电模式倒计时条 -->
+        <div class="blitz-bar" id="gameBlitzBar" style="display:none">
+          <div class="blitz-metric">
+            <span>剩余时间</span>
+            <strong id="blitzTimer">60s</strong>
+          </div>
+          <div class="blitz-metric">
+            <span>实时积分</span>
+            <strong id="blitzScore">0 分</strong>
+          </div>
+          <div class="blitz-hint">🔥 每连续弹对 5 个音符连击倍率 +1（最高 ×4），完整弹完一小句额外 +25 分！</div>
+        </div>
+
+        <!-- 乐谱显示模式 & 辅助开关 -->
+        <div class="game-controls-bar">
+          <div class="seg-group" aria-label="乐谱显示模式">
+            <button type="button" class="seg-btn is-active" data-notation="both">双谱（五线+简谱）</button>
+            <button type="button" class="seg-btn" data-notation="staff">仅看五线谱</button>
+            <button type="button" class="seg-btn" data-notation="jianpu">仅看简谱</button>
+          </div>
+
+          <div class="game-switches">
+            <label class="chk-pill"><input type="checkbox" id="gameToggleGuide" checked><span>💡 亮灯引导</span></label>
+            <label class="chk-pill"><input type="checkbox" id="gameToggleBlind"><span>🙈 隐藏键名（盲弹）</span></label>
+            <label class="chk-pill"><input type="checkbox" id="gameToggleRainbow" checked><span>🌈 彩虹音符</span></label>
+          </div>
+
+          <div class="game-action-btns">
+            <button type="button" class="btn btn-primary btn-sm" id="gameNewRandom">🎲 换一首新随机谱子</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="gamePlayDemo">👂 听一遍示范</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="gameHintBtn">💡 提示当前键</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="gameRestartBtn">↺ 重弹</button>
+          </div>
+        </div>
+
+        <!-- 曲目标题 + 实时进度条 + 连击 HUD -->
+        <div class="game-hud">
+          <div class="hud-title-wrap">
+            <h3 id="gameScoreTitle">随机练习曲</h3>
+            <p id="gameScoreSub"></p>
+          </div>
+          <div class="hud-metrics">
+            <div class="hud-progress-wrap">
+              <div class="hud-progress-track"><div class="hud-progress-fill" id="gameProgressFill"></div></div>
+              <span id="gameProgressText">0 / 8 音</span>
+            </div>
+            <div class="hud-pill">🔥 连击 <b id="gameStreakVal">0</b></div>
+            <div class="hud-pill">🎯 准确 <b id="gameAccVal">100%</b></div>
+          </div>
+        </div>
+
+        <!-- 通关庆祝横幅 -->
+        <div class="win-banner" id="gameWinBanner" hidden>
+          <div class="win-stars" id="gameWinStars">⭐⭐⭐</div>
+          <div class="win-copy">
+            <h4 id="gameWinTitle">🎉 通关成功！</h4>
+            <p id="gameWinDesc"></p>
+          </div>
+          <div class="win-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="gameWinReplay">▶ 回放旋律</button>
+            <button type="button" class="btn btn-primary btn-sm" id="gameWinNext">🎲 下一首挑战 →</button>
+          </div>
+        </div>
+
+        <!-- 动态乐谱渲染舞台 -->
+        <div class="game-score-stage">
+          <div class="score-scroll-wrap" id="gameScoreWrap"></div>
+        </div>
+
+        <!-- 智能教练提示条 -->
+        <div class="coach-bar" id="gameCoachBar" data-tone="neutral"></div>
+
+        <!-- 游戏专属互动钢琴 -->
+        <div id="gamePianoSlot"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SECTION 05 · 进阶乐理与声学原理互动实验室（核心功能 #3）
+       ========================================================= -->
+  <section class="section" id="theory">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="sec-num is-sky">05</span>
+        <div>
+          <h2>🔬 进阶科普：原来音乐背后全是优雅的物理与数学</h2>
+          <p class="sec-sub">不需要死记硬背！下面 5 个可动手操作的互动实验，直接把「八度为什么听起来一样」「黑键为什么长这样」「和弦为什么有悲喜」「节拍怎么产生律动」以及「绝对音高 vs 相对音高与现实声音」用声音和画面一次讲透。</p>
+        </div>
+      </div>
+
+      <!-- Lab 1: 声波示波器 -->
+      <div class="studio-card lab-card">
+        <div class="lab-head">
+          <div>
+            <span class="pill-tag is-sky">原理实验 01 · 声学与波形</span>
+            <h3>声音的本质、八度翻倍（1:2）与协和度</h3>
+          </div>
+          <span class="ratio-badge" id="waveRatio">1 : 2 · 频率精确翻倍</span>
+        </div>
+
+        <div class="lab-chip-row" id="wavePresets"></div>
+
+        <div class="wave-stage">
+          <canvas id="waveCanvas" class="wave-canvas"></canvas>
+          <div class="wave-legend">
+            <span><i style="background:#38bdf8"></i>音符 1 声波</span>
+            <span><i style="background:#fb7185"></i>音符 2 声波</span>
+            <span><i style="background:#f5b858"></i>合成波形（越规整越和谐！）</span>
+          </div>
+        </div>
+
+        <div class="lab-footer">
+          <div>
+            <strong id="waveTitle"></strong>
+            <p id="waveDesc"></p>
+          </div>
+          <div class="lab-btns">
+            <button type="button" class="btn btn-primary btn-sm" id="wavePlayPiano">🎹 钢琴声试听</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="wavePlayPure">〰️ 纯正弦波试听</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lab 2: 十二平均律与全全半全全全半大调生成器 -->
+      <div class="studio-card lab-card">
+        <div class="lab-head">
+          <div>
+            <span class="pill-tag is-mint">原理实验 02 · 十二平均律</span>
+            <h3>揭秘「全-全-半-全-全-全-半」：为什么会有黑键与不同大调？</h3>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="scalePlayBtn">▶ 试听当前大调音阶</button>
+        </div>
+
+        <p class="lab-lead">现代钢琴把一个八度（频率翻倍）精准地等比切成 <strong>12 个最小阶梯（半音）</strong>，相邻任意两键（含黑白键）频率正好相差 <code>× 2^(1/12) ≈ 1.0595</code>。而人类听起来最阳光顺耳的大调（Do Re Mi Fa Sol La Si Do），本质上只是从任意键出发，严格按照 <strong>「全-全-半-全-全-全-半」</strong>（2-2-1-2-2-2-1 个半音）挑出 7 个音！点下面切换起点看看黑键如何自动登场：</p>
+
+        <div class="lab-chip-row" id="scaleRoots"></div>
+        <div class="scale-formula-strip" id="scaleFormula"></div>
+        <div id="scalePianoSlot"></div>
+        <div class="lab-insight" id="scaleInsight"></div>
+      </div>
+
+      <!-- Lab 3: 和弦情绪调色盘 + 万能流行进行机 -->
+      <div class="studio-card lab-card">
+        <div class="lab-head">
+          <div>
+            <span class="pill-tag is-purple">原理实验 03 · 和声与情绪</span>
+            <h3>和弦情绪调色盘：只挪动 1 个半音，晴天秒变雨天</h3>
+          </div>
+          <div class="lab-btns">
+            <button type="button" class="btn btn-primary btn-sm" id="chordPlayArp">✨ 温柔琶音试听</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="chordPlayBlock">🎹 齐奏和弦</button>
+          </div>
+        </div>
+
+        <div class="lab-chip-row" id="chordTypes"></div>
+        <div class="mini-pill-row" id="chordRoots"></div>
+
+        <div class="chord-status-row">
+          <span class="mood-pill" id="chordMood">☀️ 明亮 · 开心</span>
+          <strong id="chordFormula"></strong>
+        </div>
+        <p class="chord-desc" id="chordDesc"></p>
+
+        <div id="chordPianoSlot"></div>
+
+        <div class="prog-divider">
+          <div>
+            <span class="pill-tag is-gold">彩蛋玩具 · 万能流行和弦进行机</span>
+            <h4>为什么几百首爆款流行歌听起来都“似曾相识”？点下面的和弦块或开自动伴奏！</h4>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="progLoopBtn">▶ 自动循环伴奏</button>
+        </div>
+
+        <div class="lab-chip-row" id="progTabs"></div>
+        <p class="prog-desc" id="progDesc"></p>
+        <div class="prog-grid" id="progCards"></div>
+      </div>
+
+      <!-- Lab 4: 节拍与律动实验室 -->
+      <div class="studio-card lab-card">
+        <div class="lab-head">
+          <div>
+            <span class="pill-tag is-rose">原理实验 04 · 节拍与律动</span>
+            <h3>4/4 拍、3/4 圆舞曲与 6/8 摇篮曲有什么区别？</h3>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="beatToggleBtn">▶ 启动节拍体验</button>
+        </div>
+
+        <div class="lab-chip-row" id="beatMeters"></div>
+
+        <div class="beat-stage">
+          <div class="beat-dots" id="beatDots"></div>
+          <div class="beat-controls">
+            <label for="beatBpm">速度滑块：<strong id="beatBpmVal">96 BPM</strong></label>
+            <input type="range" id="beatBpm" min="60" max="148" value="96" step="2">
+          </div>
+        </div>
+        <p class="lab-insight" id="beatDesc"></p>
+      </div>
+
+      <!-- Lab 5: 绝对音高 vs 相对音高 + 现实世界声音对照 -->
+      <div class="studio-card lab-card ear-lab-card" id="ear-lab">
+        <div class="lab-head">
+          <div>
+            <span class="pill-tag is-gold">原理实验 05 · 听音辨高与现实声音</span>
+            <h3>👂 绝对音高 vs 相对音高：为什么有人听歌就知道按哪个键？</h3>
+          </div>
+          <div class="ear-stats-bar">
+            <span>相对音高命中 <b id="earRelStat">待挑战</b></span>
+            <span>绝对音高命中 <b id="earAbsStat">待挑战</b></span>
+            <span>连对 <b id="earStreak">0</b></span>
+          </div>
+        </div>
+
+        <div class="ear-compare-cards">
+          <div class="ear-concept is-rel">
+            <b>🎯 相对音高（人人可练 · 扒谱真秘诀）</b>
+            <p>先听一个基准音（如 Do），再凭「高了几级台阶」的距离感推算出下一个键——95% 的职业乐手听歌扒谱靠的都是它！</p>
+          </div>
+          <div class="ear-concept is-abs">
+            <b>✨ 绝对音高（万人难遇 · 听觉色感）</b>
+            <p>不给任何参考音，凭空听一个音就能报出音名（如 440Hz = A4），就像一眼认出红色蓝色。切换下方「绝对音高模式」亲身感受一下有多难！</p>
+          </div>
+        </div>
+
+        <!-- 盲听挑战控制台 -->
+        <div class="ear-controls">
+          <div class="seg-group" role="group" aria-label="听音模式">
+            <button type="button" class="seg-btn is-active" data-ear-mode="relative">🎯 相对音高（先给基准音 Do）</button>
+            <button type="button" class="seg-btn" data-ear-mode="absolute">✨ 绝对音高体验（无参考盲猜）</button>
+          </div>
+
+          <div class="seg-group" role="group" aria-label="音域范围">
+            <button type="button" class="seg-btn is-active" data-ear-tier="1">Lv.1 三音 (Do/Mi/Sol)</button>
+            <button type="button" class="seg-btn" data-ear-tier="2">Lv.2 五指 (1–5)</button>
+            <button type="button" class="seg-btn" data-ear-tier="3">Lv.3 八度 (C4–C5)</button>
+          </div>
+
+          <div class="lab-btns">
+            <button type="button" class="btn btn-primary btn-sm" id="earPlayBtn">🔊 播放本题</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="earNextBtn">🎲 下一题</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="earRevealBtn">👀 揭晓答案</button>
+          </div>
+        </div>
+
+        <div class="coach-bar" id="earCoachBar" data-tone="neutral"></div>
+        <div id="earPianoSlot"></div>
+
+        <!-- 现实世界声音 ↔ 钢琴键对照玩具 -->
+        <div class="prog-divider">
+          <div>
+            <span class="pill-tag is-sky">现实声学对照 · 乐音 vs 噪音</span>
+            <h4>🌍 现实中的声音和钢琴键有对应关系吗？点下面听一听！</h4>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="realComparePianoBtn">🎹 弹钢琴对应的音</button>
+        </div>
+
+        <div class="real-sounds-grid" id="realSoundsGrid"></div>
+        <div class="lab-insight" id="realSoundExplain"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SECTION 06 · 零基础 7 天钢琴通关路线图
+       ========================================================= -->
+  <section class="section" id="checklist">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="sec-num is-mint">06</span>
+        <div>
+          <h2>🗺️ 零基础 7 天钢琴上手清单（可勾选存档）</h2>
+          <p class="sec-sub">每天只需 10 分钟，不贪快、不焦虑。按顺序打勾，一周后你就能看着陌生简谱/五线谱从容地把旋律弹出来！</p>
+        </div>
+      </div>
+
+      <div class="studio-card checklist-card">
+        <div class="chk-header">
+          <strong>我的学习进度</strong>
+          <div class="chk-progress-wrap">
+            <div class="hud-progress-track"><div class="hud-progress-fill" id="chkProgressFill"></div></div>
+            <span id="chkProgressText">0 / 7 项完成 (0%)</span>
+          </div>
+        </div>
+
+        <div class="chk-list">
+          <label class="chk"><input type="checkbox" data-id="day1">
+            <div><b>Day 1 · 盲找键盘路标</b><p>在「01 认琴键」完成找齐所有 C (Do) 和 F (Fa) 的小测验，3 秒认准中央 C。</p></div>
+          </label>
+          <label class="chk"><input type="checkbox" data-id="day2">
+            <div><b>Day 2 · 记住五线谱 3 个核心锚点</b><p>打开「02 翻译台」，牢记下加一线 C4、谱号卷心二线 G4、第三间 C5 三个地标。</p></div>
+          </label>
+          <label class="chk"><input type="checkbox" data-id="day3">
+            <div><b>Day 3 · 慢速跟弹《小星星》与《欢乐颂》</b><p>在「03 节奏跟弹」用右手 1~5 指慢慢弹完第一句，体会全/二/四分音符的长短。</p></div>
+          </label>
+          <label class="chk"><input type="checkbox" data-id="day4">
+            <div><b>Day 4 · 随机谱子 Lv.1 拿三星</b><p>在「🎮 练琴游戏」关掉亮灯引导，连续通过 3 首 Lv.1 五指随机谱子！</p></div>
+          </label>
+          <label class="chk"><input type="checkbox" data-id="day5">
+            <div><b>Day 5 · 征服完整八度（纯五线谱挑战）</b><p>切换到「Lv.2 完整八度 + 仅看五线谱」，靠锚点推算弹完《生日快乐》或《送别》。</p></div>
+          </label>
+          <label class="chk"><input type="checkbox" data-id="day6">
+            <div><b>Day 6 · 认识黑键升降号（♯ / ♭）</b><p>玩一局 Lv.4 黑键探险，并在「原理实验 02」里亲自听听 G 大调为什么要用 ♯F。</p></div>
+          </label>
+          <label class="chk"><input type="checkbox" data-id="day7">
+            <div><b>Day 7 · 感受和弦魔法与 60 秒闪电战</b><p>在「和弦调色盘」对比大三/小三和弦，然后挑战一次 60 秒闪电识谱刷新个人纪录！</p></div>
+          </label>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>🎹 零基础钢琴工坊 · 纯 Web Audio 实时合成 · 支持鼠标、触屏、电脑键盘与 USB MIDI 键盘</p>
+    <p class="footer-sub">
+      <a href="/">← 返回 AI 实验目录</a> ·
+      <a href="#top">回到顶部 ↑</a>
+    </p>
+  </div>
+</footer>
+
+<script src="music-data.js"></script>
+<script src="audio.js"></script>
+<script src="notation.js"></script>
+<script src="piano-ui.js"></script>
+<script src="game.js"></script>
+<script src="labs.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
