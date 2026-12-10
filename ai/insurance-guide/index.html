@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>普通人保险完全避坑指南 · 常见险种、大病医保、西湖益联保、车险与反推销科普</title>
+<meta name="description" content="写给完全不懂保险的普通人：10大常见险种大白话拆解、30秒家庭保障诊断器、医保×西湖益联保×百万医疗×重疾报销模拟器、车险与出险划算度计算器、6大推销渠道真相、10大销售话术照妖镜与理赔维权指南。">
+<meta name="index-title" content="普通人保险完全避坑指南">
+<meta name="index-desc" content="零基础一页看懂中国保险 · 四大核心险种、医保×西湖益联保×百万医疗报销模拟、家庭保障诊断、车险攻略与反推销防坑百科">
+<meta name="index-icon" content="🛡️">
+<meta name="index-tag" content="Interactive">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b111b'/%3E%3Cpath d='M16 5 L25 8.5 V15.5 C25 21.2 21 25.4 16 27 C11 25.4 7 21.2 7 15.5 V8.5 Z' fill='none' stroke='%232dd4bf' stroke-width='2.1' stroke-linejoin='round'/%3E%3Cpath d='M12.2 16.2 L14.8 18.8 L20.2 13.4' fill='none' stroke='%23fbbf24' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script>
+(() => {
+  try {
+    const t = localStorage.getItem('latpaw-theme');
+    if (t === 'light') document.documentElement.dataset.theme = 'light';
+  } catch {}
+})();
+</script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="read-progress" id="readProgress" aria-hidden="true"></div>
+<div class="backdrop" aria-hidden="true"></div>
+
+<!-- Top Navigation -->
+<nav class="topnav">
+  <div class="wrap nav-inner">
+    <a class="nav-logo" href="#top">
+      <span class="logo-shield" aria-hidden="true">🛡️</span>
+      <span>保险避坑指南</span>
+      <span class="hide-sm nav-sub">· 客观中立科普</span>
+    </a>
+    <div class="nav-links" aria-label="章节导航">
+      <a href="#framework">底层框架</a>
+      <a href="#types">10大险种</a>
+      <a href="#medical-lab">大病报销</a>
+      <a href="#xihu">西湖益联保</a>
+      <a href="#car-insurance">车险攻略</a>
+      <a href="#channels">推销与防坑</a>
+      <a href="#how-to-buy">怎么买/理赔</a>
+      <a href="#quiz">防坑测验</a>
+    </div>
+    <div class="nav-actions">
+      <button class="icon-btn" id="themeToggle" type="button" title="切换暗色/浅色主题" aria-label="切换明暗主题">
+        <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+        </svg>
+      </button>
+      <a class="icon-btn" href="/">← 目录</a>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero -->
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <span class="badge">NEUTRAL GUIDE · 零推销 · 零佣金 · 写给普通人的中国保险通识手册</span>
+        <h1>保险公司与推销眼花缭乱，<br>普通人如何 <em>10 分钟彻底看懂？</em></h1>
+        <p class="hero-sub">亲戚推重疾、大V推网红险、支付宝弹“首月1元”、银行把存款说成理财险、4S店狂加车险附加项……不用被专业术语吓退！这一页用最直白的大白话 + 互动模拟器，带你彻底搞清<strong>医保、西湖益联保、百万医疗、大病重疾、意外、定寿、车险与储蓄险</strong>分别管什么、适合谁、怎么买绝不踩坑。</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#configurator">🧭 30秒测测我该买什么 →</a>
+          <a class="btn btn-secondary" href="#medical-lab">🏥 大病账单报销模拟</a>
+          <a class="btn btn-secondary" href="#traps">🚨 10大推销话术照妖镜</a>
+        </div>
+        <div class="stats">
+          <div class="stat teal"><b>5%~8%</b><span>家庭保障年预算红线</span></div>
+          <div class="stat blue"><b>先医保</b><span>国家兜底绝不断缴</span></div>
+          <div class="stat amber"><b>先大人</b><span>先保家庭经济支柱</span></div>
+          <div class="stat rose"><b>12378</b><span>金监局官方投诉热线</span></div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="hero-visual-head">
+          <span>四层家庭保障金字塔</span>
+          <span class="live-pill"><i></i>点击层级秒懂优先级</span>
+        </div>
+        <div id="heroPyramidSlot" class="svg-slot"></div>
+        <div class="pyramid-meta-row">
+          <span>↑ 配置顺序：从下往上，先把底座打牢</span>
+          <span>点击金字塔任意层查看解读</span>
+        </div>
+        <div class="pyramid-note" id="pyramidNote">
+          <strong>配置铁律：</strong>像盖房子一样从下往上买！先把国家基本医保打牢，再花几百块配齐百万医疗/西湖益联保+意外险，接着为挣钱的大人加配重疾和定寿，最后有 10 年闲钱才碰储蓄险。
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- =========================================================
+     SECTION 01 · 3 分钟建立底层认知 + 30 秒智能配置诊断器
+     ========================================================= -->
+<section id="framework">
+  <div class="wrap">
+    <h2><span class="num">01</span>买保险前，先记住这 4 条让人瞬间清醒的底层真相</h2>
+    <p class="h2sub">90% 的保险踩坑，不是因为条款太难，而是<strong>一开始就没想明白“保险到底是干嘛的”</strong>。把下面 4 句话记在心里，你就已经超过了绝大多数投保人。</p>
+
+    <div class="grid4">
+      <div class="card card-compact">
+        <div class="card-kicker teal">核心本质</div>
+        <h3>🎯 买保险不是为了“回本赚钱”</h3>
+        <p class="muted">保险的唯一目的是<strong>用每年几百几千的小钱，转移你绝对承受不起的毁灭性大风险</strong>（如 50 万大病医疗费、家庭支柱意外离世、撞坏豪车赔百万）。小感冒磕碰自己扛得起，凡是宣称“没病返本像白嫖”的，都在你保费里暗藏了高额溢价。</p>
+      </div>
+      <div class="card card-compact">
+        <div class="card-kicker blue">理赔方式</div>
+        <h3>🧾 分清「报销型」vs「给付型」</h3>
+        <p class="muted"><strong>报销型</strong>（医保、西湖益联保、百万医疗险）：花多少报多少，实报实销，买 3 份也不能赚差价。<br><strong>给付型</strong>（重疾险、定寿、意外身故伤残）：达到条件直接打一笔现金，不用发票，可与医疗险<strong>叠加赔付</strong>！</p>
+      </div>
+      <div class="card card-compact">
+        <div class="card-kicker amber">配置顺序</div>
+        <h3>📐 四大黄金先后铁律</h3>
+        <p class="muted">① <strong>先社保、后商保</strong>；② <strong>先大人、后小孩和老人</strong>（父母才是孩子最大的靠山）；③ <strong>先保障、后理财</strong>（医疗/意外没齐别碰储蓄险）；④ <strong>先保额、后期限</strong>（重疾险保额不够，保一辈子也没用）。</p>
+      </div>
+      <div class="card card-compact">
+        <div class="card-kicker purple">隐形福利</div>
+        <h3>💼 公司团险虽好，离职即失效</h3>
+        <p class="muted">很多上班族单位自带<strong>免费企业补充医疗</strong>（连门诊买药都能报 80%+，还能帮家属加保），今天就可以问 HR！但记住：团险“人在岗才有效”，万一在职期间体检出大毛病再离职，个人商业险就买不到了。</p>
+      </div>
+    </div>
+
+    <!-- INTERACTIVE LAB 01: 30秒家庭保障诊断器 -->
+    <div class="lab-panel" id="configurator">
+      <div class="lab-header">
+        <div class="lab-title"><span class="lab-badge teal">INTERACTIVE LAB 01</span>30 秒「我该买什么保险？」智能配置诊断器</div>
+        <span class="small-muted">勾选你的真实情况，立刻生成专属必买清单、预算拆解与避坑提醒</span>
+      </div>
+      <div class="lab-body">
+        <div class="quiz-grid">
+          <div class="ctrl-col">
+            <div class="quiz-q">
+              <span class="ctrl-label">1. 你目前的人生/家庭阶段（为谁规划）？</span>
+              <div class="chip-group">
+                <button type="button" class="choice-chip active" data-cfg="stage" data-val="single">单身打工人（20~35岁）</button>
+                <button type="button" class="choice-chip" data-cfg="stage" data-val="couple">已婚/有房贷（家庭支柱）</button>
+                <button type="button" class="choice-chip" data-cfg="stage" data-val="family">有娃三口之家</button>
+                <button type="button" class="choice-chip" data-cfg="stage" data-val="parents">给 55~70 岁父母买</button>
+                <button type="button" class="choice-chip" data-cfg="stage" data-val="child">单独给孩子（0~17岁）配</button>
+              </div>
+            </div>
+
+            <div class="quiz-q">
+              <span class="ctrl-label">2. 被保人的真实健康与体检状况？</span>
+              <div class="chip-group">
+                <button type="button" class="choice-chip active" data-cfg="health" data-val="good">身体健康 / 体检无大碍</button>
+                <button type="button" class="choice-chip" data-cfg="health" data-val="mild">常见小异常（结节/轻度脂肪肝/乙肝携带）</button>
+                <button type="button" class="choice-chip" data-cfg="health" data-val="chronic">已有慢性病（高血压/糖尿病/住院或手术史）</button>
+              </div>
+            </div>
+
+            <div class="quiz-q">
+              <span class="ctrl-label">3. 是否住在杭州（或关注地方惠民保）及用车情况？</span>
+              <div class="chip-group">
+                <button type="button" class="choice-chip active" data-cfg="region" data-val="hz">杭州医保/居住证（关注西湖益联保）</button>
+                <button type="button" class="choice-chip" data-cfg="region" data-val="other">其他城市（关注当地惠民保）</button>
+              </div>
+              <div class="chip-group" style="margin-top:8px">
+                <button type="button" class="choice-chip active" data-cfg="car" data-val="none">暂无私家车</button>
+                <button type="button" class="choice-chip" data-cfg="car" data-val="fuel">有燃油车</button>
+                <button type="button" class="choice-chip" data-cfg="car" data-val="ev">有新能源电车</button>
+              </div>
+            </div>
+
+            <div class="quiz-q" style="margin-bottom:0">
+              <span class="ctrl-label">4. 每年愿意投入多少商业人身险预算（不含车险）？</span>
+              <div class="chip-group">
+                <button type="button" class="choice-chip" data-cfg="budget" data-val="tight">¥1,000 以内（极致性价比起步）</button>
+                <button type="button" class="choice-chip active" data-cfg="budget" data-val="normal">¥2,000 ~ ¥5,500（主流均衡方案）</button>
+                <button type="button" class="choice-chip" data-cfg="budget" data-val="rich">¥6,000 ~ ¥12,000（全面一步到位）</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="route-card" id="cfgResultCard">
+            <div class="route-head-row">
+              <span class="route-tag" id="cfgBadge">专属方案</span>
+              <span class="route-est" id="cfgEstCost">参考年费：—</span>
+            </div>
+            <h4 id="cfgTitle">—</h4>
+            <p id="cfgSummary">—</p>
+
+            <div class="cfg-block">
+              <div class="cfg-block-title teal">✅ 必买核心清单（按优先级排序）</div>
+              <ul class="cfg-list" id="cfgMustList"></ul>
+            </div>
+
+            <div class="cfg-block">
+              <div class="cfg-block-title rose">🚫 现阶段暂缓 / 坚决别买的坑</div>
+              <ul class="cfg-list" id="cfgAvoidList"></ul>
+            </div>
+
+            <div class="cfg-tip" id="cfgSpecialTip"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SECTION 02 · 普通人会遇到的 10 大险种全景图鉴
+     ========================================================= -->
+<section id="types">
+  <div class="wrap">
+    <h2><span class="num">02</span>10 大常见险种全景图鉴：每个险种管什么、适合谁、怎么买？</h2>
+    <p class="h2sub">把市面上 99% 你能接触到的保险浓缩成下面 <strong>10 张大白话卡片</strong>。按分类筛选或直接搜关键词（如“骨折”“靶向药”“猫抓”“房贷”“退保”），点击卡片即可展开详细选购要点！</p>
+
+    <div class="toolbar">
+      <div class="filter-bar" id="typeFilters" role="tablist" aria-label="按险种分类筛选">
+        <button type="button" class="pill-btn active" data-cat="all">全部 10 类</button>
+        <button type="button" class="pill-btn" data-cat="medical">🏥 看病医疗 (3)</button>
+        <button type="button" class="pill-btn" data-cat="income">🛡️ 收入与意外 (3)</button>
+        <button type="button" class="pill-btn" data-cat="property">🚗 车险 (1)</button>
+        <button type="button" class="pill-btn" data-cat="wealth">🏦 储蓄理财 (1)</button>
+        <button type="button" class="pill-btn" data-cat="life">🧩 团险与生活小险 (2)</button>
+      </div>
+      <div class="search-wrap">
+        <input type="search" id="typeSearch" class="search-input" placeholder="搜关键词：西湖、靶向药、骨折、房贷、退保…" aria-label="搜索险种">
+      </div>
+    </div>
+
+    <div class="types-grid" id="typesGrid"></div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SECTION 03 · 彻底分清「大病保障」与住院报销模拟器
+     ========================================================= -->
+<section id="medical-lab">
+  <div class="wrap">
+    <h2><span class="num">03</span>一图看懂「大病保障」：医保 × 西湖益联保 × 百万医疗 × 重疾险</h2>
+    <p class="h2sub">小白最容易晕的地方就是：“我都有医保和百万医疗了，干嘛还要重疾险？”“买了西湖益联保和百万医疗能一起报两次吗？”——先看懂下面 3 句话，再用模拟器亲手拉一次真实大病账单，<strong>5 秒彻底通透！</strong></p>
+
+    <div class="grid3" style="margin-bottom:22px">
+      <div class="card card-compact">
+        <h3>1️⃣ 医保 + 医疗险 = 报医院账单</h3>
+        <p class="muted">都属于<strong>报销型</strong>！花多少报多少，总报销不超过实际花费。医保先刷卡兜底，剩下的自负和目录外自费药，交给百万医疗险或西湖益联保接力报销。</p>
+      </div>
+      <div class="card card-compact">
+        <h3>2️⃣ 重疾险 = 停工 3~5 年生活费</h3>
+        <p class="muted">属于<strong>给付型</strong>！生了大病就算医院费全报了，你 3 年不能上班没工资、房贷照还、请护工买营养品谁出钱？重疾险确诊达标直接打 50 万现金，与医疗险<strong>完全不冲突、可叠加赔！</strong></p>
+      </div>
+      <div class="card card-compact">
+        <h3>3️⃣ 2026 DRG 必看：院外外购药</h3>
+        <p class="muted">如今医院推行 DRG 按病种控费，许多高价进口抗癌药/创新器械需要患者<strong>拿着处方去院外药店自费购买</strong>。挑百万医疗险时，一定要看清<strong>“外购药械”是否写入主险保证续保！</strong></p>
+      </div>
+    </div>
+
+    <!-- INTERACTIVE LAB 02: Medical Bill Reimbursement Simulator -->
+    <div class="lab-panel">
+      <div class="lab-header">
+        <div class="lab-title"><span class="lab-badge blue">INTERACTIVE LAB 02</span>大病住院账单报销模拟器（教学估算）</div>
+        <span class="small-muted">切换真实病例与保障组合，亲眼看清每一层保险帮你省了多少钱</span>
+      </div>
+      <div class="lab-body">
+        <div class="med-grid">
+          <div class="ctrl-col">
+            <span class="ctrl-label">1. 选择真实就医场景（或拖动下方滑块自定义）</span>
+            <div class="chip-group" id="medScenarioBtns" style="margin-bottom:14px"></div>
+
+            <div class="slider-row">
+              <span>住院 + 外购药总花费</span>
+              <input type="range" id="medTotalSlider" min="10000" max="800000" step="5000" value="280000">
+              <strong id="medTotalLabel" class="mono-val">¥280,000</strong>
+            </div>
+
+            <div class="slider-row">
+              <span>目录外自费 / 外购药占比</span>
+              <input type="range" id="medOutsideSlider" min="5" max="65" step="1" value="42">
+              <strong id="medOutsideLabel" class="mono-val">42%</strong>
+            </div>
+
+            <div class="med-switches">
+              <div class="switch-group">
+                <span class="ctrl-label" style="margin-bottom:6px">2. 勾选你拥有的保险组合（试试不同搭配！）</span>
+                <div class="chip-group" style="margin-bottom:10px">
+                  <button type="button" class="choice-chip active" data-medicare="employee">职工医保（报销高）</button>
+                  <button type="button" class="choice-chip" data-medicare="resident">城乡居民医保</button>
+                  <button type="button" class="choice-chip" data-medicare="none">未参保/未刷医保</button>
+                </div>
+
+                <div class="chip-group" style="margin-bottom:10px">
+                  <button type="button" class="choice-chip active" data-xihu="none">未买西湖益联保</button>
+                  <button type="button" class="choice-chip" data-xihu="basic">西湖益联保·基础版(¥150)</button>
+                  <button type="button" class="choice-chip" data-xihu="upgrade">西湖益联保·升级版(¥300)</button>
+                </div>
+
+                <div class="check-row">
+                  <label class="toggle-check">
+                    <input type="checkbox" id="chkMillion" checked>
+                    <span><strong>百万医疗险</strong>（1万免赔 · 含外购药）</span>
+                  </label>
+                  <label class="toggle-check amber">
+                    <input type="checkbox" id="chkCI">
+                    <span><strong>重疾险</strong>（50万保额 · 确诊达标给付）</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="med-viz-col">
+            <div id="medWaterfallSlot" class="svg-slot"></div>
+            <div class="med-verdict" id="medVerdict"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SECTION 04 · 专题科普：西湖益联保 & 各地惠民保深度指南
+     ========================================================= -->
+<section id="xihu">
+  <div class="wrap">
+    <h2><span class="num">04</span>专题拆解：「西湖益联保」与各地惠民保，到底值不值得买？</h2>
+    <p class="h2sub">杭州的<strong>西湖益联保</strong>是全国“城市定制惠民保”的标杆，每年冬天朋友圈和支付宝都会刷屏。它不是智商税，但也绝不是“万能神险”——下面把 <strong>2026 版核心规则、与百万医疗的区别、以及谁该买/谁不用买</strong>一次讲透！（非杭州读者也可直接套用当地沪惠保、北京普惠健康保等通用规律）</p>
+
+    <div class="xihu-banner">
+      <div class="xihu-kpi"><span>基础版 / 升级版</span><strong>¥150 / ¥300</strong><small>少儿大学生 ¥100 / ¥200</small></div>
+      <div class="xihu-kpi"><span>投保硬门槛</span><strong>0 健康告知</strong><small>不限年龄职业 · 带病可赔</small></div>
+      <div class="xihu-kpi"><span>2026 创新药扩容</span><strong>85 种特药</strong><small>含博鳌特许海外新药</small></div>
+      <div class="xihu-kpi"><span>支付与理赔体验</span><strong>刷医保个账</strong><small>支持家庭共济 · 省内一站式结算</small></div>
+      <div class="xihu-kpi warn"><span>最重要红线警告</span><strong>切忌断保！</strong><small>断保后重买，报销比例直降 50%</small></div>
+    </div>
+
+    <div class="table-wrap" style="margin-top:20px">
+      <table class="compare-table" id="xihuTable">
+        <thead>
+          <tr>
+            <th style="width:18%">核心对比维度</th>
+            <th style="width:27%">🪷 西湖益联保 · 基础版</th>
+            <th style="width:27%">🪷 西湖益联保 · 升级版（2026）</th>
+            <th style="width:28%">🏥 主流 20 年保证续保百万医疗险</th>
+          </tr>
+        </thead>
+        <tbody id="xihuTableBody"></tbody>
+      </table>
+    </div>
+
+    <!-- INTERACTIVE LAB 03: Xihu 3 High-Frequency Dilemmas -->
+    <div class="lab-panel" style="margin-top:22px">
+      <div class="lab-header">
+        <div class="lab-title"><span class="lab-badge teal">DECISION HELPER</span>西湖益联保 / 惠民保 · 3 个最高频纠结一键解答</div>
+        <span class="small-muted">点选你最纠结的问题，直接看客观结论</span>
+      </div>
+      <div class="lab-body">
+        <div class="chip-group" id="xihuFaqTabs" style="margin-bottom:14px">
+          <button type="button" class="choice-chip active" data-xfaq="0">Q1：我已有百万医疗险，还要买西湖益联保吗？</button>
+          <button type="button" class="choice-chip" data-xfaq="1">Q2：给爸妈买基础版(¥150)还是升级版(¥300)？</button>
+          <button type="button" class="choice-chip" data-xfaq="2">Q3：我不在杭州，外地惠民保怎么避坑挑选？</button>
+          <button type="button" class="choice-chip" data-xfaq="3">Q4：如何用医保个人账户给全家老小买？</button>
+        </div>
+        <div class="faq-answer-box" id="xihuFaqAnswer"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SECTION 05 · 车险完全避坑攻略 + 出险划算度计算器
+     ========================================================= -->
+<section id="car-insurance">
+  <div class="wrap">
+    <h2><span class="num">05</span>车险完全攻略：4 个核心险种就够了 +「小刮擦报不报保险？」</h2>
+    <p class="h2sub">很多车主每年花四五千续保，却连保单里勾了什么都不清楚，甚至被 4S 店加了一堆无用服务或被低价忽悠买成非法的“车辆统筹”。记住<strong>「交强 + 三者 + 车损 + 医保外用药」黄金四件套</strong>，秒变老司机！</p>
+
+    <div class="car-top-grid">
+      <div class="card">
+        <div class="car-head-row">
+          <h3 style="margin:0">🚗 车险各险种分工图解</h3>
+          <div class="mini-seg">
+            <button type="button" class="mini-seg-btn active" data-cartype="fuel">⛽ 传统燃油车</button>
+            <button type="button" class="mini-seg-btn" data-cartype="ev">⚡ 新能源电车</button>
+          </div>
+        </div>
+        <div id="carCoverageSlot" class="svg-slot" style="margin:12px 0"></div>
+        <div id="carTypeAdvice" class="car-advice-box"></div>
+      </div>
+
+      <div class="card">
+        <h3>✅ 车险防坑 4 条铁律（老司机血泪总结）</h3>
+        <ul class="clean-list">
+          <li><strong>车损险早已“7合1”：</strong>2020 年车险综改后，车损险已自动打包【全车盗抢、玻璃单独破碎、自燃、发动机涉水、不计免赔、无法找到第三方】，再有人让你单独买这些就是坑你！</li>
+          <li><strong>三者险一步到位 200~300 万：</strong>现在马路上豪车和贵价新能源车遍地跑，人伤赔偿动辄上百万，三者险 200 万升到 300 万保费通常只多一两百，千万别省这点钱！</li>
+          <li><strong>几十元的「医保外用药责任险」含金量拉满：</strong>默认三者险只赔对方医保目录内医疗费，万一伤者用了进口钢板或自费特效药，没加这个附加险全得车主自掏腰包！</li>
+          <li><strong>死守两条红线：</strong>① 绝不买非保险公司承保的<strong>「车辆安全统筹」</strong>（出大事极易跑路拒赔）；② 下雨积水车子熄火<strong>绝对不要二次点火</strong>（二次打火拉缸保险公司一分不赔）！</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- INTERACTIVE LAB 04: Car Claim Calculator -->
+    <div class="lab-panel" style="margin-top:22px">
+      <div class="lab-header">
+        <div class="lab-title"><span class="lab-badge amber">INTERACTIVE LAB 04</span>「小刮擦报保险还是自费？」3年保费影响估算器</div>
+        <span class="small-muted">拖一拖修车费和当前商业险保费，马上算清走保险未来 3 年多交的保费划不划算</span>
+      </div>
+      <div class="lab-body">
+        <div class="car-calc-grid">
+          <div class="ctrl-col">
+            <div class="slider-row">
+              <span>当前商业车险年保费</span>
+              <input type="range" id="carPremiumSlider" min="1500" max="10000" step="100" value="3500">
+              <strong id="carPremiumLabel" class="mono-val">¥3,500</strong>
+            </div>
+            <div class="slider-row">
+              <span>本次预估总修车/定损费</span>
+              <input type="range" id="carDamageSlider" min="300" max="12000" step="100" value="1600">
+              <strong id="carDamageLabel" class="mono-val">¥1,600</strong>
+            </div>
+            <div class="quiz-q" style="margin-bottom:0">
+              <span class="ctrl-label">你过去连续几年未出险（当前折扣状态）？</span>
+              <div class="chip-group">
+                <button type="button" class="choice-chip active" data-ncd="clean3">连续 3 年未出险（深度优惠中）</button>
+                <button type="button" class="choice-chip" data-ncd="clean1">去年未出险 / 新车首年</button>
+                <button type="button" class="choice-chip" data-ncd="had1">今年已经出过 1 次商业险</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="car-calc-result" id="carCalcResult"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SECTION 06 · 谁在推保险？（6大渠道拆解）+ 10大话术照妖镜
+     ========================================================= -->
+<section id="channels">
+  <div class="wrap">
+    <h2><span class="num">06</span>不同平台都有人推保险：6 大推销渠道真相 + 10 大话术「照妖镜」</h2>
+    <p class="h2sub">为什么抖音博主、银行大堂、支付宝弹窗、亲戚朋友都在推完全不同的保险？<strong>看懂他们各自的盈利模式，你就不容易被牵着鼻子走。</strong></p>
+
+    <div class="channels-grid" id="channelsGrid"></div>
+
+    <!-- 10 Traps Decoder -->
+    <div id="traps" style="margin-top:34px">
+      <div class="section-subhead">
+        <div>
+          <h3>🚨 投保人必看：10 大高频销售话术「照妖镜」</h3>
+          <p class="small-muted">点击任意一句熟悉的推销话术，立即揭开背后的数学/条款真相与正确应对动作</p>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="toggleAllTrapsBtn">全部展开真相</button>
+      </div>
+      <div class="traps-grid" id="trapsGrid"></div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SECTION 07 · 如何从 0 到 1 科学购买、术语词典与理赔维权
+     ========================================================= -->
+<section id="how-to-buy">
+  <div class="wrap">
+    <h2><span class="num">07</span>手把手教你买对保险：6 步标准流程 + 大白话词典 + 理赔维权</h2>
+    <p class="h2sub">搞懂险种和防坑后，按下面 <strong>6 个步骤</strong>按部就班操作，哪怕完全是零基础小白，也能自己把全家保障安排得清清楚楚、明明白白！</p>
+
+    <!-- 6-Step Buying SOP -->
+    <div class="sop-grid" id="buyStepsGrid"></div>
+
+    <!-- Plain-Language Glossary -->
+    <div style="margin-top:36px">
+      <div class="section-subhead">
+        <div>
+          <h3>📖 12 个必懂核心术语大白话词典（看完不再怕合同）</h3>
+          <p class="small-muted">把天书一样的合同词汇翻译成一句人话，买之前花 2 分钟过一遍</p>
+        </div>
+      </div>
+      <div class="glossary-grid" id="glossaryGrid"></div>
+    </div>
+
+    <!-- Claims & Consumer Rights Playbook -->
+    <div class="claims-panel" style="margin-top:32px">
+      <div class="claims-head">
+        <div>
+          <span class="pill teal">理赔与维权实操</span>
+          <h3>真生病或出事故了，怎么顺利拿到理赔款？</h3>
+        </div>
+        <div class="hotline-chip">官方维权投诉：<strong>12378</strong></div>
+      </div>
+      <div class="grid4" style="margin-top:14px">
+        <div class="claim-step">
+          <div class="claim-num">STEP 1</div>
+          <h4>第一时间报案</h4>
+          <p>出险后（尤其是车险、意外住院、重大疾病确诊）尽快拨打保司官方客服或 App 报案（一般建议 48 小时内/车险当场报案），并同步咨询住院垫付或绿通服务。</p>
+        </div>
+        <div class="claim-step">
+          <div class="claim-num">STEP 2</div>
+          <h4>跟医生沟通用词 + 留齐材料</h4>
+          <p>看病时实事求是描述病情，切勿让医生随手写上“先天性/既往多年病史”等不实表述！出院带齐：<strong>出院小结、住院病历、费用明细清单、正式医疗发票、病理/影像检查报告</strong>。</p>
+        </div>
+        <div class="claim-step">
+          <div class="claim-num">STEP 3</div>
+          <h4>查清自己所有保单别漏赔</h4>
+          <p>打开官方<strong>「金事通」App</strong> 核对名下所有保单（包括公司团险、信用卡附赠意外险、父母早年买的保单），同时注意：医疗险走发票报销，重疾/定寿走确诊/证明给付，互不耽误！</p>
+        </div>
+        <div class="claim-step">
+          <div class="claim-num">STEP 4</div>
+          <h4>遇不合理拒赔这样依法维权</h4>
+          <p>先要求保司出具书面《拒赔通知书》写明条款依据 → 核对合同与事实 → 向保司总部申诉复核 → 拨打国家金融监管总局<strong> 12378 热线</strong>或申请保险纠纷调解。<strong>切勿轻信“代理退保黑产”交高额手续费！</strong></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SECTION 08 · 实战防坑随堂测验（8道真实生活题）
+     ========================================================= -->
+<section id="quiz">
+  <div class="wrap">
+    <h2><span class="num">08</span>毕业随堂测验：8 道真实场景题，测测你现在有多抗忽悠！</h2>
+    <p class="h2sub">学完别光点头，做完这 8 道普通人最常遇到的保险考题，答对 6 题以上，你就再也不会被直播间或推销话术轻松收割了！</p>
+
+    <div class="lab-panel">
+      <div class="lab-header">
+        <div class="lab-title"><span class="lab-badge purple">INTERACTIVE LAB 05</span>普通人保险防坑实战测试</div>
+        <div class="quiz-score-pill" id="quizScorePill">已作答 0 / 8 · 得分 0</div>
+      </div>
+      <div class="lab-body">
+        <div id="quizContainer" class="quiz-list"></div>
+        <div id="quizSummary" class="quiz-summary" hidden></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="wrap footer-inner">
+    <div class="disclaimer">
+      <strong>客观中立声明：</strong>本页面纯属公益性质的保险通识科普与交互教学工具，不代表任何保险公司、经纪机构或销售平台，无任何返佣或广告合作。文中提及的 2025–2026 年政策参数（如西湖益联保保费/起付线/升级责任、2.0% 预定利率上限、交强险 950 元基础费率等）均依据公开资料整理，仅作学习参考；实际投保、费率及理赔结果请一律以当地医保局最新公告及具体《保险合同条款》为准。
+    </div>
+    <div class="footer-links">
+      <a href="#top">↑ 回到顶部</a>
+      <a href="/">← 返回 latpaw 实验室目录</a>
+    </div>
+  </div>
+</footer>
+
+<script src="data-insurance.js"></script>
+<script src="diagrams.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
