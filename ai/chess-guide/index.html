@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>零基础玩棋全书 · 五子棋、象棋、国际象棋、围棋系统入门与互动棋盘</title>
+<meta name="description" content="写给新手、孩子与想把规则补完整的大人：用生动比喻 + 真实可交互棋盘，系统讲透五子棋、中国象棋、国际象棋、围棋的完整规则、常漏盲区、三阶段玩法、实战技巧与 16 道互动闯关。">
+<meta name="index-title" content="零基础玩棋全书">
+<meta name="index-desc" content="五子棋/象棋/国际象棋/围棋系统入门 · 补齐漏掉的规则、交互走法实验室、三阶段玩法演示、顺口溜技巧与16关实战棋盘">
+<meta name="index-icon" content="♟️">
+<meta name="index-tag" content="Interactive">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312151d'/%3E%3Crect x='5' y='5' width='10' height='10' rx='2' fill='%23f59e0b' opacity='.85'/%3E%3Crect x='17' y='5' width='10' height='10' rx='2' fill='%23ef4444' opacity='.85'/%3E%3Crect x='5' y='17' width='10' height='10' rx='2' fill='%233b82f6' opacity='.85'/%3E%3Crect x='17' y='17' width='10' height='10' rx='2' fill='%2314b8a6' opacity='.85'/%3E%3Ccircle cx='10' cy='10' r='2.6' fill='%2312151d'/%3E%3Ccircle cx='22' cy='22' r='2.6' fill='%23fff'/%3E%3C/svg%3E">
+<script>
+(() => {
+  try {
+    const t = localStorage.getItem('latpaw-theme');
+    if (t === 'light') document.documentElement.dataset.theme = 'light';
+  } catch {}
+})();
+</script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-game="gomoku">
+<div class="read-progress" id="readProgress" aria-hidden="true"></div>
+<div class="backdrop" aria-hidden="true"></div>
+
+<!-- Top Navigation -->
+<nav class="topnav">
+  <div class="wrap nav-inner">
+    <a class="nav-logo" href="#top">
+      <span class="logo-emblem" aria-hidden="true">棋</span>
+      <span>零基础玩棋全书</span>
+      <span class="hide-sm nav-sub">· 新手与孩子系统入门</span>
+    </a>
+
+    <div class="nav-links" aria-label="快捷导航">
+      <a href="#sec-basics">规则基础</a>
+      <a href="#sec-blindspots">常漏规则</a>
+      <a href="#sec-lab">互动棋盘</a>
+      <a href="#sec-playbook">系统玩法</a>
+      <a href="#sec-tips">实用技巧</a>
+      <a href="#sec-puzzles">趣味闯关</a>
+      <a href="#sec-compare">四棋对照</a>
+    </div>
+
+    <div class="nav-actions">
+      <button class="icon-btn" id="soundToggle" type="button" title="开关落子木头音效" aria-label="开关落子音效">
+        <span id="soundIcon">🔊</span>
+        <span class="hide-md" id="soundLabel">音效</span>
+      </button>
+      <a class="progress-pill" id="globalProgressPill" href="#sec-puzzles" title="已完成闯关进度">
+        <span>🏆</span>
+        <strong id="globalProgressText">0/16</strong>
+      </a>
+      <button class="icon-btn" id="themeToggle" type="button" title="切换暗色/浅色主题" aria-label="切换明暗主题">
+        <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+        </svg>
+      </button>
+      <a class="icon-btn" href="/">← 目录</a>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero -->
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <span class="badge">BOARD GAME ATELIER · 新手 · 孩子 · 亲子共学 · 补全规则不乱下</span>
+        <h1>别再靠模糊印象随便乱下，<br>一次系统玩懂 <em>四大经典棋类</em></h1>
+        <p class="hero-sub">
+          大多数人其实“会一点”下棋，但规则总漏掉关键几条（比如将帅不能照面、国际象棋吃过路兵、围棋打劫、五子棋禁手），下起来也只会<strong>走一步算一步</strong>。
+          这间交互式小棋社用<strong>大白话比喻 + 真实可点棋盘 + 三阶段系统思路 + 16 道趣味闯关</strong>，帮你和孩子把五子棋、象棋、国际象棋、围棋一次彻底学明白！
+        </p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#gameTabsAnchor">🎯 开始学当前棋种 →</a>
+          <a class="btn btn-secondary" href="#sec-lab">🪵 打开互动体验棋盘</a>
+          <a class="btn btn-secondary" href="#sec-compare">⚖️ 四棋易混规则对照</a>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-pill"><b class="c-amber">4 大棋种</b><span>完整分 Tab 精讲</span></div>
+          <div class="stat-pill"><b class="c-crimson">20+ 盲区</b><span>专补“常漏掉的规则”</span></div>
+          <div class="stat-pill"><b class="c-blue">真棋盘</b><span>实时算气/走法/演示</span></div>
+          <div class="stat-pill"><b class="c-teal">16 道关</b><span>边学边点即刻验收</span></div>
+        </div>
+      </div>
+
+      <!-- Quick Game Picker Card -->
+      <aside class="hero-picker" aria-label="四种棋快速导览">
+        <div class="hero-picker-head">
+          <span>🧭 30 秒选棋小指南</span>
+          <span class="live-chip"><i></i>点击直接切换 Tab</span>
+        </div>
+        <div class="picker-grid" id="heroPickerGrid">
+          <button type="button" class="picker-card is-gomoku active" data-pick-game="gomoku">
+            <div class="picker-top">
+              <span class="picker-icon">⚫⚪</span>
+              <span class="picker-age">4岁+ · 5分钟上手</span>
+            </div>
+            <strong>五子棋</strong>
+            <p>像“画五连线比赛”：看谁先连成 5 颗珠子，练观察力与双杀套路。</p>
+          </button>
+
+          <button type="button" class="picker-card is-xiangqi" data-pick-game="xiangqi">
+            <div class="picker-top">
+              <span class="picker-icon">🏮</span>
+              <span class="picker-age">6岁+ · 楚汉攻防</span>
+            </div>
+            <strong>中国象棋</strong>
+            <p>像“古代战场攻城”：车马炮配合渡楚河，目标是把对方老帅困住。</p>
+          </button>
+
+          <button type="button" class="picker-card is-chess" data-pick-game="chess">
+            <div class="picker-top">
+              <span class="picker-icon">👑</span>
+              <span class="picker-age">6岁+ · 立体战术</span>
+            </div>
+            <strong>国际象棋</strong>
+            <p>像“奇幻王国大战”：全能皇后与斜线大军，还有王车易位等神技。</p>
+          </button>
+
+          <button type="button" class="picker-card is-weiqi" data-pick-game="weiqi">
+            <div class="picker-top">
+              <span class="picker-icon">🌿</span>
+              <span class="picker-age">5岁+ · 9路起步</span>
+            </div>
+            <strong>围棋</strong>
+            <p>像“在草原上圈牧场”：棋子不走路只种树，最后谁圈的地盘大谁赢。</p>
+          </button>
+        </div>
+        <div class="picker-foot">
+          <span>💡 零基础建议顺序：五子棋 → 9路围棋吃子 / 象棋或国际象棋</span>
+        </div>
+      </aside>
+    </div>
+  </div>
+</header>
+
+<!-- Sticky Game Tab Switcher -->
+<div id="gameTabsAnchor" class="tabs-anchor"></div>
+<div class="game-tabs-shell" id="gameTabsShell">
+  <div class="wrap">
+    <div class="game-tabs" role="tablist" aria-label="选择学习的棋类">
+      <button type="button" class="game-tab is-gomoku active" role="tab" aria-selected="true" data-game-tab="gomoku">
+        <span class="tab-emblem" aria-hidden="true">
+          <svg viewBox="0 0 28 28"><circle cx="10.5" cy="14" r="6.5" fill="#181c24" stroke="#f59e0b" stroke-width="1.6"/><circle cx="18.5" cy="14" r="6.5" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/></svg>
+        </span>
+        <span class="tab-text">
+          <strong>五子棋</strong>
+          <em>连珠攻防 · 活三冲四</em>
+        </span>
+        <span class="tab-badge" data-tab-progress="gomoku">0/4</span>
+      </button>
+
+      <button type="button" class="game-tab is-xiangqi" role="tab" aria-selected="false" data-game-tab="xiangqi">
+        <span class="tab-emblem" aria-hidden="true">
+          <svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="11" fill="#fdf3dd" stroke="#dc2626" stroke-width="2"/><text x="14" y="18.5" text-anchor="middle" font-size="12.5" font-weight="800" fill="#dc2626" font-family="STKaiti,KaiTi,serif">帥</text></svg>
+        </span>
+        <span class="tab-text">
+          <strong>中国象棋</strong>
+          <em>楚河汉界 · 车马炮阵</em>
+        </span>
+        <span class="tab-badge" data-tab-progress="xiangqi">0/4</span>
+      </button>
+
+      <button type="button" class="game-tab is-chess" role="tab" aria-selected="false" data-game-tab="chess">
+        <span class="tab-emblem" aria-hidden="true">
+          <svg viewBox="0 0 28 28"><path d="M14 5v4M12 7h4M8 22h12l1-9-4 3-3-5-3 5-4-3 1 9z" fill="#3b82f6" fill-opacity=".22" stroke="#60a5fa" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        </span>
+        <span class="tab-text">
+          <strong>国际象棋</strong>
+          <em>王座风云 · 升变易位</em>
+        </span>
+        <span class="tab-badge" data-tab-progress="chess">0/4</span>
+      </button>
+
+      <button type="button" class="game-tab is-weiqi" role="tab" aria-selected="false" data-game-tab="weiqi">
+        <span class="tab-emblem" aria-hidden="true">
+          <svg viewBox="0 0 28 28"><path d="M6 10h16M6 18h16M10 6v16M18 6v16" stroke="#14b8a6" stroke-opacity=".55" stroke-width="1.2"/><circle cx="10" cy="10" r="4.2" fill="#111827" stroke="#14b8a6" stroke-width="1.2"/><circle cx="18" cy="18" r="4.2" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/></svg>
+        </span>
+        <span class="tab-text">
+          <strong>围棋</strong>
+          <em>气与两眼 · 金角银边</em>
+        </span>
+        <span class="tab-badge" data-tab-progress="weiqi">0/4</span>
+      </button>
+    </div>
+
+    <div class="sub-jump-bar" aria-label="当前棋种章节">
+      <a class="sub-pill" href="#sec-basics">01 规则与比喻</a>
+      <a class="sub-pill" href="#sec-blindspots">02 常漏规则补齐</a>
+      <a class="sub-pill" href="#sec-lab">03 互动体验棋盘</a>
+      <a class="sub-pill" href="#sec-playbook">04 系统玩法演示</a>
+      <a class="sub-pill" href="#sec-tips">05 技巧与戒乱下</a>
+      <a class="sub-pill" href="#sec-puzzles">06 趣味棋盘闯关</a>
+    </div>
+  </div>
+</div>
+
+<!-- Main Dynamic Stage for Active Game Tab -->
+<main id="gameStage" class="game-stage" aria-live="polite"></main>
+
+<!-- Shared Cross-Game Comparison & Parent Guide -->
+<section id="sec-compare" class="compare-section">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="section-num">总览</span>
+      <div>
+        <h2>四种棋放一起看：最容易搞混的 6 个区别 &amp; 亲子陪玩秘籍</h2>
+        <p class="section-sub">很多孩子和大人同时接触几种棋，常常把“象棋的困毙”和“国际象棋的逼和”记反，或者把围棋下到格子里。一张表彻底分清！</p>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-scroll">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>对比维度</th>
+              <th>⚫⚪ 五子棋</th>
+              <th>🏮 中国象棋</th>
+              <th>👑 国际象棋</th>
+              <th>🌿 围棋</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>一句话比喻</strong></td>
+              <td>画五连线抢先比赛</td>
+              <td>古代两军渡河攻城战</td>
+              <td>立体奇幻王国保卫战</td>
+              <td>在草原上插旗圈牧场</td>
+            </tr>
+            <tr>
+              <td><strong>落子位置</strong></td>
+              <td><span class="tag-chip warm">交叉点</span>（15×15）</td>
+              <td><span class="tag-chip warm">交叉点</span>（9×10）</td>
+              <td><span class="tag-chip cool">方格内</span>（8×8 黑白格）</td>
+              <td><span class="tag-chip warm">交叉点</span>（9/13/19路）</td>
+            </tr>
+            <tr>
+              <td><strong>谁先走？</strong></td>
+              <td><strong>黑棋</strong>先走（常下中心天元）</td>
+              <td><strong>红棋</strong>先走</td>
+              <td><strong>白棋</strong>先走</td>
+              <td><strong>黑棋</strong>先走（终局黑贴目）</td>
+            </tr>
+            <tr>
+              <td><strong>怎么赢？</strong></td>
+              <td>先连成 <strong>5 颗同色直线</strong></td>
+              <td><strong>将死</strong>或<strong>困毙</strong>对方老帅/将</td>
+              <td><strong>将杀</strong>对方国王（吃王前的绝杀）</td>
+              <td>终局时<strong>地盘（空+活子）更大</strong></td>
+            </tr>
+            <tr>
+              <td><strong>对方无棋可走但没将军？</strong></td>
+              <td>棋盘下满无五连 → <strong>和棋</strong></td>
+              <td><span class="tag-chip danger">困毙 = 输棋！</span></td>
+              <td><span class="tag-chip info">逼和 = 平局！</span></td>
+              <td>双方连续停一手 → <strong>停棋数地盘</strong></td>
+            </tr>
+            <tr>
+              <td><strong>最常漏掉的规则</strong></td>
+              <td>禁手（三三/四四/长连）仅限黑棋</td>
+              <td>将帅不能照面、蹩马腿、炮隔山才能吃</td>
+              <td>王车易位、吃过路兵、小兵底线升变</td>
+              <td>不能自杀（禁入点）、打劫不能立刻回提、两眼活棋</td>
+            </tr>
+            <tr>
+              <td><strong>新手戒“乱下”第一心法</strong></td>
+              <td>先看对手有没有活三冲四，再造双杀</td>
+              <td>开局先出车马炮，别只推小兵和乱飞象</td>
+              <td>先占中心、早易位藏王，别开局乱冲皇后</td>
+              <td>金角银边草肚皮，别只盯着吃一两颗废子</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Parent & Beginner Guide -->
+    <div class="parent-card">
+      <div class="parent-head">
+        <span class="kicker">👨‍👧 家长陪孩子 / 新手自学 5 条不劝退秘籍</span>
+        <h3>怎样学棋最上瘾，不枯燥也不哭鼻子？</h3>
+      </div>
+      <div class="parent-grid">
+        <div class="parent-tip">
+          <div class="tip-num">01</div>
+          <strong>用“让子/换边”，别假装故意输</strong>
+          <p>孩子很聪明，一眼能看出大人在敷衍放水。更好的办法是<strong>大人少放一个车/皇后，或给孩子多摆几颗星位子</strong>，然后双方都认真下；或者快赢时说“咱们交换棋盘继续下”，既公平又练翻盘！</p>
+        </div>
+        <div class="parent-tip">
+          <div class="tip-num">02</div>
+          <strong>先玩“迷你规则”，再上全套</strong>
+          <p>围棋别一上来就上 19×19 大棋盘，先玩 <strong>9×9 吃子棋（谁先吃掉对方 3 颗子就赢）</strong>；象棋和国际象棋可以先玩“只有小兵和王”的冲锋小游戏，孩子 10 分钟就能爱上！</p>
+        </div>
+        <div class="parent-tip">
+          <div class="tip-num">03</div>
+          <strong>允许每盘有 1~2 张“后悔药卡”</strong>
+          <p>新手最怕一不留神白送一个大车/皇后导致整盘崩掉。约定每人每局有 <strong>2 张悔棋卡</strong>，但在悔棋前要自己说出“刚才我漏看了什么”，悔棋立刻变成最好的学习！</p>
+        </div>
+        <div class="parent-tip">
+          <div class="tip-num">04</div>
+          <strong>坚持“落子前停 3 秒”</strong>
+          <p>很多输棋不是不会下，而是手比脑子快。养成每走一步前小声问自己：<strong>“对手刚才想干嘛？我这步走完安全吗？”</strong>光这一招，水平就能直接涨一大截。</p>
+        </div>
+        <div class="parent-tip">
+          <div class="tip-num">05</div>
+          <strong>复盘只聊 1 个精彩瞬间</strong>
+          <p>下完一盘千万别从头批评到尾！只需要指着棋盘聊 1 个最关键的转折点：“刚才你那步炮打过去真厉害！”或者“要是这里挡一下就翻盘了”，成就感是坚持下去的燃料。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div>
+      <strong>零基础玩棋全书 · Board Game Atelier</strong>
+      <p>五子棋 · 中国象棋 · 国际象棋 · 围棋 —— 从补齐规则盲区到建立系统棋感，陪你和孩子享受黑白纵横的乐趣。</p>
+    </div>
+    <div class="footer-actions">
+      <button type="button" class="btn btn-secondary btn-sm" id="resetProgressBtn">重置闯关记录</button>
+      <a class="btn btn-secondary btn-sm" href="#top">↑ 回到顶部</a>
+    </div>
+  </div>
+</footer>
+
+<script src="board-engine.js"></script>
+<script src="data-gomoku.js"></script>
+<script src="data-xiangqi.js"></script>
+<script src="data-chess.js"></script>
+<script src="data-weiqi.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
