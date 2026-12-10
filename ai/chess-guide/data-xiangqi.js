@@ -345,6 +345,164 @@
             arrows: [{ from: [1, 2], to: [1, 0], color: '#10b981' }]
           }
         ]
+      },
+      {
+        id: 'xq-mahoupao',
+        label: '💣 经典成语杀法：马后炮',
+        title: '天天挂在嘴边的成语“马后炮”，在棋盘上原来这么致命！',
+        summary: '一匹马卡死对方老将左右两条路，一门炮蹲在马屁股后面借马当炮架将军——两颗轻子就能秒杀老将！',
+        steps: [
+          {
+            label: '初始残局：马炮配合蓄势',
+            note: '黑将站在底线正中 (4,0)。红方有一匹马在 (3,4) 和一门炮在 (1,5)，看看红棋怎样 2 步织成必杀“马后炮”！',
+            pieces: { '4,0': { color: 'b', type: 'K' }, '0,3': { color: 'b', type: 'P' }, '3,4': { color: 'r', type: 'H' }, '1,5': { color: 'r', type: 'C' }, '5,9': { color: 'r', type: 'K' } }
+          },
+          {
+            label: '第1步：红马跳中路 (4,2) 锁死左右！',
+            note: '红马一跃跳到 <strong>(4,2)</strong>！别小看这一步——红马像张开两只大钳子，死死锁住了黑将左边 (3,0) 和右边 (5,0) 两个逃生格！',
+            pieces: { '4,0': { color: 'b', type: 'K' }, '0,3': { color: 'b', type: 'P' }, '4,2': { color: 'r', type: 'H' }, '1,5': { color: 'r', type: 'C' }, '5,9': { color: 'r', type: 'K' } },
+            arrows: [{ from: [3, 4], to: [4, 2], color: '#ef4444' }, { from: [4, 2], to: [3, 0], color: '#f59e0b' }, { from: [4, 2], to: [5, 0], color: '#f59e0b' }]
+          },
+          {
+            label: '第2步：黑方没察觉，随手挺边卒',
+            note: '黑方如果以为红马没将军、悠闲地推了一步边卒，灾难就立刻降临了！',
+            pieces: { '4,0': { color: 'b', type: 'K' }, '0,4': { color: 'b', type: 'P' }, '4,2': { color: 'r', type: 'H' }, '1,5': { color: 'r', type: 'C' }, '5,9': { color: 'r', type: 'K' } },
+            arrows: [{ from: [0, 3], to: [0, 4], color: '#3b82f6' }]
+          },
+          {
+            label: '第3步：红炮平到马后 (4,5)——马后炮绝杀！',
+            note: '红炮平移到红马身后 <strong>(4,5)</strong>，借红马当炮架轰击黑将！黑将往左往右会被红马踩死，往前一步仍在炮口之下——这就是大名鼎鼎的<strong>马后炮绝杀</strong>！',
+            pieces: { '4,0': { color: 'b', type: 'K' }, '0,4': { color: 'b', type: 'P' }, '4,2': { color: 'r', type: 'H' }, '4,5': { color: 'r', type: 'C' }, '5,9': { color: 'r', type: 'K' } },
+            arrows: [{ from: [1, 5], to: [4, 5], color: '#10b981' }, { from: [4, 5], to: [4, 0], color: '#ef4444' }]
+          }
+        ]
+      },
+      {
+        id: 'xq-feixiang',
+        label: '🛡️ 稳健开局：飞相局（太极打法）',
+        title: '不喜欢开局就硬碰硬？试试大师最爱的“飞相局”！',
+        summary: '除了猛攻的“当头炮”，中国象棋还有温和稳健的“飞相局”和“仙人指路”。先把自家中路大门关紧，再伺机反击！',
+        steps: [
+          {
+            label: '标准开局',
+            note: '很多孩子觉得一上来架中炮太容易乱成一锅粥。看看胡荣华等特级大师最擅长的稳健起手——飞相局！',
+            pieces: standardXiangqiSetup()
+          },
+          {
+            label: '第1步：红“相三进五”（飞相！）',
+            note: '红棋第一步先把右相飞到中路 <strong>(4,7)</strong>！一举把自家中路城墙筑得铁桶一般，不怕对手架中炮猛砸！',
+            pieces: (() => { const p = standardXiangqiSetup(); p['4,7'] = p['6,9']; delete p['6,9']; return p; })(),
+            arrows: [{ from: [6, 9], to: [4, 7], color: '#ef4444' }]
+          },
+          {
+            label: '第2步：黑架中炮反客为主',
+            note: '黑棋见红方求稳，果断走“炮2平5”架起中炮想抢主动权。',
+            pieces: (() => { const p = standardXiangqiSetup(); p['4,7'] = p['6,9']; delete p['6,9']; p['4,2'] = p['7,2']; delete p['7,2']; return p; })(),
+            arrows: [{ from: [7, 2], to: [4, 2], color: '#3b82f6' }]
+          },
+          {
+            label: '第3步：红跳正马准备出车',
+            note: '红棋淡定走<strong>马二进三</strong>，既保护中兵，又为右路大车让出通道！',
+            pieces: (() => { const p = standardXiangqiSetup(); p['4,7'] = p['6,9']; delete p['6,9']; p['4,2'] = p['7,2']; delete p['7,2']; p['6,7'] = p['7,9']; delete p['7,9']; return p; })(),
+            arrows: [{ from: [7, 9], to: [6, 7], color: '#ef4444' }]
+          },
+          {
+            label: '第4步：黑跳正马护中',
+            note: '黑棋走<strong>马8进7</strong>，准备把黑车开出来压制。',
+            pieces: (() => { const p = standardXiangqiSetup(); p['4,7'] = p['6,9']; delete p['6,9']; p['4,2'] = p['7,2']; delete p['7,2']; p['6,7'] = p['7,9']; delete p['7,9']; p['6,2'] = p['7,0']; delete p['7,0']; return p; })(),
+            arrows: [{ from: [7, 0], to: [6, 2], color: '#3b82f6' }]
+          },
+          {
+            label: '第5步：红亮直车 + 仕角炮阵成！',
+            note: '红棋<strong>车一平二</strong>把主力大车开上大路！自家中路铜墙铁壁、大车蓄势待发，接下来再跳左马、架士角炮，后发制人非常舒服！',
+            pieces: (() => { const p = standardXiangqiSetup(); p['4,7'] = p['6,9']; delete p['6,9']; p['4,2'] = p['7,2']; delete p['7,2']; p['6,7'] = p['7,9']; delete p['7,9']; p['6,2'] = p['7,0']; delete p['7,0']; p['7,9'] = p['8,9']; delete p['8,9']; return p; })(),
+            arrows: [{ from: [8, 9], to: [7, 9], color: '#10b981' }, { from: [7, 9], to: [7, 3], color: '#f59e0b' }]
+          }
+        ]
+      }
+    ],
+
+    // 04.5 常用专有词与行话图鉴
+    glossary: [
+      {
+        term: '当头炮（中炮）',
+        sub: 'Central Cannon · 第一开局',
+        cat: '常用开局',
+        plain: '把炮平移到正中第 5 条竖线上，隔着中兵直接瞄准对手老将！',
+        metaphor: '开局直接把重型大炮架在城门正中央，气势拉满！',
+        diagram: { type: 'xq', n: 4, pieces: [{ x: 1, y: 0, color: 'b', label: '将' }, { x: 1, y: 2, color: 'r', label: '兵' }, { x: 1, y: 3, color: 'r', label: '炮' }], arrows: [{ from: [1, 3], to: [1, 0], color: '#ef4444' }] }
+      },
+      {
+        term: '屏风马',
+        sub: 'Screen Horses · 防守铁阵',
+        cat: '常用开局',
+        plain: '把两匹马都跳到正中偏两侧（3路和7路），双马互相照应死守中兵！',
+        metaphor: '像客厅里立起两扇结实的木屏风，专门克制对手的当头炮！',
+        diagram: { type: 'xq', n: 4, pieces: [{ x: 1, y: 1, color: 'b', label: '卒' }, { x: 0, y: 2, color: 'b', label: '马' }, { x: 2, y: 2, color: 'b', label: '马' }], arrows: [{ from: [0, 2], to: [1, 1], color: '#3b82f6' }, { from: [2, 2], to: [1, 1], color: '#3b82f6' }] }
+      },
+      {
+        term: '仙人指路',
+        sub: 'Pawn Opening · 试探奇招',
+        cat: '常用开局',
+        plain: '开局第一步轻轻把 3 路或 7 路小兵往前推一格（兵七进一），先看对手反应再定战术。',
+        metaphor: '像派一名侦察兵探探路，既帮自己的马开路，又不暴露底牌！',
+        diagram: { type: 'xq', n: 4, pieces: [{ x: 1, y: 1, color: 'r', label: '兵' }, { x: 1, y: 3, color: 'r', label: '马' }], arrows: [{ from: [1, 2], to: [1, 1], color: '#f59e0b' }] }
+      },
+      {
+        term: '马后炮',
+        sub: 'Horse-Cannon Mate · 成语杀法',
+        cat: '经典杀法',
+        plain: '马卡在对方将前封锁左右退路，炮藏在马背后借马当炮架将军绝杀！',
+        metaphor: '生活中的“马后炮”说的就是事后才反应过来，棋盘上可是真必杀！',
+        diagram: { type: 'xq', n: 4, palace: true, pieces: [{ x: 1, y: 0, color: 'b', label: '将' }, { x: 1, y: 2, color: 'r', label: '马' }, { x: 1, y: 3, color: 'r', label: '炮' }], arrows: [{ from: [1, 3], to: [1, 0], color: '#ef4444' }] }
+      },
+      {
+        term: '卧槽马',
+        sub: 'Crouching Horse · 绝杀据点',
+        cat: '经典杀法',
+        plain: '把马跳到对方底线前倒数第 2 排、紧贴九宫格两侧的绝佳位置直接将军！',
+        metaphor: '像猛虎潜伏在皇宫墙角，一步将军还能逼敌将露脸被车吃！',
+        diagram: { type: 'xq', n: 4, palace: true, pieces: [{ x: 2, y: 0, color: 'b', label: '将' }, { x: 0, y: 1, color: 'r', label: '马' }], arrows: [{ from: [0, 1], to: [2, 0], color: '#ef4444' }] }
+      },
+      {
+        term: '沉底炮 / 闷宫',
+        sub: 'Bottom Cannon · 窒息战术',
+        cat: '经典杀法',
+        plain: '把炮开到对手最底线牵制士象，或者用炮把老将闷死在自家双士中间！',
+        metaphor: '把敌军堵在没窗户的小黑屋里，自家士象反而变成堵门的石头！',
+        diagram: { type: 'xq', n: 4, palace: true, pieces: [{ x: 1, y: 0, color: 'b', label: '将' }, { x: 0, y: 0, color: 'b', label: '士' }, { x: 2, y: 0, color: 'b', label: '士' }, { x: 3, y: 0, color: 'r', label: '炮' }], arrows: [{ from: [3, 0], to: [1, 0], color: '#ef4444' }] }
+      },
+      {
+        term: '抽将（抽子）',
+        sub: 'Discovered Check · 顺手牵羊',
+        cat: '战术行话',
+        plain: '移开一颗棋子露出背后的车或炮“将军”，同时移开的那颗子趁对手救驾时白吃对方大子！',
+        metaphor: '声东击西——喊一声“着火啦”，趁对手去救火把他的宝箱端走！',
+        diagram: { type: 'xq', n: 4, pieces: [{ x: 1, y: 0, color: 'b', label: '将' }, { x: 3, y: 2, color: 'b', label: '车' }, { x: 1, y: 2, color: 'r', label: '马' }, { x: 1, y: 3, color: 'r', label: '车' }], arrows: [{ from: [1, 2], to: [3, 2], color: '#10b981' }, { from: [1, 3], to: [1, 0], color: '#ef4444' }] }
+      },
+      {
+        term: '空头炮',
+        sub: 'Hollow Cannon · 中路重炮',
+        cat: '战术行话',
+        plain: '中路炮和对方老将之间竟然一颗棋子也没有！随时随便插进一颗子就能立刻将军！',
+        metaphor: '拿一把没上膛但瞄准脑门的枪，只要随时塞一颗子弹（炮架）就立刻开火！',
+        diagram: { type: 'xq', n: 4, pieces: [{ x: 1, y: 0, color: 'b', label: '将' }, { x: 1, y: 3, color: 'r', label: '炮' }], arrows: [{ from: [1, 3], to: [1, 0], color: '#f59e0b' }] }
+      },
+      {
+        term: '肋道 & 巡河',
+        sub: 'Key Files · 黄金要道',
+        cat: '战术行话',
+        plain: '“肋道”是九宫格左右两条竖线（第4/6列）；“巡河”是紧贴自家楚河边那条横线！大车占这里最威风！',
+        metaphor: '肋道是直通敌国皇宫的高速公路，巡河线是防卫领土的护城河堤！',
+        diagram: { type: 'xq', n: 4, pieces: [{ x: 1, y: 2, color: 'r', label: '车' }], arrows: [{ from: [1, 2], to: [1, 0], color: '#ef4444' }, { from: [1, 2], to: [3, 2], color: '#10b981' }] }
+      },
+      {
+        term: '先手 & 兑子',
+        sub: 'Tempo & Trade · 大局观',
+        cat: '战术行话',
+        plain: '“先手”指走完逼对手必须应付的棋；“兑子”指拿同等价值的棋互换（多子领先时爱兑车简化局面！）。',
+        metaphor: '打篮球领先 20 分时控球消耗时间，象棋多子时主动换光大车稳稳赢！',
+        diagram: { type: 'xq', n: 4, pieces: [{ x: 1, y: 1, color: 'b', label: '车' }, { x: 1, y: 3, color: 'r', label: '车' }], arrows: [{ from: [1, 3], to: [1, 1], color: '#3b82f6' }] }
       }
     ],
 

@@ -269,8 +269,8 @@
           <div class="section-head">
             <span class="section-num">04</span>
             <div>
-              <h2>告别“随便乱下”！${esc(g.name)}三阶段系统玩法与示范</h2>
-              <p class="section-sub">把一盘棋拆成开局、中盘、残局/收官三段，每一段记住明确的小目标，再跟着下方互动棋谱一步步看懂高手怎么走！</p>
+              <h2>告别“随便乱下”！${esc(g.name)}三阶段系统玩法与经典名局</h2>
+              <p class="section-sub">把一盘棋拆成开局、中盘、残局/收官三段，再跟着下方 <strong>${g.playbooks.length} 套经典棋局与常用方法</strong> 一步步看懂高手怎么下！</p>
             </div>
           </div>
           <div class="phases-grid">
@@ -288,10 +288,22 @@
           <div class="interactive-panel" id="playbookPanel"></div>
         </section>
 
-        <!-- 05 实用技巧与戒乱下 -->
-        <section class="stage-section" id="sec-tips">
+        <!-- 05 常用专有词与行话图鉴 -->
+        <section class="stage-section" id="sec-glossary">
           <div class="section-head">
             <span class="section-num">05</span>
+            <div>
+              <h2>${esc(g.name)}常用专有词与棋形图鉴（听懂行话不懵圈！）</h2>
+              <p class="section-sub">看棋赛、听老师讲棋总听到一堆神秘单字和术语？每个词都配了<strong>迷你棋形图 + 大白话比喻</strong>，一秒看懂！</p>
+            </div>
+          </div>
+          <div id="glossaryHost"></div>
+        </section>
+
+        <!-- 06 实用技巧与戒乱下 -->
+        <section class="stage-section" id="sec-tips">
+          <div class="section-head">
+            <span class="section-num">06</span>
             <div>
               <h2>马上见效的实用技巧：落子前三问 &amp; 戒掉 4 个随手坏习惯</h2>
               <p class="section-sub">下棋变强最快的办法不是死背套路，而是每走一步前停 3 秒按清单检查一遍！</p>
@@ -323,10 +335,10 @@
           </div>
         </section>
 
-        <!-- 06 趣味棋盘实战闯关 -->
+        <!-- 07 趣味棋盘实战闯关 -->
         <section class="stage-section" id="sec-puzzles">
           <div class="section-head">
-            <span class="section-num">06</span>
+            <span class="section-num">07</span>
             <div>
               <h2>${esc(g.name)}趣味棋盘闯关（共 ${g.puzzles.length} 关）</h2>
               <p class="section-sub">光看不练假把式！直接在棋盘上点出你的妙手，看看你刚才学的规则和技巧掌握了多少！</p>
@@ -337,10 +349,69 @@
       </div>
     `;
 
-    // Mount the 3 interactive modules for this tab
+    // Mount the 4 interactive modules for this tab
     mountLab(gameId, document.getElementById('labPanel'));
     mountPlaybook(gameId, document.getElementById('playbookPanel'));
+    mountGlossary(gameId, document.getElementById('glossaryHost'));
     mountPuzzles(gameId, document.getElementById('puzzlePanel'));
+  }
+
+  /* ------------------------------------------------------------------------
+     3.5 GLOSSARY MODULE (Filterable Visual Term Cards with Mini-Board SVGs)
+     ------------------------------------------------------------------------ */
+  function mountGlossary(gameId, host) {
+    if (!host) return;
+    const items = DATA[gameId].glossary || [];
+    const cats = ['全部', ...new Set(items.map((x) => x.cat))];
+    let activeCat = '全部';
+
+    function render() {
+      const filtered = activeCat === '全部' ? items : items.filter((x) => x.cat === activeCat);
+      host.innerHTML = `
+        <div class="glossary-toolbar">
+          <div class="chip-row" id="glossaryFilterChips">
+            ${cats.map((c) => {
+              const cnt = c === '全部' ? items.length : items.filter((x) => x.cat === c).length;
+              return `<button type="button" class="chip-btn ${c === activeCat ? 'active' : ''}" data-gl-cat="${esc(c)}">${esc(c)} (${cnt})</button>`;
+            }).join('')}
+          </div>
+          <span class="panel-hint">带亮圈或箭头的是这一招的关键落子</span>
+        </div>
+        <div class="glossary-grid">
+          ${filtered.map((item, idx) => `
+            <article class="glossary-card">
+              <div class="glossary-mini" id="glMini-${idx}"></div>
+              <div class="glossary-body">
+                <div class="glossary-head">
+                  <h3>${esc(item.term)}</h3>
+                  <span class="gl-cat">${esc(item.cat)}</span>
+                </div>
+                <div class="glossary-sub">${esc(item.sub)}</div>
+                <p class="glossary-plain">${item.plain}</p>
+                <div class="glossary-meta">💡 ${esc(item.metaphor)}</div>
+              </div>
+            </article>
+          `).join('')}
+        </div>
+      `;
+
+      host.querySelectorAll('[data-gl-cat]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeCat = btn.dataset.glCat;
+          playClack();
+          render();
+        });
+      });
+
+      filtered.forEach((item, idx) => {
+        const slot = host.querySelector(`#glMini-${idx}`);
+        if (slot && item.diagram) {
+          B.renderMiniDiagram(slot, { ...item.diagram, alt: item.term });
+        }
+      });
+    }
+
+    render();
   }
 
   /* ------------------------------------------------------------------------

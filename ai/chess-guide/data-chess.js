@@ -399,6 +399,259 @@
             arrows: [{ from: 'g8', to: 'f6', color: '#10b981' }]
           }
         ]
+      },
+      {
+        id: 'ch-opera-game',
+        label: '🏆 世界第一名局：歌剧院对局（1858）',
+        title: '保罗·莫菲经典 17 步名局：什么是“快出子 + 惊天弃皇后绝杀”！',
+        summary: '1858 年巴黎歌剧院包厢里下出的全史最经典教学名局！白棋用极致的出子速度压得黑棋喘不过气，最后竟然故意送掉大皇后完成绝杀，孩子看了都会欢呼！',
+        steps: (() => {
+          const m = [
+            ['e2', 'e4'], ['e7', 'e5'],
+            ['g1', 'f3'], ['d7', 'd6'],
+            ['d2', 'd4'], ['c8', 'g4'],
+            ['d4', 'e5'], ['g4', 'f3'],
+            ['d1', 'f3'], ['d6', 'e5'],
+            ['f1', 'c4'], ['g8', 'f6'],
+            ['f3', 'b3'], ['d8', 'e7'],
+            ['b1', 'c3'], ['c7', 'c6'],
+            ['c1', 'g5'], ['b7', 'b5'],
+            ['c3', 'b5'], ['c6', 'b5'],
+            ['c4', 'b5'], ['b8', 'd7'],
+            ['e1', 'c1', { rookFrom: 'a1', rookTo: 'd1' }], ['a8', 'd8'],
+            ['d1', 'd7'], ['d8', 'd7'],
+            ['h1', 'd1'], ['e7', 'e6'],
+            ['b5', 'd7'], ['f6', 'd7'],
+            ['b3', 'b8'], ['d7', 'b8'],
+            ['d1', 'd8']
+          ];
+          const at = (k) => applyMoves(standardChessSetup(), m.slice(0, k));
+          return [
+            {
+              label: '1~5 回合：白棋飞快抢中心与出子',
+              note: '经过 1.e4 e5 2.Nf3 d6 3.d4 Bg4 4.dxe5 Bxf3 5.Qxf3 dxe5：黑棋过早用象换掉了白马，白皇后顺势出动控制中路！',
+              pieces: at(10),
+              lastMove: ['d6', 'e5']
+            },
+            {
+              label: '6. Bc4 Nf6 7. Qb3!（一招捉双！）',
+              note: '白棋先出象瞄准 f7，紧接着白后走 <strong>Qb3</strong>，同时瞄准 f7（绝杀威胁）和 b7 兵！黑棋只能被迫用皇后走到 e7 护 f7，却顺手把自己 f8 象彻底堵死在家里！',
+              pieces: at(14),
+              lastMove: ['d8', 'e7'],
+              arrows: [{ from: 'b3', to: 'f7', color: '#ef4444' }, { from: 'b3', to: 'b7', color: '#f59e0b' }]
+            },
+            {
+              label: '8~9 回合：不贪吃小兵，继续快出子！',
+              note: '莫菲根本懒得去吃 b7 小兵，直接 <strong>8.Nc3 c6 9.Bg5 b5?</strong>！白棋所有轻子全出来了，黑王还傻傻停在正中央没易位！',
+              pieces: at(18),
+              lastMove: ['b7', 'b5'],
+              arrows: [{ from: 'c1', to: 'g5', color: '#3b82f6' }]
+            },
+            {
+              label: '10. Nxb5!!（第一波弃马爆破！）',
+              note: '黑棋以为推 b5 能赶走白象？莫菲直接<strong>弃掉骑士吃掉 b5 兵</strong>！黑兵反吃后，白象 Bxb5+ 将军，顺势把黑马钉死（牵制）在 d7 格动弹不得！',
+              pieces: at(22),
+              lastMove: ['b8', 'd7'],
+              arrows: [{ from: 'b5', to: 'e8', color: '#ef4444' }]
+            },
+            {
+              label: '12. O-O-O!（长易位把大车派上前线！）',
+              note: '白棋一步<strong>后翼长易位（O-O-O）</strong>！不仅保护了白王，还把 a1 大车瞬间开到 d1 竖线上，对着被牵制的黑马 d7 狂轰滥炸！',
+              pieces: at(24),
+              lastMove: ['a8', 'd8'],
+              arrows: [{ from: 'd1', to: 'd7', color: '#ef4444' }]
+            },
+            {
+              label: '13. Rxd7!! Rxd7 14. Rd1!（弃车换双牵制！）',
+              note: '白车直接硬吃 d7 黑马！黑车吃回来后，白棋把另一台大车 h1 补到 d1——此时黑车 d7 被死死钉在黑王前面，黑方右翼两颗子从头到尾都没出过门！',
+              pieces: at(28),
+              lastMove: ['e7', 'e6'],
+              arrows: [{ from: 'd1', to: 'd7', color: '#ef4444' }]
+            },
+            {
+              label: '16. Qb8+!!（载入史册的惊天弃皇后！）',
+              note: '15.Bxd7+ Nxd7 后，全场最震撼的一步来了——白皇后直接冲进虎口 <strong>Qb8+!!</strong> 主动把 9 分大皇后送给黑马吃！为什么？为了把看守 d8 格的唯一黑马引走！',
+              pieces: at(31),
+              lastMove: ['b3', 'b8'],
+              marks: [{ sq: 'b8', color: '#f59e0b', fill: 'rgba(245,158,11,0.32)', pulse: true }],
+              arrows: [{ from: 'b3', to: 'b8', color: '#f59e0b' }]
+            },
+            {
+              label: '16... Nxb8 17. Rd8#（绝世歌剧院杀！）',
+              note: '黑马别无选择吃掉白皇后，d8 通道瞬间洞开！白车长驱直入 <strong>17. Rd8#</strong>，有 g5 白象远程保护，黑王无路可逃！记住这场名局教给我们的真理：<strong>出子快 + 协作好，胜过一切贪吃！</strong>',
+              pieces: at(33),
+              lastMove: ['d1', 'd8'],
+              arrows: [{ from: 'd1', to: 'd8', color: '#10b981' }, { from: 'g5', to: 'd8', color: '#3b82f6' }]
+            }
+          ];
+        })()
+      },
+      {
+        id: 'ch-fried-liver',
+        label: '🔥 经典进攻：煎肝进攻（瞄准 f7！）',
+        title: '新手最爱学的超刺激快攻：双马防御“煎肝攻击”！',
+        summary: '名字听起来就让人流口水（意大利语 Fegatello）！白棋联手骑士和主教突袭黑方最薄弱的 f7，甚至敢弃马把黑王拖到棋盘中央晒太阳！',
+        steps: (() => {
+          const m = [
+            ['e2', 'e4'], ['e7', 'e5'],
+            ['g1', 'f3'], ['b8', 'c6'],
+            ['f1', 'c4'], ['g8', 'f6'],
+            ['f3', 'g5'], ['d7', 'd5'],
+            ['e4', 'd5'], ['f6', 'd5'],
+            ['g5', 'f7'], ['e8', 'f7'],
+            ['d1', 'f3']
+          ];
+          const at = (k) => applyMoves(standardChessSetup(), m.slice(0, k));
+          return [
+            {
+              label: '1~3 回合：双马防御',
+              note: '1.e4 e5 2.Nf3 Nc6 3.Bc4 Nf6。黑棋第 3 步没有出象，而是选择跳马 Nf6 攻击白兵 e4。',
+              pieces: at(6),
+              lastMove: ['g8', 'f6']
+            },
+            {
+              label: '4. Ng5!（马象联手瞄准 f7！）',
+              note: '白骑士突然前冲 <strong>Ng5</strong>！现在白马（g5）和白象（c4）两双眼睛同时死死盯着只有黑王看守的 <strong>f7 格</strong>！',
+              pieces: at(7),
+              lastMove: ['f3', 'g5'],
+              marks: [{ sq: 'f7', color: '#ef4444', fill: 'rgba(239,68,68,0.28)', pulse: true }],
+              arrows: [{ from: 'g5', to: 'f7', color: '#ef4444' }, { from: 'c4', to: 'f7', color: '#ef4444' }]
+            },
+            {
+              label: '4... d5 5. exd5 Nxd5?（黑棋踩进大陷阱！）',
+              note: '黑棋推 d5 挡住白象斜线是唯一正招；白兵吃掉 d5 后，黑棋如果贪心地用马直接吃回 d5（正确应走 Na5），就正好撞上了<strong>煎肝大炮</strong>！',
+              pieces: at(10),
+              lastMove: ['f6', 'd5']
+            },
+            {
+              label: '6. Nxf7!!（煎肝弃马炸开皇宫！）',
+              note: '白马直接吃掉 f7，同时捉住黑皇后 d8 和黑车 h8！黑王只能被迫亲手吃掉白马，把自己暴露在光天化日之下！',
+              pieces: at(12),
+              lastMove: ['e8', 'f7'],
+              arrows: [{ from: 'g5', to: 'f7', color: '#f59e0b' }]
+            },
+            {
+              label: '7. Qf3+!（捉双将军！把黑王拖出来打！）',
+              note: '白皇后立刻冲到 <strong>f3 将军</strong>，同时联手 c4 象一起猛攻中间那匹失去保护的 d5 黑马！黑王无论退还是上前，白棋攻势如潮水般涌来！',
+              pieces: at(13),
+              lastMove: ['d1', 'f3'],
+              arrows: [{ from: 'f3', to: 'f7', color: '#ef4444' }, { from: 'f3', to: 'd5', color: '#10b981' }, { from: 'c4', to: 'd5', color: '#10b981' }]
+            }
+          ];
+        })()
+      },
+      {
+        id: 'ch-tactics-trio',
+        label: '📌 三大核心战术：牵制 · 串击 · 闪击',
+        title: '除了捉双，国际象棋还有哪 3 个天天能用到的白赚棋子大招？',
+        summary: '点开这 3 步示范，一眼看透国际象棋最核心的三大组合战术——学会它们，对手的皇后和大车经常白白送进你兜里！',
+        steps: [
+          {
+            label: '战术①：绝对牵制（Pin）——定身术！',
+            note: '看白象 b5 沿着斜线盯着黑马 c6 和它身后的黑王 e8！黑马 c6 就像中了定身术<strong>一步也不能动</strong>（移开就送王犯规！）。白棋下一步直接派兵或大子围殴这匹冻僵的黑马！',
+            pieces: { 'e8': { color: 'b', type: 'K' }, 'c6': { color: 'b', type: 'N' }, 'b5': { color: 'w', type: 'B' }, 'e1': { color: 'w', type: 'K' } },
+            marks: [{ sq: 'c6', color: '#ef4444', fill: 'rgba(239,68,68,0.28)', pulse: true }],
+            arrows: [{ from: 'b5', to: 'e8', color: '#ef4444' }]
+          },
+          {
+            label: '战术②：串击（Skewer）——穿糖葫芦！',
+            note: '串击正好是“反过来的牵制”！白车直接冲到 <strong>a8 将军黑王 e8</strong>，黑王不得不躲开，结果暴露了藏在它身后同排的 <strong>黑皇后 h8</strong>——下一步白车直接白吃黑皇后！',
+            pieces: { 'e8': { color: 'b', type: 'K' }, 'h8': { color: 'b', type: 'Q' }, 'a8': { color: 'w', type: 'R' }, 'e1': { color: 'w', type: 'K' } },
+            lastMove: ['a1', 'a8'],
+            arrows: [{ from: 'a8', to: 'e8', color: '#ef4444' }, { from: 'e8', to: 'h8', color: '#f59e0b' }]
+          },
+          {
+            label: '战术③：闪击（Discovered Attack）——掀开帘子放大炮！',
+            note: '原本白象 e4 挡在白车 e1 和黑皇后 e8 中间。现在白象突然飞到 <strong>h7 将军黑王 g8</strong>！黑王必须先应付白象将军，同时白车 e1 的炮口突然掀开，下一手白吃掉无处可逃的黑皇后 e8！',
+            pieces: { 'g8': { color: 'b', type: 'K' }, 'e8': { color: 'b', type: 'Q' }, 'h7': { color: 'w', type: 'B' }, 'e1': { color: 'w', type: 'R' }, 'g1': { color: 'w', type: 'K' } },
+            lastMove: ['e4', 'h7'],
+            arrows: [{ from: 'e4', to: 'h7', color: '#3b82f6' }, { from: 'e1', to: 'e8', color: '#10b981' }]
+          }
+        ]
+      }
+    ],
+
+    // 04.5 常用专有词与行话图鉴
+    glossary: [
+      {
+        term: '捉双（Fork）',
+        sub: 'Fork · 一石二鸟',
+        cat: '战术招式',
+        plain: '用一颗棋子同时攻击对方两颗（或更多）高价值棋子，对手一次只能救一个！',
+        metaphor: '像一把两齿叉子同时叉住两块牛排，骑士最擅长同时叉住国王和皇后！',
+        diagram: { type: 'chess', n: 4, pieces: [{ r: 0, c: 0, color: 'b', type: 'K' }, { r: 0, c: 2, color: 'b', type: 'Q' }, { r: 2, c: 1, color: 'w', type: 'N' }], arrows: [{ from: [2, 1], to: [0, 0], color: '#ef4444' }, { from: [2, 1], to: [0, 2], color: '#ef4444' }] }
+      },
+      {
+        term: '牵制（Pin）',
+        sub: 'Pin · 定身大法',
+        cat: '战术招式',
+        plain: '长程子（车/象/后）把敌方一颗弱子钉在它背后的国王或皇后前面，让弱子不敢动！',
+        metaphor: '像拿一根大头针把小纸条钉在墙上，只要背后是国王就彻底动弹不得！',
+        diagram: { type: 'chess', n: 4, pieces: [{ r: 0, c: 3, color: 'b', type: 'K' }, { r: 1, c: 2, color: 'b', type: 'N' }, { r: 3, c: 0, color: 'w', type: 'B' }], arrows: [{ from: [3, 0], to: [0, 3], color: '#ef4444' }] }
+      },
+      {
+        term: '串击（Skewer）',
+        sub: 'Skewer · 穿糖葫芦',
+        cat: '战术招式',
+        plain: '先攻击排在前面的大子（如国王），逼它闪开后吃掉藏在它身后的大车或皇后！',
+        metaphor: '拿烤串签子一箭穿心，前面大哥一闪身，后面二哥直接遭殃！',
+        diagram: { type: 'chess', n: 4, pieces: [{ r: 1, c: 0, color: 'w', type: 'R' }, { r: 1, c: 2, color: 'b', type: 'K' }, { r: 1, c: 3, color: 'b', type: 'Q' }], arrows: [{ from: [1, 0], to: [1, 3], color: '#f59e0b' }] }
+      },
+      {
+        term: '闪击 / 闪将',
+        sub: 'Discovered Attack · 暗箭难防',
+        cat: '战术招式',
+        plain: '移开前面一颗棋子，瞬间让藏在它身后的车、象或后露出火力攻击敌人！',
+        metaphor: '前面的人突然闪身让开，背后藏着的大炮瞬间开火，最容易同时吃两份！',
+        diagram: { type: 'chess', n: 4, pieces: [{ r: 0, c: 1, color: 'b', type: 'Q' }, { r: 3, c: 1, color: 'w', type: 'R' }, { r: 1, c: 3, color: 'w', type: 'B' }], arrows: [{ from: [2, 1], to: [1, 3], color: '#3b82f6' }, { from: [3, 1], to: [0, 1], color: '#10b981' }] }
+      },
+      {
+        term: '王车易位（Castling）',
+        sub: 'O-O / O-O-O · 双子换位',
+        cat: '特殊规则',
+        plain: '一回合内国王向车走 2 格、车越过国王站旁边。短易位记作 O-O，长易位记作 O-O-O！',
+        metaphor: '国王躲进温暖的小城堡，同时把强壮的城塔派到战场正中央！',
+        diagram: { type: 'chess', n: 4, pieces: [{ r: 2, c: 0, color: 'w', type: 'K' }, { r: 2, c: 3, color: 'w', type: 'R' }], arrows: [{ from: [2, 0], to: [2, 2], color: '#10b981' }, { from: [2, 3], to: [2, 1], color: '#3b82f6' }] }
+      },
+      {
+        term: '吃过路兵',
+        sub: 'En Passant · 趁你冲刺绊一脚',
+        cat: '特殊规则',
+        plain: '对方小兵第一步连冲 2 格停在你兵旁边时，你下一手立刻可以斜跨到它身后格把它吃掉！',
+        metaphor: '专门治“连跳两格想偷溜”的小兵，记住只有紧接着的那一手有效！',
+        diagram: { type: 'chess', n: 4, pieces: [{ r: 2, c: 1, color: 'w', type: 'P' }, { r: 2, c: 2, color: 'b', type: 'P' }], marks: [{ r: 1, c: 2, color: '#ef4444' }], arrows: [{ from: [2, 1], to: [1, 2], color: '#ef4444' }] }
+      },
+      {
+        term: '底线升变',
+        sub: 'Promotion · 小兵逆袭',
+        cat: '特殊规则',
+        plain: '小兵一路走到对方底线（第 8 / 第 1 排），立刻变身成皇后（或车/象/马）！',
+        metaphor: '像小蝌蚪游到终点变身超级英雄，场上已有皇后也能再变第二个！',
+        diagram: { type: 'chess', n: 4, pieces: [{ r: 1, c: 1, color: 'w', type: 'P' }, { r: 0, c: 1, color: 'w', type: 'Q' }], arrows: [{ from: [1, 1], to: [0, 1], color: '#f59e0b' }] }
+      },
+      {
+        term: '通路兵（Passed Pawn）',
+        sub: 'Passed Pawn · 残局之王',
+        cat: '战略概念',
+        plain: '正前方和左右相邻两列都没有任何对手小兵阻拦的小兵，一路畅通直奔升变！',
+        metaphor: '已经甩开所有防守球员的单刀前锋，对手必须派大将回防才能拦住它！',
+        diagram: { type: 'chess', n: 4, pieces: [{ r: 2, c: 2, color: 'w', type: 'P' }, { r: 1, c: 0, color: 'b', type: 'P' }], arrows: [{ from: [2, 2], to: [0, 2], color: '#10b981' }] }
+      },
+      {
+        term: '呼吸窗（Luft）',
+        sub: 'Luft · 防底线杀神器',
+        cat: '战略概念',
+        plain: '易位后把国王前面的边兵往前推 1 格（如 h2→h3），给国王留出一个逃生出口！',
+        metaphor: '给国王的小房子开一扇逃生小窗，再也不怕被对手大车一招“走廊底线杀”闷死！',
+        diagram: { type: 'chess', n: 4, pieces: [{ r: 3, c: 2, color: 'w', type: 'K' }, { r: 2, c: 1, color: 'w', type: 'P' }, { r: 2, c: 2, color: 'w', type: 'P' }, { r: 1, c: 3, color: 'w', type: 'P' }], marks: [{ r: 2, c: 3, color: '#10b981' }] }
+      },
+      {
+        term: '逼和（Stalemate）',
+        sub: 'Stalemate · 煮熟鸭子飞了',
+        cat: '特殊规则',
+        plain: '没被将军，但轮到走棋的一方一步合法棋都走不了——国际象棋判平局！',
+        metaphor: '和象棋“困毙算输”刚好相反！残局领先很多时千万别手滑送平局！',
+        diagram: { type: 'chess', n: 4, pieces: [{ r: 0, c: 0, color: 'b', type: 'K' }, { r: 1, c: 2, color: 'w', type: 'Q' }, { r: 2, c: 1, color: 'w', type: 'K' }], marks: [{ r: 0, c: 1, color: '#ef4444' }, { r: 1, c: 0, color: '#ef4444' }] }
       }
     ],
 

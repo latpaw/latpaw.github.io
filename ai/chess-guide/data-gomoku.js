@@ -354,6 +354,170 @@
             marks: [{ r: 2, c: 8, kind: 'ring', color: '#10b981', label: '赢', pulse: true }, { r: 7, c: 3, kind: 'ring', color: '#10b981', label: '赢', pulse: true }]
           }
         ]
+      },
+      {
+        id: 'gomoku-counter',
+        label: '🛡️ 常用方法：反先防守（以攻代守）',
+        title: '高手防守从不“傻挡”！看一招怎么既堵住对手、又反客为主',
+        summary: '对手走出活三时，很多新手随便挑一边一堵了事，结果一直挨打。看看白棋如何挑“能连上自己子”的那一头去挡，瞬间抢回进攻主动权！',
+        size: 11,
+        baseStones: [],
+        steps: [
+          {
+            label: '黑棋走出横排活三',
+            note: '黑棋刚刚在横排连成活三（E6-F6-G6），两头 D6 和 H6 都是空的！现在轮到白棋防守：<strong>堵左边 D6 还是堵右边 H6？</strong>',
+            stones: [
+              { r: 5, c: 4, color: 'B' }, { r: 5, c: 5, color: 'B' }, { r: 5, c: 6, color: 'B' },
+              { r: 3, c: 7, color: 'W' }, { r: 4, c: 7, color: 'W' }, { r: 6, c: 5, color: 'W' }
+            ],
+            marks: [{ r: 5, c: 3, kind: 'ring', color: '#94a3b8', label: '左' }, { r: 5, c: 7, kind: 'ring', color: '#10b981', label: '右!', pulse: true }]
+          },
+          {
+            label: '妙招：白挡右边 H6（一石二鸟！）',
+            note: '白棋精准挡在 <strong>H6</strong>！神奇的事情发生了：不仅一口堵死了黑棋横排活三，同时还和自己上面的 H8、H7 瞬间连成了<strong>竖排活三</strong>！',
+            stones: [
+              { r: 5, c: 4, color: 'B' }, { r: 5, c: 5, color: 'B' }, { r: 5, c: 6, color: 'B' },
+              { r: 3, c: 7, color: 'W' }, { r: 4, c: 7, color: 'W' }, { r: 6, c: 5, color: 'W' },
+              { r: 5, c: 7, color: 'W' }
+            ],
+            lastMove: [5, 7],
+            arrows: [{ from: [3, 7], to: [6, 7], color: '#10b981' }]
+          },
+          {
+            label: '攻守逆转！黑棋被迫回头防守',
+            note: '原本黑棋还在得意进攻，现在反过来必须赶紧去挡白棋 H9 或 H5！这就是五子棋最核心的实用技巧——<strong>反先防守（防中带攻）</strong>！',
+            stones: [
+              { r: 5, c: 4, color: 'B' }, { r: 5, c: 5, color: 'B' }, { r: 5, c: 6, color: 'B' },
+              { r: 3, c: 7, color: 'W' }, { r: 4, c: 7, color: 'W' }, { r: 6, c: 5, color: 'W' },
+              { r: 5, c: 7, color: 'W' }, { r: 6, c: 7, color: 'B' }
+            ],
+            lastMove: [6, 7]
+          }
+        ]
+      },
+      {
+        id: 'gomoku-bagua',
+        label: '🎯 经典阵型：八卦阵（马步控盘）',
+        title: '为什么老手爱走“象棋马步（日字）”？揭秘五子棋八卦阵！',
+        summary: '如果所有棋子都紧挨着堆在一起，很容易被对手两颗子一堵就死。学会用“马步（日字）”排兵布阵，既能把对手的路线切得支离破碎，又留出无数连接口！',
+        size: 11,
+        baseStones: [],
+        steps: [
+          {
+            label: '中心马步起手',
+            note: '黑棋占天元 F6 后，在周围按<strong>“日字（马步）”</strong>间隔落子（如 D7、G8），像洒下了一张大渔网！',
+            stones: [
+              { r: 5, c: 5, color: 'B' }, { r: 4, c: 3, color: 'B' }, { r: 3, c: 6, color: 'B' },
+              { r: 4, c: 5, color: 'W' }, { r: 5, c: 4, color: 'W' }
+            ],
+            arrows: [{ from: [5, 5], to: [4, 3], color: '#f59e0b' }, { from: [5, 5], to: [3, 6], color: '#f59e0b' }]
+          },
+          {
+            label: '织成八卦马步网！',
+            note: '再补上右侧 <strong>H5</strong> 和下方 <strong>E4</strong>，你会发现：白棋无论想横连、竖连还是斜连，最多排到 3 颗就一头撞在黑棋的马步桩子上！',
+            stones: [
+              { r: 5, c: 5, color: 'B' }, { r: 4, c: 3, color: 'B' }, { r: 3, c: 6, color: 'B' },
+              { r: 6, c: 7, color: 'B' }, { r: 7, c: 4, color: 'B' },
+              { r: 4, c: 5, color: 'W' }, { r: 5, c: 4, color: 'W' }, { r: 6, c: 5, color: 'W' }, { r: 5, c: 6, color: 'W' }
+            ],
+            marks: [{ r: 4, c: 6, kind: 'ring', color: '#10b981', label: '联' }, { r: 6, c: 4, kind: 'ring', color: '#10b981', label: '联' }]
+          },
+          {
+            label: '一子串联爆发！',
+            note: '而黑棋只要在中间缝隙（比如 G7）一落子，就能瞬间把周围原本散开的“马步桩子”全串成斜线与横线的多层攻势！这就是著名的<strong>八卦马步阵</strong>！',
+            stones: [
+              { r: 5, c: 5, color: 'B' }, { r: 4, c: 3, color: 'B' }, { r: 3, c: 6, color: 'B' },
+              { r: 6, c: 7, color: 'B' }, { r: 7, c: 4, color: 'B' }, { r: 4, c: 6, color: 'B' },
+              { r: 4, c: 5, color: 'W' }, { r: 5, c: 4, color: 'W' }, { r: 6, c: 5, color: 'W' }, { r: 5, c: 6, color: 'W' }
+            ],
+            lastMove: [4, 6],
+            arrows: [{ from: [3, 6], to: [6, 6], color: '#10b981' }, { from: [4, 6], to: [7, 3], color: '#f59e0b' }]
+          }
+        ]
+      }
+    ],
+
+    // 04.5 常用专有词与行话图鉴
+    glossary: [
+      {
+        term: '天元 / 星位',
+        sub: 'Tianyuan · 基础坐标',
+        cat: '基础棋形',
+        plain: '正中间的黑点叫“天元”，四周的四个小黑点叫“星位”。',
+        metaphor: '就像城市正中心的钟楼广场，第一手占天元四通八达。',
+        diagram: { type: 'grid', n: 5, stones: [{ r: 2, c: 2, color: 'B', key: true }], marks: [{ r: 2, c: 2, color: '#f59e0b' }] }
+      },
+      {
+        term: '活二 / 斜活二',
+        sub: 'Open Two · 进攻种子',
+        cat: '基础棋形',
+        plain: '2 颗同色棋子连在一起，且两头开阔能继续生长成活三。斜着连的叫“斜活二”，最灵活！',
+        metaphor: '进攻的小嫩芽，场上同时攒 2~3 个活二，随时就能交叉开花。',
+        diagram: { type: 'grid', n: 5, stones: [{ r: 2, c: 2, color: 'B' }, { r: 3, c: 3, color: 'B', key: true }], marks: [{ r: 1, c: 1, color: '#10b981' }, { r: 4, c: 4, color: '#10b981' }] }
+      },
+      {
+        term: '活三 & 跳活三',
+        sub: 'Open Three · 必须防守',
+        cat: '进攻杀招',
+        plain: '连成 3 颗且两头空（●●●），或中间隔 1 格（●●_●）。如果不堵，下一步就变成必胜的活四！',
+        metaphor: '已经拉满弓弦的箭，看到对手出活三必须马上举盾挡！',
+        diagram: { type: 'grid', n: 5, stones: [{ r: 2, c: 0, color: 'B' }, { r: 2, c: 1, color: 'B' }, { r: 2, c: 3, color: 'B', key: true }], marks: [{ r: 2, c: 2, color: '#ef4444' }] }
+      },
+      {
+        term: '眠三（死三）',
+        sub: 'Sleepy Three · 暂不用急堵',
+        cat: '基础棋形',
+        plain: '虽然有 3 颗连一起，但其中一头已经被对手（或棋盘边）堵死了。',
+        metaphor: '打瞌睡的狮子——它下一步顶多变冲四，别浪费宝贵的一步急着去堵它！',
+        diagram: { type: 'grid', n: 5, stones: [{ r: 2, c: 0, color: 'W' }, { r: 2, c: 1, color: 'B' }, { r: 2, c: 2, color: 'B' }, { r: 2, c: 3, color: 'B' }], marks: [{ r: 2, c: 4, color: '#94a3b8' }] }
+      },
+      {
+        term: '冲四 / 跳冲四',
+        sub: 'Rush Four · 强制先手',
+        cat: '进攻杀招',
+        plain: '再补 1 颗就能连五，但只有 1 个落点能连五。对手这一步必须无条件去堵！',
+        metaphor: '像喊“将！”一样，逼对手按你的剧本走，用来免费铺路接组合拳！',
+        diagram: { type: 'grid', n: 5, stones: [{ r: 2, c: 0, color: 'B' }, { r: 2, c: 1, color: 'B' }, { r: 2, c: 3, color: 'B' }, { r: 2, c: 4, color: 'B' }], marks: [{ r: 2, c: 2, color: '#ef4444' }] }
+      },
+      {
+        term: '活四',
+        sub: 'Open Four · 100% 必胜',
+        cat: '进攻杀招',
+        plain: '4 颗连成一条线且两头全是空的，对手一次只能堵一头，下一手必然连五获胜！',
+        metaphor: '左右两支箭同时射出，盾牌只有一面，绝杀锁胜！',
+        diagram: { type: 'grid', n: 6, stones: [{ r: 3, c: 1, color: 'B' }, { r: 3, c: 2, color: 'B' }, { r: 3, c: 3, color: 'B' }, { r: 3, c: 4, color: 'B', key: true }], marks: [{ r: 3, c: 0, color: '#10b981' }, { r: 3, c: 5, color: '#10b981' }] }
+      },
+      {
+        term: '冲四活三（4-3）',
+        sub: 'Four-Three · 教科书绝杀',
+        cat: '进攻杀招',
+        plain: '一子落下同时走出一个冲四和一个活三。对手被迫挡冲四，活三立刻变活四赢棋！',
+        metaphor: '连专业禁手比赛里黑棋也能合法使用的终极必杀技！',
+        diagram: { type: 'grid', n: 5, stones: [{ r: 2, c: 0, color: 'W' }, { r: 2, c: 1, color: 'B' }, { r: 2, c: 2, color: 'B' }, { r: 2, c: 3, color: 'B', key: true }, { r: 1, c: 3, color: 'B' }, { r: 3, c: 3, color: 'B' }], marks: [{ r: 2, c: 4, color: '#ef4444' }, { r: 0, c: 3, color: '#10b981' }] }
+      },
+      {
+        term: '三三禁手 / 长连',
+        sub: 'Forbidden Move · 仅限黑棋',
+        cat: '专业规则',
+        plain: '正式连珠规则里，黑棋不能一子同时走出两条活三（三三）、两条四（四四）或 6 颗以上（长连）。',
+        metaphor: '黑棋先走太占便宜，专业赛给大哥哥背上的“平衡小书包”；白棋永远无禁手！',
+        diagram: { type: 'grid', n: 5, stones: [{ r: 2, c: 1, color: 'B' }, { r: 2, c: 3, color: 'B' }, { r: 1, c: 2, color: 'B' }, { r: 3, c: 2, color: 'B' }], marks: [{ r: 2, c: 2, kind: 'x' }] }
+      },
+      {
+        term: '八卦阵（马步）',
+        sub: 'Horse-Step Net · 控盘神阵',
+        cat: '防守布局',
+        plain: '棋子之间保持象棋“马走日”的间隔排列，既防住对手四面连线，自己又能随时穿针引线。',
+        metaphor: '像在草地上错落插满梅花桩，对手怎么跑都绕不开你！',
+        diagram: { type: 'grid', n: 5, stones: [{ r: 2, c: 2, color: 'B' }, { r: 1, c: 0, color: 'B' }, { r: 0, c: 3, color: 'B' }, { r: 3, c: 4, color: 'B' }, { r: 4, c: 1, color: 'B' }] }
+      },
+      {
+        term: '先手 / 反先防守',
+        sub: 'Initiative · 攻防转换',
+        cat: '防守布局',
+        plain: '“先手”是逼对手必须回应的主动步；“反先”是在挡住对手进攻的同时自己连成活三反客为主！',
+        metaphor: '高手接住别人一拳的同时顺势还了一拳，绝不站在原地干挨打。',
+        diagram: { type: 'grid', n: 5, stones: [{ r: 2, c: 0, color: 'B' }, { r: 2, c: 1, color: 'B' }, { r: 2, c: 2, color: 'B' }, { r: 1, c: 3, color: 'W' }, { r: 3, c: 3, color: 'W' }, { r: 2, c: 3, color: 'W', key: true }] }
       }
     ],
 

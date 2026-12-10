@@ -1514,12 +1514,159 @@
     }
   }
 
+  /* ========================================================================
+     5. MINI TERM DIAGRAM RENDERER (88×88 crisp SVG for Glossary Cards)
+     Supports: 'grid' (Weiqi/Gomoku 5×5), 'xq' (Xiangqi 4×4), 'chess' (Chess 4×4)
+     ======================================================================== */
+  function renderMiniDiagram(container, spec) {
+    if (!container || !spec) return;
+    const size = 96;
+    const prefix = nextId('mini');
+    container.innerHTML = '';
+    const svg = el('svg', { viewBox: `0 0 ${size} ${size}`, role: 'img', 'aria-label': spec.alt || '棋形示意' }, container);
+
+    if (spec.type === 'grid') {
+      const n = spec.n || 5;
+      const pad = 13;
+      const step = (size - pad * 2) / (n - 1);
+      addWoodDefs(svg, prefix);
+      el('rect', { x: 0, y: 0, width: size, height: size, rx: 10, fill: `url(#${prefix}-wood)` }, svg);
+
+      const g = el('g', { stroke: '#4d3314', 'stroke-opacity': '0.72' }, svg);
+      for (let i = 0; i < n; i++) {
+        const pos = pad + i * step;
+        const hEdge = (spec.edge === 'top' && i === 0) || (spec.edge === 'bottom' && i === n - 1);
+        const vEdge = (spec.edge === 'left' && i === 0) || (spec.edge === 'right' && i === n - 1);
+        el('line', { x1: pad, y1: pos, x2: size - pad, y2: pos, 'stroke-width': hEdge ? 2.4 : 0.9 }, g);
+        el('line', { x1: pos, y1: pad, x2: pos, y2: size - pad, 'stroke-width': vEdge ? 2.4 : 0.9 }, g);
+      }
+
+      for (const m of (spec.marks || [])) {
+        const cx = pad + m.c * step, cy = pad + m.r * step;
+        if (m.kind === 'x') {
+          const d = 4.5;
+          el('line', { x1: cx - d, y1: cy - d, x2: cx + d, y2: cy + d, stroke: '#dc2626', 'stroke-width': 2.2, 'stroke-linecap': 'round' }, svg);
+          el('line', { x1: cx + d, y1: cy - d, x2: cx - d, y2: cy + d, stroke: '#dc2626', 'stroke-width': 2.2, 'stroke-linecap': 'round' }, svg);
+        } else {
+          el('circle', {
+            cx, cy, r: step * 0.34,
+            fill: m.fill || 'rgba(16,185,129,0.22)',
+            stroke: m.color || '#10b981',
+            'stroke-width': 2
+          }, svg);
+        }
+      }
+
+      const sr = step * 0.43;
+      for (const s of (spec.stones || [])) {
+        const cx = pad + s.c * step, cy = pad + s.r * step;
+        const isB = s.color === 'B' || s.color === 1;
+        el('circle', {
+          cx, cy, r: sr,
+          fill: isB ? `url(#${prefix}-black)` : `url(#${prefix}-white)`,
+          stroke: isB ? '#090b10' : '#94a3b8',
+          'stroke-width': 0.9
+        }, svg);
+        if (s.key) {
+          el('circle', {
+            cx, cy, r: sr * 0.46,
+            fill: 'none',
+            stroke: isB ? '#2dd4bf' : '#ef4444',
+            'stroke-width': 2
+          }, svg);
+        }
+        if (s.num !== undefined) {
+          const t = el('text', {
+            x: cx, y: cy + 3.2, 'text-anchor': 'middle',
+            fill: isB ? '#ffffff' : '#0f172a',
+            'font-size': '9.5', 'font-weight': '800', 'font-family': 'monospace'
+          }, svg);
+          t.textContent = String(s.num);
+        }
+      }
+
+      for (const a of (spec.arrows || [])) {
+        addArrow(svg, pad + a.from[1] * step, pad + a.from[0] * step, pad + a.to[1] * step, pad + a.to[0] * step, a.color || '#f59e0b', 2.8);
+      }
+    } else if (spec.type === 'xq') {
+      const n = spec.n || 4;
+      const pad = 16;
+      const step = (size - pad * 2) / (n - 1);
+      addWoodDefs(svg, prefix);
+      el('rect', { x: 0, y: 0, width: size, height: size, rx: 10, fill: `url(#${prefix}-wood)` }, svg);
+
+      const g = el('g', { stroke: '#5a3614', 'stroke-width': 0.95, 'stroke-opacity': '0.72' }, svg);
+      for (let i = 0; i < n; i++) {
+        const pos = pad + i * step;
+        el('line', { x1: pad, y1: pos, x2: size - pad, y2: pos }, g);
+        el('line', { x1: pos, y1: pad, x2: pos, y2: size - pad }, g);
+      }
+      if (spec.palace) {
+        el('line', { x1: pad, y1: pad, x2: size - pad, y2: size - pad, stroke: '#5a3614', 'stroke-width': 0.85, 'stroke-dasharray': '3 2', opacity: '0.65' }, svg);
+        el('line', { x1: size - pad, y1: pad, x2: pad, y2: size - pad, stroke: '#5a3614', 'stroke-width': 0.85, 'stroke-dasharray': '3 2', opacity: '0.65' }, svg);
+      }
+
+      for (const a of (spec.arrows || [])) {
+        addArrow(svg, pad + a.from[0] * step, pad + a.from[1] * step, pad + a.to[0] * step, pad + a.to[1] * step, a.color || '#ef4444', 2.8);
+      }
+
+      const pr = step * 0.44;
+      for (const p of (spec.pieces || [])) {
+        const cx = pad + p.x * step, cy = pad + p.y * step;
+        const rim = p.color === 'r' ? '#c81e1e' : '#1e293b';
+        el('circle', { cx, cy, r: pr, fill: '#fdf4df', stroke: '#7c4d1e', 'stroke-width': 1.1 }, svg);
+        el('circle', { cx, cy, r: pr - 2, fill: 'none', stroke: rim, 'stroke-width': 1 }, svg);
+        const t = el('text', {
+          x: cx, y: cy + 4, 'text-anchor': 'middle', fill: rim,
+          'font-size': '11.5', 'font-weight': '800', 'font-family': 'STKaiti,KaiTi,Songti SC,serif'
+        }, svg);
+        t.textContent = p.label;
+      }
+    } else if (spec.type === 'chess') {
+      const n = spec.n || 4;
+      const pad = 4;
+      const cell = (size - pad * 2) / n;
+      el('rect', { x: 0, y: 0, width: size, height: size, rx: 10, fill: '#2c221a' }, svg);
+
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          const isLight = (r + c) % 2 === 0;
+          el('rect', {
+            x: pad + c * cell, y: pad + r * cell,
+            width: cell, height: cell,
+            fill: isLight ? '#f0d9b5' : '#9c6e44'
+          }, svg);
+        }
+      }
+      for (const m of (spec.marks || [])) {
+        el('rect', {
+          x: pad + m.c * cell + 1.5, y: pad + m.r * cell + 1.5,
+          width: cell - 3, height: cell - 3, rx: 3,
+          fill: m.fill || 'rgba(59,130,246,0.32)',
+          stroke: m.color || '#3b82f6', 'stroke-width': 1.8
+        }, svg);
+      }
+      for (const a of (spec.arrows || [])) {
+        addArrow(
+          svg,
+          pad + a.from[1] * cell + cell / 2, pad + a.from[0] * cell + cell / 2,
+          pad + a.to[1] * cell + cell / 2, pad + a.to[0] * cell + cell / 2,
+          a.color || '#3b82f6', 2.8
+        );
+      }
+      for (const p of (spec.pieces || [])) {
+        drawChessPieceGlyph(svg, p.type, p.color, pad + p.c * cell + cell / 2, pad + p.r * cell + cell / 2, cell * 0.88);
+      }
+    }
+  }
+
   window.ChessBoards = {
     // Shared
     createEmptyGrid,
     cloneGrid,
     clonePieces,
     parseStoneGrid,
+    renderMiniDiagram,
     // Gomoku
     analyzeGomoku,
     renderGomoku,

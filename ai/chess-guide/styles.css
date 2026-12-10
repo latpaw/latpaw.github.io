@@ -1424,6 +1424,136 @@ button { font: inherit; color: inherit; cursor: pointer; background: none; borde
   gap: 8px;
 }
 
+/* Glossary (Visual Terms Dictionary) */
+.glossary-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.glossary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.glossary-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 15px 16px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  transition: border-color 0.18s ease, transform 0.18s ease;
+}
+.glossary-card:hover {
+  border-color: color-mix(in srgb, var(--accent) 48%, var(--line));
+  transform: translateY(-1px);
+}
+.glossary-mini {
+  width: 92px;
+  height: 92px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.45);
+}
+.glossary-mini svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.glossary-body {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  flex: 1;
+}
+.glossary-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.glossary-head h3 {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text);
+}
+.gl-cat {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  white-space: nowrap;
+}
+.glossary-sub {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.glossary-plain {
+  font-size: 13.5px;
+  color: var(--text-2);
+  line-height: 1.6;
+}
+.glossary-plain strong { color: var(--text); }
+.glossary-meta {
+  font-size: 12.5px;
+  color: var(--text);
+  background: var(--surface-soft);
+  border-left: 2.5px solid var(--accent);
+  padding: 5px 9px;
+  border-radius: 7px;
+  margin-top: 2px;
+  line-height: 1.55;
+}
+
+/* Chaturanga Origin Bonus Card */
+.origin-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  padding: 24px;
+  box-shadow: var(--shadow-card);
+  margin-bottom: 24px;
+}
+.origin-head .kicker {
+  display: inline-block;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--blue);
+  margin-bottom: 5px;
+}
+.origin-head h3 {
+  font-size: 20px;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+.origin-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+.origin-item {
+  background: var(--surface-soft);
+  border: 1px solid var(--line-subtle);
+  border-radius: 13px;
+  padding: 13px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.origin-item strong { font-size: 14px; color: var(--text); }
+.origin-item span { font-size: 12.8px; color: var(--text-2); line-height: 1.58; }
+
 /* Interactive SVG hover cues */
 .board-clickable { cursor: pointer; }
 .board-cell-hover { transition: opacity 0.14s ease, transform 0.14s ease; }
@@ -1469,6 +1599,8 @@ button { font: inherit; color: inherit; cursor: pointer; background: none; borde
   .tab-text strong { font-size: 14px; }
   .phases-grid,
   .three-q-grid,
+  .glossary-grid,
+  .origin-grid,
   .grid-3,
   .grid-2 {
     grid-template-columns: 1fr;
@@ -1496,4 +1628,6 @@ button { font: inherit; color: inherit; cursor: pointer; background: none; borde
   .hero { padding: 26px 0 22px; }
   .lab-layout { padding: 14px; }
   .game-banner { padding: 18px; }
+  .glossary-card { flex-direction: column; }
+  .glossary-mini { width: 84px; height: 84px; }
 }

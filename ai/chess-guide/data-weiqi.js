@@ -299,60 +299,361 @@
       {
         id: 'go-ladder',
         label: '🐑 必学吃子：征子（扭羊头）！',
-        title: '孩子最爱的吃子绝招：一路把对手“赶进墙角”！',
-        summary: '只要白棋一直只有 2 口气，黑棋每次从外侧打吃，白棋只能像楼梯一样斜着逃跑，最后撞死在棋盘边缘！',
+        title: '孩子最爱的吃子绝招：一路斜着把对手“赶进墙角”！',
+        summary: '只要白棋一直只剩 2 口气，黑棋每次从一侧打吃，白棋只能像爬楼梯一样斜着“扭羊头”逃跑，最后撞死在棋盘边缘！',
         size: 9,
         steps: [
           {
-            label: '初始局面：白子被围剩 2 气',
-            note: '看左下白子 C3：它已经被两颗黑子贴住，只剩上方和右方 <strong>2 口气</strong>。黑棋怎么一网打尽？',
+            label: '初始局面：白子只剩 2 口气',
+            note: '看左下白子 C3：它左边和下边被黑棋围住，只剩上方 C4 和右方 D3 这 <strong>2 口气</strong>。黑棋怎么一路把它赶死？',
             stones: [
               { r: 6, c: 2, color: 'W' },
-              { r: 6, c: 1, color: 'B' }, { r: 7, c: 2, color: 'B' }, { r: 5, c: 3, color: 'B' }
+              { r: 6, c: 1, color: 'B' }, { r: 7, c: 2, color: 'B' }, { r: 5, c: 1, color: 'B' }
             ],
-            marks: [{ r: 5, c: 2, kind: 'eye', color: '#10b981', label: '打吃' }]
+            marks: [{ r: 6, c: 3, kind: 'eye', color: '#10b981', label: '打吃' }]
           },
           {
-            label: '第1手：黑 C4 打吃！',
-            note: '黑棋下在 <strong>C4</strong>（上方），白棋立刻只剩右边 1 口气（被“打吃”了！）！注意黑棋原本在 D4 的子像一面墙，截断了白棋向上的大路！',
+            label: '第1手：黑 D3 打吃！（逼白往上逃）',
+            note: '黑棋下在右边 <strong>D3</strong> 打吃！白棋立刻只剩上方 C4 一口气，被迫往上逃跑！',
             stones: [
               { r: 6, c: 2, color: 'W' },
-              { r: 6, c: 1, color: 'B' }, { r: 7, c: 2, color: 'B' }, { r: 5, c: 3, color: 'B' },
-              { r: 5, c: 2, color: 'B' }
-            ],
-            lastMove: [5, 2]
-          },
-          {
-            label: '第2手：白 D3 逃跑',
-            note: '白棋往右逃到 D3，连成两颗子——但算算它们现在有几口气？只有右方和下方 <strong>2 口气</strong>！',
-            stones: [
-              { r: 6, c: 2, color: 'W' }, { r: 6, c: 3, color: 'W' },
-              { r: 6, c: 1, color: 'B' }, { r: 7, c: 2, color: 'B' }, { r: 5, c: 3, color: 'B' }, { r: 5, c: 2, color: 'B' }
+              { r: 6, c: 1, color: 'B' }, { r: 7, c: 2, color: 'B' }, { r: 5, c: 1, color: 'B' },
+              { r: 6, c: 3, color: 'B' }
             ],
             lastMove: [6, 3]
           },
           {
-            label: '第3手：黑 D2 再打吃（往下追！）',
-            note: '黑棋立刻紧跟在下面 D2 打吃！逼白棋继续往右冲向悬崖！',
+            label: '第2手：白 C4 逃跑（依然只有 2 气！）',
+            note: '白棋长到 C4，因为黑棋早就埋伏了 B4，白棋两颗子合起来依然只有 <strong>2 口气</strong>（C5 和 D4）！',
             stones: [
-              { r: 6, c: 2, color: 'W' }, { r: 6, c: 3, color: 'W' },
-              { r: 6, c: 1, color: 'B' }, { r: 7, c: 2, color: 'B' }, { r: 5, c: 3, color: 'B' }, { r: 5, c: 2, color: 'B' },
-              { r: 7, c: 3, color: 'B' }
+              { r: 6, c: 2, color: 'W' }, { r: 5, c: 2, color: 'W' },
+              { r: 6, c: 1, color: 'B' }, { r: 7, c: 2, color: 'B' }, { r: 5, c: 1, color: 'B' }, { r: 6, c: 3, color: 'B' }
             ],
-            lastMove: [7, 3]
+            lastMove: [5, 2]
           },
           {
-            label: '第4-5手：白往右逃，黑封口全歼！',
-            note: '白棋逃到 E3 依然只有 2 气，黑棋再从上方 E4 打吃，紧接着白棋一路扭着阶梯撞上棋盘右墙，彻底没气全部被提掉！（小提示：征子前要先沿着斜线看一眼，前方有没有敌方接应的子哦！）',
+            label: '第3手：黑 C5 盖帽打吃！（逼白往右逃）',
+            note: '黑棋立刻从上面 C5 打吃！白棋又只剩右边 D4 一口气，只能乖乖往右拐弯逃！',
             stones: [
-              { r: 6, c: 2, color: 'W' }, { r: 6, c: 3, color: 'W' }, { r: 6, c: 4, color: 'W' },
-              { r: 6, c: 1, color: 'B' }, { r: 7, c: 2, color: 'B' }, { r: 5, c: 3, color: 'B' }, { r: 5, c: 2, color: 'B' },
-              { r: 7, c: 3, color: 'B' }, { r: 5, c: 4, color: 'B' }
+              { r: 6, c: 2, color: 'W' }, { r: 5, c: 2, color: 'W' },
+              { r: 6, c: 1, color: 'B' }, { r: 7, c: 2, color: 'B' }, { r: 5, c: 1, color: 'B' }, { r: 6, c: 3, color: 'B' },
+              { r: 4, c: 2, color: 'B' }
             ],
-            lastMove: [5, 4],
-            arrows: [{ from: [6, 4], to: [6, 8], color: '#ef4444' }]
+            lastMove: [4, 2]
+          },
+          {
+            label: '第4~6手：左右交替扭羊头，撞墙全灭！',
+            note: '白 D4 → 黑 E4 打吃 → 白 D5 → 黑 D6 打吃！像锯齿楼梯一样斜着一路追到棋盘最顶上，白棋撞墙无路可逃全部被提光！（⚠️ 小提醒：征子前要先沿着 45° 斜线看一眼，前方有没有对方的接应子“引征”哦！）',
+            stones: [
+              { r: 6, c: 2, color: 'W' }, { r: 5, c: 2, color: 'W' }, { r: 5, c: 3, color: 'W' }, { r: 4, c: 3, color: 'W' },
+              { r: 6, c: 1, color: 'B' }, { r: 7, c: 2, color: 'B' }, { r: 5, c: 1, color: 'B' }, { r: 6, c: 3, color: 'B' },
+              { r: 4, c: 2, color: 'B' }, { r: 5, c: 4, color: 'B' }, { r: 3, c: 3, color: 'B' }
+            ],
+            lastMove: [3, 3],
+            arrows: [{ from: [4, 3], to: [0, 7], color: '#ef4444' }]
           }
         ]
+      },
+      {
+        id: 'go-net-door',
+        label: '🕸️ 常用吃子：枷吃（撒大网）& 门吃',
+        title: '征子不行时怎么办？学会像渔夫一样“松松撒一张大网（枷吃）”！',
+        summary: '很多新手抓子只会紧贴着追着打吃，结果反而把对手赶跑了！看看高手怎么隔一格轻轻落一子（枷吃），让白棋往哪钻都是死路！',
+        size: 9,
+        steps: [
+          {
+            label: '初始局面：白子被围剩 2 气',
+            note: '正中间白子 E5 剩下右方 F5 和下方 E4 两口气。黑棋如果直接紧贴打吃会很乱——看看隔着斜角轻飘飘撒网有多帅！',
+            stones: [
+              { r: 4, c: 4, color: 'W' },
+              { r: 3, c: 4, color: 'B' }, { r: 4, c: 3, color: 'B' }, { r: 3, c: 5, color: 'B' }, { r: 5, c: 3, color: 'B' }
+            ],
+            marks: [{ r: 5, c: 5, kind: 'eye', color: '#10b981', label: '枷!', pulse: true }]
+          },
+          {
+            label: '第1手：黑 F4 “枷吃”（松松罩住！）',
+            note: '黑棋不挨着白子，反而隔开斜角落在 <strong>F4</strong>！就像渔夫在出口撒了一张大渔网，看似留了两个小洞，其实全是死胡同！',
+            stones: [
+              { r: 4, c: 4, color: 'W' },
+              { r: 3, c: 4, color: 'B' }, { r: 4, c: 3, color: 'B' }, { r: 3, c: 5, color: 'B' }, { r: 5, c: 3, color: 'B' },
+              { r: 5, c: 5, color: 'B' }
+            ],
+            lastMove: [5, 5]
+          },
+          {
+            label: '第2~3手：白往右钻 F5，黑 G5 关大门（门吃！）',
+            note: '白棋想从右边 F5 钻出去？黑棋立刻迎面在 <strong>G5</strong> 把门砰地关上！现在两颗白子只剩下方 E4 一口气！',
+            stones: [
+              { r: 4, c: 4, color: 'W' }, { r: 4, c: 5, color: 'W' },
+              { r: 3, c: 4, color: 'B' }, { r: 4, c: 3, color: 'B' }, { r: 3, c: 5, color: 'B' }, { r: 5, c: 3, color: 'B' },
+              { r: 5, c: 5, color: 'B' }, { r: 4, c: 6, color: 'B' }
+            ],
+            lastMove: [4, 6]
+          },
+          {
+            label: '第4~5手：白再钻 E4，黑 E3 彻底封杀！',
+            note: '白棋绝望地往下面 E4 爬，正好撞进另一扇铁门——黑棋 E3 一落，3 颗白子全部 0 气被提光！记住：<strong>不紧逼、隔一格罩住叫“枷”，迎面关上门叫“门吃”！</strong>',
+            stones: [
+              { r: 3, c: 4, color: 'B' }, { r: 4, c: 3, color: 'B' }, { r: 3, c: 5, color: 'B' }, { r: 5, c: 3, color: 'B' },
+              { r: 5, c: 5, color: 'B' }, { r: 4, c: 6, color: 'B' }, { r: 6, c: 4, color: 'B' }
+            ],
+            lastMove: [6, 4],
+            marks: [{ r: 4, c: 4, kind: 'eye', color: '#10b981', label: '全吃' }]
+          }
+        ]
+      },
+      {
+        id: 'go-snapback',
+        label: '💥 神奇手筋：扑与倒扑（故意送吃反吞！）',
+        title: '最让孩子拍案叫绝的魔术：故意送 1 颗给对手吃，反手一口吞 3 颗！',
+        summary: '围棋里有一种超级聪明的“钓鱼手筋”叫倒扑——看黑棋如何先往白棋虎口里塞一颗“毒苹果”，白棋刚咬下去就整片全军覆没！',
+        size: 9,
+        steps: [
+          {
+            label: '初始局面：两颗白子还剩 2 口气',
+            note: '看 D6 和 E6 这两颗被围的白子：它们还有 D5 和 E5 两口气。如果黑棋直接下 D5，白棋下 E5 连回家就跑掉啦！黑棋有奇招！',
+            stones: [
+              { r: 3, c: 3, color: 'W' }, { r: 3, c: 4, color: 'W' },
+              { r: 4, c: 5, color: 'W' }, { r: 5, c: 4, color: 'W' },
+              { r: 2, c: 3, color: 'B' }, { r: 3, c: 2, color: 'B' }, { r: 2, c: 4, color: 'B' },
+              { r: 3, c: 5, color: 'B' }, { r: 4, c: 2, color: 'B' }, { r: 5, c: 3, color: 'B' }
+            ],
+            marks: [{ r: 4, c: 4, kind: 'eye', color: '#f59e0b', label: '扑!', pulse: true }]
+          },
+          {
+            label: '第1手：黑 E5 “扑”！（主动送一颗毒苹果！）',
+            note: '黑棋竟然大胆跳进白棋三面环绕的 <strong>E5</strong>（这一招叫“扑”）！虽然黑子自己只剩 1 口气，但同时把 D6、E6 两颗白子也逼得只剩 D5 一口气！',
+            stones: [
+              { r: 3, c: 3, color: 'W' }, { r: 3, c: 4, color: 'W' },
+              { r: 4, c: 5, color: 'W' }, { r: 5, c: 4, color: 'W' },
+              { r: 2, c: 3, color: 'B' }, { r: 3, c: 2, color: 'B' }, { r: 2, c: 4, color: 'B' },
+              { r: 3, c: 5, color: 'B' }, { r: 4, c: 2, color: 'B' }, { r: 5, c: 3, color: 'B' },
+              { r: 4, c: 4, color: 'B' }
+            ],
+            lastMove: [4, 4]
+          },
+          {
+            label: '第2手：白 D5 贪吃提掉黑子——掉进陷阱！',
+            note: '白棋高兴地走 D5 把黑子 E5 提掉了！但仔细数一数：刚吃饱的这 <strong>3 颗白子（D6、E6、D5）</strong>合起来竟然只剩 E5 这一口气！而且因为是 3 颗子，<strong>不算打劫</strong>！',
+            stones: [
+              { r: 3, c: 3, color: 'W' }, { r: 3, c: 4, color: 'W' }, { r: 4, c: 3, color: 'W' },
+              { r: 4, c: 5, color: 'W' }, { r: 5, c: 4, color: 'W' },
+              { r: 2, c: 3, color: 'B' }, { r: 3, c: 2, color: 'B' }, { r: 2, c: 4, color: 'B' },
+              { r: 3, c: 5, color: 'B' }, { r: 4, c: 2, color: 'B' }, { r: 5, c: 3, color: 'B' }
+            ],
+            lastMove: [4, 3],
+            marks: [{ r: 4, c: 4, kind: 'eye', color: '#10b981', label: '反吃', pulse: true }]
+          },
+          {
+            label: '第3手：黑 E5 立刻反提——“倒扑”一口吞 3 颗！',
+            note: '黑棋马上再落回 E5，轰隆一声把刚才 3 颗白子连锅端全吃光！这就是围棋最帅的魔术手筋——<strong>扑与倒扑（Snapback）</strong>！',
+            stones: [
+              { r: 4, c: 5, color: 'W' }, { r: 5, c: 4, color: 'W' },
+              { r: 2, c: 3, color: 'B' }, { r: 3, c: 2, color: 'B' }, { r: 2, c: 4, color: 'B' },
+              { r: 3, c: 5, color: 'B' }, { r: 4, c: 2, color: 'B' }, { r: 5, c: 3, color: 'B' },
+              { r: 4, c: 4, color: 'B' }
+            ],
+            lastMove: [4, 4]
+          }
+        ]
+      },
+      {
+        id: 'go-mini-game',
+        label: '🏯 9路完整小对局：布局→战斗→圈地',
+        title: '新手最想看懂的一盘棋：从第 1 手到围好牧场全流程示范！',
+        summary: '很多新手懂了单颗吃子，却不知道“一盘完整的围棋怎么展开”。看这盘 12 手 9×9 标准小对局，顺便亲眼认识“占角、挂角、扳、长、虎”！',
+        size: 9,
+        steps: [
+          {
+            label: '第1~2手：抢占中心与星位',
+            note: '9 路小棋盘里，黑 1 先占天元附近 <strong>E5</strong>（或星位），白 2 占右上角星位 <strong>G7</strong> 抢好地盘！',
+            stones: [{ r: 4, c: 4, color: 'B' }, { r: 2, c: 6, color: 'W' }],
+            moveNumbers: { '4,4': 1, '2,6': 2 }
+          },
+          {
+            label: '第3~4手：各自抢占空角',
+            note: '黑 3 占左下角星位 <strong>C3</strong>，白 4 占左上角星位 <strong>C7</strong>！前四手先把棋盘的大框架（金角）瓜分完毕！',
+            stones: [
+              { r: 4, c: 4, color: 'B' }, { r: 2, c: 6, color: 'W' },
+              { r: 6, c: 2, color: 'B' }, { r: 2, c: 2, color: 'W' }
+            ],
+            moveNumbers: { '4,4': 1, '2,6': 2, '6,2': 3, '2,2': 4 }
+          },
+          {
+            label: '第5~6手：黑“小飞”围下边，白“长”连上方！',
+            note: '黑 5 走 G3 与 C3 呼应准备围下边大草地；白 6 走 E7 把左上和右上两颗白子连成一片大牧场！',
+            stones: [
+              { r: 4, c: 4, color: 'B' }, { r: 2, c: 6, color: 'W' },
+              { r: 6, c: 2, color: 'B' }, { r: 2, c: 2, color: 'W' },
+              { r: 6, c: 6, color: 'B' }, { r: 2, c: 4, color: 'W' }
+            ],
+            moveNumbers: { '4,4': 1, '2,6': 2, '6,2': 3, '2,2': 4, '6,6': 5, '2,4': 6 }
+          },
+          {
+            label: '第7~10手：中盘接触战（靠、扳、长、虎！）',
+            note: '黑 7 走 <strong>E6</strong> 贴上去试探（叫“靠/长”）；白 8 走 <strong>D6</strong> 拐弯挡住（叫“扳”）；黑 9 顺势 <strong>D5</strong> 伸出（叫“长”）；白 10 走 <strong>F6</strong> 挡住右边——双方正式划出南北分界线！',
+            stones: [
+              { r: 4, c: 4, color: 'B' }, { r: 2, c: 6, color: 'W' },
+              { r: 6, c: 2, color: 'B' }, { r: 2, c: 2, color: 'W' },
+              { r: 6, c: 6, color: 'B' }, { r: 2, c: 4, color: 'W' },
+              { r: 3, c: 4, color: 'B' }, { r: 3, c: 3, color: 'W' },
+              { r: 4, c: 3, color: 'B' }, { r: 3, c: 5, color: 'W' }
+            ],
+            moveNumbers: { '3,4': 7, '3,3': 8, '4,3': 9, '3,5': 10 }
+          },
+          {
+            label: '第11~14手：封口收官，黑白大牧场清晰可见！',
+            note: '双方沿着左右两边把围墙修到棋盘边（黑走 B5、G5；白走 B6、H6）。你看：<strong>上方一整片全是白棋牧场，下方一整片全是黑棋牧场</strong>——边界全闭环后停一手数空，这就是完整的一盘围棋！',
+            stones: [
+              { r: 4, c: 4, color: 'B' }, { r: 2, c: 6, color: 'W' },
+              { r: 6, c: 2, color: 'B' }, { r: 2, c: 2, color: 'W' },
+              { r: 6, c: 6, color: 'B' }, { r: 2, c: 4, color: 'W' },
+              { r: 3, c: 4, color: 'B' }, { r: 3, c: 3, color: 'W' },
+              { r: 4, c: 3, color: 'B' }, { r: 3, c: 5, color: 'W' },
+              { r: 4, c: 1, color: 'B' }, { r: 3, c: 1, color: 'W' },
+              { r: 4, c: 6, color: 'B' }, { r: 3, c: 7, color: 'W' },
+              { r: 4, c: 0, color: 'B' }, { r: 3, c: 0, color: 'W' },
+              { r: 4, c: 7, color: 'B' }, { r: 3, c: 8, color: 'W' },
+              { r: 4, c: 8, color: 'B' }, { r: 4, c: 2, color: 'B' }, { r: 3, c: 2, color: 'W' }, { r: 3, c: 6, color: 'W' }, { r: 4, c: 5, color: 'B' }
+            ],
+            marks: [
+              { r: 1, c: 1, kind: 'territory-w' }, { r: 1, c: 4, kind: 'territory-w' }, { r: 1, c: 7, kind: 'territory-w' },
+              { r: 6, c: 4, kind: 'territory-b' }, { r: 7, c: 2, kind: 'territory-b' }, { r: 7, c: 6, kind: 'territory-b' }
+            ]
+          }
+        ]
+      }
+    ],
+
+    // 04.5 围棋常用专有词与行话图鉴（16大必懂行话 + 5×5 迷你棋形图！）
+    glossary: [
+      {
+        term: '长（zhǎng）',
+        sub: 'Extend · 往前伸展',
+        cat: '基础行棋',
+        plain: '紧贴着自己原本的棋子，沿着直线往前多走 1 格！通常用来增加自己的“气”或把棋接厚。',
+        metaphor: '像小树苗顺着枝干往前多长出一节，越长越壮、气越多越不怕被围！',
+        diagram: { type: 'grid', n: 5, stones: [{ r: 2, c: 2, color: 'W' }, { r: 3, c: 2, color: 'B' }, { r: 3, c: 3, color: 'B', key: true }], arrows: [{ from: [3, 2], to: [3, 3], color: '#14b8a6' }] }
+      },
+      {
+        term: '扳（bān）',
+        sub: 'Hane · 拐弯拦头',
+        cat: '基础行棋',
+        plain: '在紧贴对手棋子的状态下，斜着拐到对手的“前面（头顶）”挡住它去路！',
+        metaphor: '就像伸出一只手臂，把正往前冲的对手一把拦腰拐住不让他再往前跑！',
+        diagram: { type: 'grid', n: 5, stones: [{ r: 2, c: 1, color: 'W' }, { r: 2, c: 2, color: 'W' }, { r: 3, c: 1, color: 'B' }, { r: 3, c: 2, color: 'B' }, { r: 2, c: 3, color: 'B', key: true }], arrows: [{ from: [3, 2], to: [2, 3], color: '#f59e0b' }] }
+      },
+      {
+        term: '立（lì）',
+        sub: 'Stand / Descend · 往边直落',
+        cat: '基础行棋',
+        plain: '紧贴自己棋子朝着棋盘边缘（一线/二线）笔直“站下去”一格，用来守住边角地盘或扩大眼位！',
+        metaphor: '像竖起一根结实的门柱，直插到边线上把院门堵死！',
+        diagram: { type: 'grid', n: 5, edge: 'bottom', stones: [{ r: 2, c: 2, color: 'B' }, { r: 3, c: 2, color: 'B', key: true }, { r: 2, c: 3, color: 'W' }], arrows: [{ from: [2, 2], to: [3, 2], color: '#14b8a6' }] }
+      },
+      {
+        term: '跳（关）',
+        sub: 'One-Space Jump · 轻灵快跑',
+        cat: '基础行棋',
+        plain: '和自己棋子在同一直线上<strong>隔开 1 个空点</strong>落子（隔 2 格叫“大跳”）。',
+        metaphor: '步子比“长”大一倍！像轻轻一跃跳过小水坑，跑得快又不容易被切断！',
+        diagram: { type: 'grid', n: 5, stones: [{ r: 3, c: 2, color: 'B' }, { r: 1, c: 2, color: 'B', key: true }], arrows: [{ from: [3, 2], to: [1, 2], color: '#14b8a6' }] }
+      },
+      {
+        term: '飞（小飞 / 大飞）',
+        sub: 'Knight Move · 像马走日',
+        cat: '基础行棋',
+        plain: '像中国象棋“马走日”一样斜着迈出去！横 1 竖 2 叫“小飞”，横 1 竖 3 叫“大飞”。',
+        metaphor: '圈地盘速度超快，像展开翅膀轻盈飞出去占领大牧场！',
+        diagram: { type: 'grid', n: 5, stones: [{ r: 3, c: 1, color: 'B' }, { r: 2, c: 3, color: 'B', key: true }], arrows: [{ from: [3, 1], to: [2, 3], color: '#f59e0b' }] }
+      },
+      {
+        term: '尖（斜步）',
+        sub: 'Diagonal · 最稳斜连',
+        cat: '基础行棋',
+        plain: '紧挨着自己棋子的<strong>斜角 1 格</strong>落子。',
+        metaphor: '像脚尖轻轻往前点一步，既能悄悄扩张地盘，又极难被对手一刀切断！',
+        diagram: { type: 'grid', n: 5, stones: [{ r: 3, c: 1, color: 'B' }, { r: 2, c: 2, color: 'B', key: true }], arrows: [{ from: [3, 1], to: [2, 2], color: '#14b8a6' }] }
+      },
+      {
+        term: '虎 / 虎口',
+        sub: 'Tiger’s Mouth · 张嘴等猎物',
+        cat: '基础行棋',
+        plain: '三颗同色子围成一个三面环绕的小缺口，看起来像一只张开嘴的老虎！',
+        metaphor: '对手要是敢把头伸进虎口，立刻“咔嚓”一口咬死（提子），也是最结实的护断点好形！',
+        diagram: { type: 'grid', n: 5, stones: [{ r: 1, c: 2, color: 'B' }, { r: 2, c: 1, color: 'B' }, { r: 3, c: 2, color: 'B', key: true }], marks: [{ r: 2, c: 2, color: '#ef4444' }] }
+      },
+      {
+        term: '断 & 粘（接）',
+        sub: 'Cut & Connect · 切瓜与缝合',
+        cat: '基础行棋',
+        plain: '“断”是插进对手斜角缝隙把敌军一分为二；“粘（接）”是把自己的两块棋紧紧连成一家！',
+        metaphor: '俗话说“棋从断处生”——把敌人切成两半分别欺负，把自己缝紧抱团取暖！',
+        diagram: { type: 'grid', n: 5, stones: [{ r: 1, c: 2, color: 'W' }, { r: 2, c: 1, color: 'W' }, { r: 2, c: 2, color: 'B', key: true }, { r: 1, c: 1, color: 'B' }], marks: [{ r: 2, c: 2, color: '#ef4444' }] }
+      },
+      {
+        term: '打吃（叫吃）',
+        sub: 'Atari · 最后通牒',
+        cat: '吃子手法',
+        plain: '下一手把对手某块棋逼到<strong>只剩最后 1 口气</strong>，下一步就要提掉它！',
+        metaphor: '相当于围棋里的“将军！”——大喊一声“你只剩一口气啦，快救！”',
+        diagram: { type: 'grid', n: 5, stones: [{ r: 2, c: 2, color: 'W' }, { r: 1, c: 2, color: 'B' }, { r: 2, c: 1, color: 'B' }, { r: 3, c: 2, color: 'B', key: true }], marks: [{ r: 2, c: 3, color: '#ef4444' }] }
+      },
+      {
+        term: '征子（扭羊头）',
+        sub: 'Ladder · 阶梯追杀',
+        cat: '吃子手法',
+        plain: '不断左右交替打吃只有 2 气的对手，逼它像楼梯一样斜着逃跑直到撞死在棋盘边！',
+        metaphor: '像牧羊人挥鞭子把小羊一路斜着赶进墙角！',
+        diagram: { type: 'grid', n: 5, stones: [{ r: 3, c: 1, color: 'W' }, { r: 2, c: 1, color: 'W' }, { r: 3, c: 0, color: 'B' }, { r: 4, c: 1, color: 'B' }, { r: 2, c: 0, color: 'B' }, { r: 3, c: 2, color: 'B' }, { r: 1, c: 1, color: 'B', key: true }], arrows: [{ from: [2, 1], to: [0, 3], color: '#ef4444' }] }
+      },
+      {
+        term: '门吃（关门吃）',
+        sub: 'Door Capture · 迎面关门',
+        cat: '吃子手法',
+        plain: '对手试图往某个缺口逃跑时，直接在它正前方挡住出口，让它无路可逃！',
+        metaphor: '小偷刚要钻出大门，你迎面“砰”地把门关上直接抓个正着！',
+        diagram: { type: 'grid', n: 5, stones: [{ r: 2, c: 2, color: 'W' }, { r: 1, c: 2, color: 'B' }, { r: 3, c: 2, color: 'B' }, { r: 1, c: 3, color: 'B' }, { r: 3, c: 3, color: 'B' }, { r: 2, c: 1, color: 'B', key: true }], marks: [{ r: 2, c: 3, color: '#ef4444' }] }
+      },
+      {
+        term: '枷吃（盖大网）',
+        sub: 'Net / Geta · 松松罩住',
+        cat: '吃子手法',
+        plain: '不紧贴对手，而是在斜角隔一格轻轻落子，把对手所有逃生方向统统罩进大网！',
+        metaphor: '抓蝴蝶不一定要用手硬捏，拿捕蝶网远远一扣反而一只都跑不掉！',
+        diagram: { type: 'grid', n: 5, stones: [{ r: 2, c: 2, color: 'W' }, { r: 1, c: 2, color: 'B' }, { r: 2, c: 1, color: 'B' }, { r: 1, c: 3, color: 'B' }, { r: 3, c: 1, color: 'B' }, { r: 3, c: 3, color: 'B', key: true }] }
+      },
+      {
+        term: '扑 & 倒扑',
+        sub: 'Throw-in & Snapback · 毒苹果',
+        cat: '吃子手法',
+        plain: '“扑”是主动送 1 颗子给对手吃来紧对手的气；对手刚吃下却只剩 1 气被你反手一口全吞叫“倒扑”！',
+        metaphor: '故意喂给大鱼一颗藏着钩子的诱饵，一口拉起整条大鱼！',
+        diagram: { type: 'grid', n: 5, stones: [{ r: 1, c: 1, color: 'W' }, { r: 1, c: 2, color: 'W' }, { r: 2, c: 3, color: 'W' }, { r: 3, c: 2, color: 'W' }, { r: 0, c: 1, color: 'B' }, { r: 1, c: 0, color: 'B' }, { r: 0, c: 2, color: 'B' }, { r: 1, c: 3, color: 'B' }, { r: 2, c: 0, color: 'B' }, { r: 3, c: 1, color: 'B' }, { r: 2, c: 2, color: 'B', key: true }] }
+      },
+      {
+        term: '接不归',
+        sub: 'Shortage of Liberties · 回不了家',
+        cat: '吃子手法',
+        plain: '对手想把被叫吃的子连回大部队，但连上去的一瞬间整块棋还是只剩 1 气（甚至没气），根本接不回来！',
+        metaphor: '就像门已经快关死，伸脚硬挤进去结果全家一起被夹在门缝里！',
+        diagram: { type: 'grid', n: 5, stones: [{ r: 1, c: 2, color: 'W' }, { r: 2, c: 2, color: 'W' }, { r: 2, c: 3, color: 'W' }, { r: 0, c: 2, color: 'B' }, { r: 1, c: 1, color: 'B' }, { r: 2, c: 1, color: 'B' }, { r: 3, c: 2, color: 'B' }, { r: 3, c: 3, color: 'B' }, { r: 2, c: 4, color: 'B' }, { r: 1, c: 3, color: 'B', key: true }] }
+      },
+      {
+        term: '打劫 & 劫材',
+        sub: 'Ko Fight · 先拍柱子再抢糖',
+        cat: '局势术语',
+        plain: '双方互相提 1 颗子的循环局面叫“打劫”；被提方不能立刻提回，必须先在别处制造大威胁（找劫材）！',
+        metaphor: '两人抢一颗糖，规则说不能立刻反抢，必须先去别处喊一声“你看那边！”',
+        diagram: { type: 'grid', n: 5, stones: [{ r: 1, c: 2, color: 'B' }, { r: 3, c: 2, color: 'B' }, { r: 2, c: 1, color: 'B' }, { r: 2, c: 2, color: 'W' }, { r: 1, c: 3, color: 'W' }, { r: 3, c: 3, color: 'W' }, { r: 2, c: 4, color: 'W' }], marks: [{ r: 2, c: 3, color: '#ef4444' }] }
+      },
+      {
+        term: '手筋 & 官子',
+        sub: 'Tesuji & Endgame · 妙招与收尾',
+        cat: '局势术语',
+        plain: '“手筋”指局部最巧妙的一招妙手（反义词叫“俗手”即笨招）；“官子”指最后收紧地盘边界的收官阶段！',
+        metaphor: '手筋像武林绝学四两拨千斤；官子就像最后把牧场篱笆的每一道缝隙都钉严实！',
+        diagram: { type: 'grid', n: 5, edge: 'right', stones: [{ r: 1, c: 2, color: 'W' }, { r: 2, c: 2, color: 'W' }, { r: 3, c: 2, color: 'B' }, { r: 4, c: 2, color: 'B' }, { r: 2, c: 3, color: 'B', key: true }], arrows: [{ from: [3, 2], to: [2, 3], color: '#10b981' }] }
       }
     ],
 
