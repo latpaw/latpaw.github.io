@@ -353,10 +353,93 @@ window.PrintDiagrams = (() => {
     return `<svg viewBox="0 0 420 230" xmlns="http://www.w3.org/2000/svg">${map[id] || map.spaghetti}</svg>`;
   }
 
+  /**
+   * 5. Bambu Studio 3-Tier Configuration & G-code Pipeline Diagram
+   */
+  function renderBambuHierarchySVG() {
+    return `
+      <svg viewBox="0 0 880 235" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bambu Studio 三层配置架构与G-code生成流程">
+        <defs>
+          <linearGradient id="bsFlow" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#38bdf8"/>
+            <stop offset="50%" stop-color="#34d399"/>
+            <stop offset="100%" stop-color="#f472b6"/>
+          </linearGradient>
+          <marker id="bsArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M1 1.5 L8.5 5 L1 8.5 Z" fill="#64748b"/>
+          </marker>
+        </defs>
+
+        <rect width="880" height="235" rx="14" fill="#0d1320"/>
+        <text x="22" y="28" fill="#94a3b8" font-family="SF Mono, monospace" font-size="11" font-weight="700">BAMBU STUDIO LEFT PANEL ARCHITECTURE // 从上到下 3 层配置 → 最终切片 G-CODE</text>
+
+        <!-- Tier 1: Printer -->
+        <g transform="translate(22, 46)">
+          <rect width="194" height="148" rx="12" fill="#131d31" stroke="#38bdf8" stroke-width="1.5"/>
+          <rect x="0" y="0" width="194" height="30" rx="12" fill="rgba(56,189,248,0.16)"/>
+          <rect x="0" y="18" width="194" height="12" fill="rgba(56,189,248,0.16)"/>
+          <text x="12" y="20" fill="#38bdf8" font-size="12" font-weight="700">① 打印机配置 Printer</text>
+          <text x="12" y="52" fill="#e2e8f0" font-size="11.5" font-weight="600">管「硬件与动作剧本」</text>
+          <text x="12" y="73" fill="#94a3b8" font-size="10.8">• 打印尺寸 &amp; 喷嘴(0.2~0.8)</text>
+          <text x="12" y="92" fill="#94a3b8" font-size="10.8">• 回抽长度 / Z 抬升</text>
+          <text x="12" y="111" fill="#94a3b8" font-size="10.8">• 速度 / 加速度上限</text>
+          <text x="12" y="132" fill="#fbbf24" font-size="10.8" font-weight="600">★ 起始/结束/换层 G-code</text>
+        </g>
+
+        <line x1="220" y1="120" x2="246" y2="120" stroke="#64748b" stroke-width="2" marker-end="url(#bsArrow)"/>
+
+        <!-- Tier 2: Filament -->
+        <g transform="translate(252, 46)">
+          <rect width="194" height="148" rx="12" fill="#131d31" stroke="#34d399" stroke-width="1.5"/>
+          <rect x="0" y="0" width="194" height="30" rx="12" fill="rgba(52,211,153,0.16)"/>
+          <rect x="0" y="18" width="194" height="12" fill="rgba(52,211,153,0.16)"/>
+          <text x="12" y="20" fill="#34d399" font-size="12" font-weight="700">② 耗材丝配置 Filament</text>
+          <text x="12" y="52" fill="#e2e8f0" font-size="11.5" font-weight="600">管「熔化、粘附与冷却」</text>
+          <text x="12" y="73" fill="#94a3b8" font-size="10.8">• 喷嘴温度 / 各板热床温</text>
+          <text x="12" y="92" fill="#94a3b8" font-size="10.8">• 流量比例 &amp; 压力提前 K</text>
+          <text x="12" y="111" fill="#94a3b8" font-size="10.8">• 最大体积速度 (mm³/s)</text>
+          <text x="12" y="132" fill="#34d399" font-size="10.8" font-weight="600">★ 冷却风扇(部件/侧吹/排风)</text>
+        </g>
+
+        <line x1="450" y1="120" x2="476" y2="120" stroke="#64748b" stroke-width="2" marker-end="url(#bsArrow)"/>
+
+        <!-- Tier 3: Process -->
+        <g transform="translate(482, 46)">
+          <rect width="206" height="148" rx="12" fill="#131d31" stroke="#f472b6" stroke-width="1.5"/>
+          <rect x="0" y="0" width="206" height="30" rx="12" fill="rgba(244,114,182,0.16)"/>
+          <rect x="0" y="18" width="206" height="12" fill="rgba(244,114,182,0.16)"/>
+          <text x="12" y="20" fill="#f472b6" font-size="12" font-weight="700">③ 工艺配置 Process</text>
+          <text x="12" y="52" fill="#e2e8f0" font-size="11.5" font-weight="600">管「模型怎么切片成型」</text>
+          <text x="12" y="73" fill="#94a3b8" font-size="10.8">• 质量：层高 / 接缝 / 熨烫 / 公差</text>
+          <text x="12" y="92" fill="#94a3b8" font-size="10.8">• 强度：墙数 / 填充密度与图案</text>
+          <text x="12" y="111" fill="#94a3b8" font-size="10.8">• 速度 / 支撑 / 裙边 / 冲刷</text>
+          <text x="12" y="132" fill="#f472b6" font-size="10.8" font-weight="600">★ 支持 全局 / 对象 / 修改器覆写</text>
+        </g>
+
+        <line x1="692" y1="120" x2="718" y2="120" stroke="#64748b" stroke-width="2" marker-end="url(#bsArrow)"/>
+
+        <!-- Output: G-code / 3MF -->
+        <g transform="translate(724, 54)">
+          <rect width="134" height="132" rx="12" fill="#172033" stroke="url(#bsFlow)" stroke-width="1.8"/>
+          <text x="67" y="30" text-anchor="middle" fill="#f8fafc" font-family="SF Mono, monospace" font-size="12" font-weight="700">.gcode.3mf</text>
+          <line x1="16" y1="42" x2="118" y2="42" stroke="#334155"/>
+          <text x="16" y="62" fill="#38bdf8" font-family="SF Mono, monospace" font-size="10">G28 ; 回零</text>
+          <text x="16" y="79" fill="#34d399" font-family="SF Mono, monospace" font-size="10">M109 S220</text>
+          <text x="16" y="96" fill="#f472b6" font-family="SF Mono, monospace" font-size="10">G1 X.. E..</text>
+          <text x="16" y="113" fill="#fbbf24" font-family="SF Mono, monospace" font-size="10">M400 U1 ; 停</text>
+        </g>
+
+        <!-- Bottom tip strip -->
+        <text x="22" y="218" fill="#cbd5e1" font-size="11.5">💡 优先级记忆法：<tspan fill="#38bdf8" font-weight="700">打印机</tspan>定安全底线 → <tspan fill="#34d399" font-weight="700">耗材丝</tspan>定温控与流量 → <tspan fill="#f472b6" font-weight="700">工艺(全局→对象→修改器)</tspan>精细覆写每个零件！</text>
+      </svg>
+    `;
+  }
+
   return {
     renderHeroPrinterSVG,
     renderPurgeChartSVG,
     renderSlicerPreviewSVG,
-    renderFailureSVG
+    renderFailureSVG,
+    renderBambuHierarchySVG
   };
 })();

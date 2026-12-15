@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>碰箱记 BoxSnap · NFC + AI 家庭收纳管理系统方案</title>
+<meta name="description" content="家庭收纳物品追踪完整方案：每个箱子贴 NTAG215 NFC 标签，iPhone/安卓碰一下直达箱子页拍照 AI 识别入库，防遮挡 Diff 确认、同义词秒搜、多人变动动态流、Node.js + SQLite 单容器部署与制卡实操指南。">
+<meta name="index-title" content="NFC + AI 家庭收纳管理系统方案">
+<meta name="index-desc" content="碰一下记全箱 · NTAG215 NFC + 多模态 AI 识物 + 防遮挡 Diff + Node.js/SQLite 单容器部署与制卡指南">
+<meta name="index-icon" content="📦">
+<meta name="index-tag" content="NFC + AI">
+<style>
+:root{--bg:#0f1115;--card:rgba(23,26,33,.9);--card-solid:#171a21;--card2:#1d2129;--line:rgba(255,255,255,.1);--text:#e6e8ec;--muted:#9aa3b2;--accent:#4f8cff;--cyan:#22d3ee;--green:#31c48d;--warn:#f5a623;--danger:#ef5b5b;--purple:#a78bfa;--mono:'SF Mono',Consolas,monospace}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;line-height:1.7;min-height:100vh}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+nav{position:sticky;top:0;z-index:50;background:rgba(15,17,21,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:4px;height:54px;overflow-x:auto}
+nav a{color:var(--muted);text-decoration:none;font-size:13px;padding:5px 11px;border-radius:8px;white-space:nowrap;transition:background .15s,color .15s}
+nav a:hover{color:var(--text);background:var(--card2)}
+nav .logo{font-weight:700;color:var(--text);margin-right:10px;font-size:14px;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.nfc-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px rgba(34,211,238,.85);animation:nfcPulse 2.4s ease-in-out infinite}
+@keyframes nfcPulse{0%,100%{box-shadow:0 0 6px rgba(34,211,238,.6);opacity:.85}50%{box-shadow:0 0 16px rgba(34,211,238,1);opacity:1}}
+header{position:relative;overflow:hidden;padding:68px 0 48px;border-bottom:1px solid var(--line);background:radial-gradient(ellipse 62% 55% at 18% 0%,rgba(79,140,255,.18),transparent 70%),radial-gradient(ellipse 52% 48% at 84% 12%,rgba(34,211,238,.14),transparent 70%),radial-gradient(ellipse 40% 35% at 50% 100%,rgba(49,196,141,.08),transparent 70%),#0c0e13}
+.tag{display:inline-block;font-size:13px;color:var(--cyan);border:1px solid rgba(34,211,238,.42);padding:4px 13px;border-radius:99px;margin-bottom:18px;background:rgba(34,211,238,.08)}
+h1{font-size:40px;line-height:1.22;margin-bottom:16px;letter-spacing:-.01em}
+h1 em{font-style:normal;background:linear-gradient(90deg,#38bdf8,#4f8cff 48%,#31c48d);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:#b8c1d1;font-size:15.5px;max-width:740px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-top:36px}
+.stat{background:rgba(23,26,33,.82);border:1px solid rgba(255,255,255,.11);border-radius:14px;padding:16px 18px}
+.stat b{display:block;font-size:24px;color:var(--accent)}
+.stat.cyan b{color:var(--cyan)}
+.stat.green b{color:var(--green)}
+.stat span{font-size:13px;color:var(--muted)}
+section{padding:52px 0;border-bottom:1px solid var(--line)}
+h2{font-size:26px;margin-bottom:6px;display:flex;align-items:center;gap:12px}
+h2 .num{font-family:var(--mono);font-size:15px;color:var(--cyan);border:1px solid rgba(34,211,238,.36);background:rgba(34,211,238,.08);border-radius:10px;padding:2px 10px}
+.h2sub{color:var(--muted);font-size:14px;margin-bottom:26px}
+h3{font-size:18px;margin:24px 0 12px;color:var(--text)}
+h4{font-size:15px;margin:10px 0 6px;color:var(--text)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin-bottom:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:760px){.grid2,.grid3{grid-template-columns:1fr}h1{font-size:30px}header{padding:48px 0 36px}}
+.pill{display:inline-block;font-size:12px;padding:2px 10px;border-radius:99px;border:1px solid var(--line);color:var(--muted);margin:2px 4px 2px 0}
+.pill.b{color:var(--accent);border-color:rgba(79,140,255,.4);background:rgba(79,140,255,.08)}
+.pill.c{color:var(--cyan);border-color:rgba(34,211,238,.4);background:rgba(34,211,238,.08)}
+.pill.g{color:var(--green);border-color:rgba(49,196,141,.4);background:rgba(49,196,141,.08)}
+.pill.w{color:var(--warn);border-color:rgba(245,166,35,.4);background:rgba(245,166,35,.08)}
+.pill.r{color:var(--danger);border-color:rgba(239,91,91,.42);background:rgba(239,91,91,.08)}
+.pill.p{color:var(--purple);border-color:rgba(167,139,250,.4);background:rgba(167,139,250,.08)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:13px;background:var(--card2)}
+td code,code{font-family:var(--mono);font-size:13px;background:var(--card2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--cyan)}
+pre{background:#0b0d11;border:1px solid var(--line);border-radius:12px;padding:16px;overflow-x:auto;margin:10px 0}
+pre code{background:none;border:none;color:#c9d1d9;padding:0;font-size:13px;line-height:1.6}
+ul,ol{margin:8px 0 8px 22px}
+li{margin:5px 0}
+.muted{color:var(--muted)}
+.rec{color:var(--green);font-weight:600}
+hr{border:none;border-top:1px solid var(--line);margin:20px 0}
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin:14px 0}
+.fnode{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;flex:1;min-width:130px;text-align:center}
+.fnode b{display:block;font-size:14px;color:var(--text)}
+.fnode span{font-size:12px;color:var(--muted)}
+.fnode.hl{border-color:rgba(79,140,255,.5);background:rgba(79,140,255,.08)}
+.fnode.hl2{border-color:rgba(49,196,141,.5);background:rgba(49,196,141,.08)}
+.fnode.hlc{border-color:rgba(34,211,238,.5);background:rgba(34,211,238,.08)}
+.fnode.hlw{border-color:rgba(245,166,35,.48);background:rgba(245,166,35,.08)}
+.farrow{align-self:center;color:var(--muted);font-size:18px;padding:0 2px}
+.note{border-left:3px solid var(--accent);background:rgba(79,140,255,.06);padding:12px 16px;border-radius:0 10px 10px 0;margin:12px 0;font-size:14px}
+.note.warn{border-color:var(--warn);background:rgba(245,166,35,.06)}
+.note.ok{border-color:var(--green);background:rgba(49,196,141,.06)}
+.note.danger{border-color:var(--danger);background:rgba(239,91,91,.07)}
+footer{padding:40px 0 60px;text-align:center;color:var(--muted);font-size:13px}
+a{color:var(--accent)}
+.table-wrap{overflow-x:auto}
+.copybtn{float:right;background:var(--card2);border:1px solid var(--line);color:var(--muted);font-size:12px;border-radius:8px;padding:3px 10px;cursor:pointer;transition:color .15s,border-color .15s}
+.copybtn:hover{color:var(--text);border-color:var(--cyan)}
+details{background:rgba(11,13,17,.55);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-top:12px}
+details summary{cursor:pointer;font-weight:600;color:var(--text);font-size:14px;list-style:none;display:flex;align-items:center;justify-content:space-between}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:'展开 ▾';font-size:12px;color:var(--muted);font-weight:400}
+details[open] summary::after{content:'收起 ▴'}
+
+/* Interactive Phone Demo */
+.demo-wrap{display:grid;grid-template-columns:280px 1fr;gap:20px;align-items:start}
+@media(max-width:820px){.demo-wrap{grid-template-columns:1fr}}
+.demo-tabs{display:flex;flex-direction:column;gap:8px}
+.demo-tab{text-align:left;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--text);cursor:pointer;transition:border-color .15s,background .15s}
+.demo-tab:hover{border-color:rgba(255,255,255,.22)}
+.demo-tab.active{border-color:rgba(34,211,238,.55);background:rgba(34,211,238,.09)}
+.demo-tab b{display:block;font-size:14px;margin-bottom:2px}
+.demo-tab span{font-size:12px;color:var(--muted)}
+.phone-frame{background:#0b0d12;border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:16px 18px;box-shadow:0 16px 40px rgba(0,0,0,.4)}
+.phone-bar{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;margin-bottom:14px;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}
+.phone-url{font-family:var(--mono);background:var(--card2);padding:3px 10px;border-radius:99px;color:var(--cyan);font-size:11.5px}
+.demo-panel{display:none}
+.demo-panel.active{display:block}
+.box-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.box-badge{font-family:var(--mono);font-size:20px;font-weight:700;color:var(--cyan);background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.35);padding:4px 12px;border-radius:10px}
+.demo-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.dbtn{background:var(--card2);border:1px solid var(--line);color:var(--text);font-size:12.5px;padding:7px 12px;border-radius:10px;cursor:pointer;transition:all .15s}
+.dbtn:hover{border-color:var(--cyan);color:var(--cyan)}
+.dbtn.primary{background:rgba(79,140,255,.16);border-color:rgba(79,140,255,.5);color:#9cc0ff}
+.dbtn.primary:hover{background:rgba(79,140,255,.26)}
+.item-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);margin-bottom:7px;font-size:13.5px}
+.item-row.diff-add{border-color:rgba(49,196,141,.42);background:rgba(49,196,141,.07)}
+.item-row.diff-miss{border-color:rgba(245,166,35,.45);background:rgba(245,166,35,.07)}
+.item-row small{color:var(--muted);font-size:12px;display:block}
+.search-input{width:100%;background:var(--card2);border:1px solid rgba(255,255,255,.16);border-radius:11px;padding:10px 14px;color:var(--text);font-size:14px;outline:none}
+.search-input:focus{border-color:var(--cyan)}
+.quick-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.qchip{font-size:12px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--muted);padding:3px 10px;border-radius:99px;cursor:pointer}
+.qchip:hover{color:var(--text);border-color:var(--cyan)}
+.feed-item{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:13.5px}
+.feed-item:last-child{border-bottom:none}
+.feed-ava{width:30px;height:30px;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:15px}
+
+/* Checklist */
+.chk{display:flex;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:10px;cursor:pointer;align-items:flex-start}
+.chk:hover{border-color:#3a4150}
+.chk input{margin-top:4px;width:18px;height:18px;accent-color:var(--green);flex-shrink:0;cursor:pointer}
+.chk .tk{flex:1}
+.chk .tk b{font-size:14.5px}
+.chk .tk p{font-size:13px;color:var(--muted);margin-top:3px}
+.chk .tk .do{color:var(--text)}
+.chk .tk .eff{color:var(--green)}
+.chk.done{opacity:.5}
+.chk.done .tk b{text-decoration:line-through}
+.phase{margin:30px 0 12px;font-size:19px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.phase .ph{font-family:var(--mono);font-size:12px;color:var(--purple);border:1px solid rgba(167,139,250,.4);background:rgba(167,139,250,.08);border-radius:8px;padding:2px 8px}
+.phase small{font-size:12px;color:var(--muted);font-weight:400}
+.progwrap{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-bottom:8px}
+.progbar{height:10px;background:var(--card2);border-radius:99px;overflow:hidden}
+.progbar i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--accent),var(--green));width:0;transition:width .3s}
+.progtxt{font-size:13px;color:var(--muted);margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.resetbtn{background:none;border:1px solid var(--line);color:var(--muted);font-size:12px;border-radius:8px;padding:3px 10px;cursor:pointer}
+.resetbtn:hover{color:var(--danger);border-color:var(--danger)}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+<span class="logo"><span class="nfc-dot"></span>碰箱记 · BoxSnap</span>
+<a href="#arch">理念与链路</a><a href="#features">功能与演示</a><a href="#topo">架构拓扑</a><a href="#db">数据库</a><a href="#api">API 与 AI</a><a href="#deploy">服务器部署</a><a href="#nfc">NFC 制卡</a><a href="#plan">实施计划</a><a href="#risk">避坑</a><a href="/">← 目录</a>
+</div></nav>
+
+<header><div class="wrap">
+<span class="tag">家庭收纳方案 · NTAG215 NFC × 多模态 AI × Node.js / SQLite 单容器</span>
+<h1>碰箱记 <em>BoxSnap</em><br>NFC + AI 家庭收纳管理系统方案</h1>
+<p class="sub">专治家庭收纳两大终极痛点：<b>东西装进不透明箱子就忘</b>、<b>一个人收完另一个人又挪了位置</b>。每个收纳箱贴一张几毛钱的 NTAG215 贴纸，iPhone / 安卓手机碰一下直达箱子页，拍照自动 AI 识物建档；配合防遮挡 Diff 确认、同义词毫秒秒搜与家庭变动动态流，单 Docker 容器跑在家里服务器上长期零运维。</p>
+<div class="stats">
+<div class="stat cyan"><b>≈¥20</b><span>50 枚 NTAG215 贴纸总成本</span></div>
+<div class="stat green"><b>&lt;¥5/年</b><span>多模态 AI 识物参考 API 费</span></div>
+<div class="stat"><b>0 安装</b><span>iOS + 安卓原生碰一碰即开</span></div>
+<div class="stat"><b>1 容器</b><span>Node.js + SQLite 单目录持久化</span></div>
+</div>
+</div></header>
+
+<section id="arch"><div class="wrap">
+<h2><span class="num">01</span>核心理念与交互闭环</h2>
+<p class="h2sub">市面上大多数收纳 App 坚持不过两周，根源在于<b>录入摩擦太大</b>和<b>多人协作失步</b>。本方案用 NFC 消除「找箱号」的摩擦，用 AI 拍照消除「打字录入」的摩擦，用容器树与变动流解决多人换位。</p>
+
+<h3>链路 A：收纳与盘点（5 秒零打字入库）</h3>
+<div class="flow">
+<div class="fnode hlc"><b>① 手机碰 NFC</b><span>iPhone / 安卓原生读 URL<br>免打开 App 直达 <code>/b/05</code></span></div>
+<div class="farrow">→</div>
+<div class="fnode hl"><b>② 拍 1~4 张照</b><span>分层拍防遮挡<br>可选说一句补充底层物品</span></div>
+<div class="farrow">→</div>
+<div class="fnode hlw"><b>③ AI 识物 + Diff</b><span>提取物品/数量/同义别名<br>对比旧清单标出变化</span></div>
+<div class="farrow">→</div>
+<div class="fnode hl2"><b>④ 3 秒确认落库</b><span>保存压图与历史快照<br>自动记录操作人与动态</span></div>
+</div>
+
+<h3>链路 B：日常找东西与家人防冲突</h3>
+<div class="flow">
+<div class="fnode hl"><b>① 打开桌面 PWA</b><span>无需走到箱子旁<br>首页搜索框或语音输入</span></div>
+<div class="farrow">→</div>
+<div class="fnode hlc"><b>② 本地别名秒搜</b><span>搜「排插」命中「公牛插线板」<br>SQLite FTS5 毫秒返回</span></div>
+<div class="farrow">→</div>
+<div class="fnode hl2"><b>③ 精准定位</b><span>显示房间 › 柜位 › 箱号<br>附最新实拍原图与更新人</span></div>
+<div class="farrow">⇄</div>
+<div class="fnode"><b>④ 变动时间线</b><span>查看谁刚挪了哪箱<br>支持翻阅历史拍照快照</span></div>
+</div>
+
+<div class="grid2" style="margin-top:18px">
+<div class="card">
+<h4>🗂️ 原则 1：按「容器」而非「物品」管位置</h4>
+<p class="muted">建立 <code>房间 → 柜位/区域 → 箱子 → 物品</code> 树状层级。如果另一半把整个 05 号箱从次卧床底搬到了阳台储物柜，只需一键改箱子的位置，里面的 30 件东西自动全部更新。</p>
+</div>
+<div class="card">
+<h4>📱 原则 2：零安装跨端（无需原生 NFC App）</h4>
+<p class="muted">iPhone XS+ 与安卓手机在亮屏状态下都原生支持读取写有 URL 的 NFC 标签。贴纸只需终身写入一次短链（如 <code>/b/05</code>），碰一下即弹网页，彻底省去双端 App 开发与 iOS 签名维护。</p>
+</div>
+<div class="card">
+<h4>🧠 原则 3：连拍 + Diff 治好「遮挡误删」</h4>
+<p class="muted">箱子叠放难免挡住底层物品。整箱重拍时，后端将 AI 识别草稿与箱内旧清单做比对，单独标出「这次照片里没看到的旧物品」，3 秒勾选即可保留底层物件，且旧照片永远归档不丢。</p>
+</div>
+<div class="card">
+<h4>👥 原则 4：免登录轻身份 + 家庭动态流</h4>
+<p class="muted">家里人最反感注册登录。首次打开选一次「我是谁」（记在手机本地），配合一次性家庭口令 Cookie，后续每次操作自动记名并写入动态流，谁收拾过、挪到哪一目了然。</p>
+</div>
+</div>
+
+<div class="note ok">✅ <b>日常使用黄金法则</b>：高频日用品放明面不入库，只给<b>换季衣物、工具、数码线材、备用耗材、证件、医药、纪念品</b>等装进不透明箱子的低频物品贴 NFC 建档，维护负担最低、长期最容易坚持。</div>
+</div></section>
+
+<section id="features"><div class="wrap">
+<h2><span class="num">02</span>功能清单与交互原型演示</h2>
+<p class="h2sub">先看移动端 3 个核心场景的可交互效果模拟（点左侧切换视图、体验防遮挡 Diff 与同义词秒搜），下方为完整 MVP v1.0 与进阶 v1.5 功能拆解。</p>
+
+<div class="card">
+<h3 style="margin-top:0">📱 移动端核心交互预览（可点击体验）</h3>
+<div class="demo-wrap">
+<div class="demo-tabs">
+<button class="demo-tab active" data-tab="box" type="button"><b>1. 碰 NFC 进箱子页 (/b/05)</b><span>查看照片清单 · 模拟 AI 拍照 Diff · 一键换位</span></button>
+<button class="demo-tab" data-tab="search" type="button"><b>2. 首页同义词秒搜 (/)</b><span>试试搜「排插」「电池」「挂钩」「吹风机」</span></button>
+<button class="demo-tab" data-tab="feed" type="button"><b>3. 家庭变动动态流 (/activity)</b><span>追溯谁什么时候挪了箱子或取走了东西</span></button>
+</div>
+
+<div class="phone-frame">
+<div class="phone-bar">
+<span>📦 碰箱记 PWA</span>
+<span class="phone-url" id="demoUrl">box.home/b/05</span>
+<span>👩 老婆</span>
+</div>
+
+<!-- Panel 1: Box Detail -->
+<div class="demo-panel active" id="panel-box">
+<div class="box-head">
+<div>
+<div style="display:flex;align-items:center;gap:10px">
+<span class="box-badge">#05</span>
+<div>
+<b style="font-size:15.5px">数码配件与备用电池</b>
+<div style="font-size:12.5px;color:var(--muted)" id="demoLocText">📍 次卧 › 衣柜顶层左侧 · 3天前由 👨 老公更新</div>
+</div>
+</div>
+</div>
+</div>
+<div class="demo-actions">
+<button class="dbtn primary" id="btnSimAi" type="button">📷 模拟拍照 AI 识别 + Diff</button>
+<button class="dbtn" id="btnSimMove" type="button">📦 换个位置试试</button>
+<button class="dbtn" id="btnSimReset" type="button" style="display:none">↩ 还原清单</button>
+</div>
+<div id="demoDiffBanner" class="note warn" style="display:none;margin:8px 0;padding:8px 12px;font-size:12.5px">
+🤖 <b>AI 识别完成（覆盖模式 Diff 预览）</b>：新增 1 项，检测到 1 项旧物未出现在画面中，请确认是否压在箱底。
+</div>
+<div id="demoItemList"></div>
+</div>
+
+<!-- Panel 2: Global Search -->
+<div class="demo-panel" id="panel-search">
+<input class="search-input" id="demoSearchInput" type="text" placeholder="搜物品名、口语别名、分类或箱号..." value="排插">
+<div class="quick-chips">
+<span class="qchip" data-q="排插">排插</span>
+<span class="qchip" data-q="五号电池">五号电池</span>
+<span class="qchip" data-q="吹风机">吹风机</span>
+<span class="qchip" data-q="无痕挂钩">无痕挂钩</span>
+<span class="qchip" data-q="创可贴">创可贴</span>
+</div>
+<div id="demoSearchResults"></div>
+</div>
+
+<!-- Panel 3: Activity Feed -->
+<div class="demo-panel" id="panel-feed">
+<div class="feed-item">
+<div class="feed-ava">👩</div>
+<div><b>老婆</b> 将 <span class="pill c">#08 换季小家电</span> 从 <code>次卧 › 床底</code> 移动到了 <code>阳台 › 储物柜中层</code><br><small class="muted">2 小时前 · 整箱移动（含 6 件物品自动同步）</small></div>
+</div>
+<div class="feed-item">
+<div class="feed-ava">👨</div>
+<div><b>老公</b> 拍照更新了 <span class="pill c">#05 数码配件与备用电池</span><br><small class="muted">昨天 21:14 · 新增「出国万能转换头」，保留箱底「Type-C 线 ×3」</small></div>
+</div>
+<div class="feed-item">
+<div class="feed-ava">👩</div>
+<div><b>老婆</b> 从 <span class="pill c">#02 家庭常备药箱</span> 标记取出了 <code>布洛芬缓释胶囊</code><br><small class="muted">3 天前 · 单件取出</small></div>
+</div>
+<div class="feed-item">
+<div class="feed-ava">👨</div>
+<div><b>老公</b> 新建了 <span class="pill c">#12 五金与胶带耗材</span> 位于 <code>玄关 › 鞋柜顶格</code><br><small class="muted">上周日 · AI 拍照建档识别 9 件物品</small></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="card">
+<h3 style="margin-top:0">MVP v1.0 完整功能清单</h3>
+<div class="table-wrap">
+<table>
+<tr><th>模块</th><th>路由 / 入口</th><th>核心能力</th><th>版本</th></tr>
+<tr><td><b>箱子详情与建档</b></td><td><code>/b/:code</code></td><td>碰 NFC 直达对应箱号；空编号自动引导选房间位置建档；展示箱号、位置面包屑、实拍画廊（含历史照片）、物品卡片与最近更新人</td><td><span class="pill g">v1.0</span></td></tr>
+<tr><td><b>AI 拍照识物更新</b></td><td>箱子页抽屉</td><td>一次上传 1~4 张照片 + 可选文字/键盘语音补充；支持「整箱覆盖」与「增量追加」；返回结构化草稿与旧清单 Diff（高亮新增/疑似未拍到）</td><td><span class="pill g">v1.0</span></td></tr>
+<tr><td><b>快捷位置与单件操作</b></td><td>箱子页操作栏</td><td>一键修改箱子所在房间/柜位；单件物品支持「标记已取出」「转移至其他箱子」「手动增删改」</td><td><span class="pill g">v1.0</span></td></tr>
+<tr><td><b>首页全局找东西</b></td><td><code>/</code></td><td>大搜索框毫秒级匹配物品名、AI 自动生成的口语别名、分类、备注与箱号；支持按房间/柜位树形浏览所有箱子</td><td><span class="pill g">v1.0</span></td></tr>
+<tr><td><b>家庭变动动态流</b></td><td><code>/activity</code></td><td>按时间倒序记录所有建箱、挪位、拍照更新与单件取出/转移，清晰标明操作人与前后变化</td><td><span class="pill g">v1.0</span></td></tr>
+<tr><td><b>轻身份与访问口令</b></td><td>首次弹窗 / 设置</td><td>环境变量配置家庭暗号（验证一次发 1 年期 HttpOnly Cookie，碰 NFC 免密直达）；本地选择成员身份，随时一键切换</td><td><span class="pill g">v1.0</span></td></tr>
+<tr><td><b>NFC 制卡与打印助手</b></td><td><code>/admin/tags</code></td><td>批量生成编号短链；安卓 Chrome 调用 Web NFC 一键连写；iPhone 提供一键复制引导；自动排版生成 A4「大号编号 + 二维码」备用贴纸打印页</td><td><span class="pill g">v1.0</span></td></tr>
+<tr><td><b>一句话自然语言挪物</b></td><td>首页 AI 入口</td><td>直接说「我把吹风机从 03 号箱放到卫生间镜柜了」，大模型解析为结构化转移操作并弹窗一键确认</td><td><span class="pill p">v1.5</span></td></tr>
+<tr><td><b>保质期与空箱复用</b></td><td>物品/箱子属性</td><td>药品/滤芯到期前首页提醒；整箱清空后一键归档历史并标记为空箱，NFC 标签直接复用</td><td><span class="pill p">v1.5</span></td></tr>
+</table>
+</div>
+</div>
+</div></section>
+
+<section id="topo"><div class="wrap">
+<h2><span class="num">03</span>系统架构与技术拓扑</h2>
+<p class="h2sub">采用 <b>Node.js (Express + TypeScript) + React PWA + SQLite</b> 前后端一体化单容器方案。内存占用仅 ~100MB，全部状态与照片落在宿主机单一 <code>./data</code> 目录中，零额外中间件运维。</p>
+
+<div class="card">
+<svg viewBox="0 0 1020 490" style="width:100%;height:auto">
+<defs>
+<marker id="ab" markerWidth="9" markerHeight="9" refX="7" refY="3.2" orient="auto"><path d="M0,0L8,3.2L0,6.4Z" fill="#4f8cff"/></marker>
+<marker id="ac" markerWidth="9" markerHeight="9" refX="7" refY="3.2" orient="auto"><path d="M0,0L8,3.2L0,6.4Z" fill="#22d3ee"/></marker>
+<marker id="ag" markerWidth="9" markerHeight="9" refX="7" refY="3.2" orient="auto"><path d="M0,0L8,3.2L0,6.4Z" fill="#31c48d"/></marker>
+<marker id="aw" markerWidth="9" markerHeight="9" refX="7" refY="3.2" orient="auto"><path d="M0,0L8,3.2L0,6.4Z" fill="#f5a623"/></marker>
+</defs>
+
+<!-- Left column: Physical & Mobile -->
+<rect x="18" y="28" width="232" height="114" rx="14" fill="#1d2129" stroke="#22d3ee" stroke-opacity=".65"/>
+<text x="134" y="58" text-anchor="middle" fill="#e6e8ec" font-size="14.5" font-weight="700">🏷️ 收纳箱 + NTAG215</text>
+<text x="134" y="81" text-anchor="middle" fill="#22d3ee" font-size="11.5" font-family="SF Mono,Consolas,monospace">https://box.xxx/b/05</text>
+<text x="134" y="102" text-anchor="middle" fill="#9aa3b2" font-size="11">贴箱体正前方 · 编号肉眼可见</text>
+<text x="134" y="120" text-anchor="middle" fill="#9aa3b2" font-size="11">铁皮柜用抗金属标签 · 不锁只读</text>
+
+<rect x="18" y="182" width="232" height="122" rx="14" fill="#1d2129" stroke="#4f8cff" stroke-opacity=".55"/>
+<text x="134" y="212" text-anchor="middle" fill="#e6e8ec" font-size="14.5" font-weight="700">📱 iPhone (XS 及以上)</text>
+<text x="134" y="235" text-anchor="middle" fill="#9aa3b2" font-size="11.5">顶部贴近自动弹 Safari 通知</text>
+<text x="134" y="255" text-anchor="middle" fill="#9aa3b2" font-size="11.5">PWA 添加主屏幕日常搜东西</text>
+<text x="134" y="275" text-anchor="middle" fill="#31c48d" font-size="11">首次用免费 NFC Tools 写短链</text>
+
+<rect x="18" y="340" width="232" height="122" rx="14" fill="#1d2129" stroke="#31c48d" stroke-opacity=".55"/>
+<text x="134" y="370" text-anchor="middle" fill="#e6e8ec" font-size="14.5" font-weight="700">🤖 Android 手机</text>
+<text x="134" y="393" text-anchor="middle" fill="#9aa3b2" font-size="11.5">背碰直开浏览器 / PWA 窗口</text>
+<text x="134" y="413" text-anchor="middle" fill="#9aa3b2" font-size="11.5">支持 Chrome Web NFC API</text>
+<text x="134" y="433" text-anchor="middle" fill="#31c48d" font-size="11">1 分钟内批量连续烧录 30 枚</text>
+
+<!-- NFC tap arrow -->
+<line x1="134" y1="142" x2="134" y2="176" stroke="#22d3ee" stroke-width="1.6" marker-end="url(#ac)"/>
+<text x="195" y="164" text-anchor="middle" fill="#22d3ee" font-size="10.5">近场感应 0.5s</text>
+
+<!-- Center: Home Server Docker -->
+<rect x="316" y="24" width="388" height="442" rx="18" fill="#171a21" stroke="#4f8cff" stroke-width="1.6"/>
+<text x="510" y="54" text-anchor="middle" fill="#e6e8ec" font-size="16" font-weight="700">🏠 家里服务器 · Docker 单容器 (boxsnap)</text>
+
+<rect x="338" y="72" width="344" height="62" rx="11" fill="#1d2129" stroke="#22d3ee" stroke-opacity=".6"/>
+<text x="510" y="97" text-anchor="middle" fill="#22d3ee" font-size="13" font-weight="600">🔒 HTTPS 入口 + 家庭暗号 Cookie 鉴权</text>
+<text x="510" y="118" text-anchor="middle" fill="#9aa3b2" font-size="11">Cloudflare Tunnel / Tailscale Serve / 内网 Caddy</text>
+
+<rect x="338" y="152" width="344" height="146" rx="11" fill="#1d2129" stroke="#2a2f3a"/>
+<text x="510" y="177" text-anchor="middle" fill="#e6e8ec" font-size="13.5" font-weight="600">⚡ Express API + React PWA 静态托管</text>
+<text x="510" y="201" text-anchor="middle" fill="#9aa3b2" font-size="11.5">• 移动端单手 PWA：箱子页 / 搜索 / 动态 / 制卡打印</text>
+<text x="510" y="222" text-anchor="middle" fill="#9aa3b2" font-size="11.5">• Sharp 图片引擎：自动旋正 EXIF + WebP 双尺寸压图</text>
+<text x="510" y="243" text-anchor="middle" fill="#9aa3b2" font-size="11.5">• AI 编排与防遮挡 Diff：注入旧清单、标出新增/疑似漏拍</text>
+<text x="510" y="264" text-anchor="middle" fill="#31c48d" font-size="11.5">• 单进程同源服务 · 零 CORS 问题 · 内存占用 ~100MB</text>
+
+<rect x="338" y="316" width="166" height="130" rx="11" fill="#1d2129" stroke="#31c48d" stroke-opacity=".55"/>
+<text x="421" y="343" text-anchor="middle" fill="#31c48d" font-size="13" font-weight="600">🗄️ SQLite 数据库</text>
+<text x="421" y="366" text-anchor="middle" fill="#9aa3b2" font-size="11">data/boxsnap.db</text>
+<text x="421" y="386" text-anchor="middle" fill="#9aa3b2" font-size="11">WAL 模式 · 单文件</text>
+<text x="421" y="406" text-anchor="middle" fill="#9aa3b2" font-size="11">FTS5 全文检索索引</text>
+<text x="421" y="426" text-anchor="middle" fill="#9aa3b2" font-size="11">物品 + 别名 + 动态流</text>
+
+<rect x="516" y="316" width="166" height="130" rx="11" fill="#1d2129" stroke="#a78bfa" stroke-opacity=".55"/>
+<text x="599" y="343" text-anchor="middle" fill="#a78bfa" font-size="13" font-weight="600">🖼️ 本地图片存储</text>
+<text x="599" y="366" text-anchor="middle" fill="#9aa3b2" font-size="11">data/uploads/YYYY-MM/</text>
+<text x="599" y="386" text-anchor="middle" fill="#9aa3b2" font-size="11">展示图 1600px (~150KB)</text>
+<text x="599" y="406" text-anchor="middle" fill="#9aa3b2" font-size="11">缩略图 400px (~25KB)</text>
+<text x="599" y="426" text-anchor="middle" fill="#9aa3b2" font-size="11">历史照片永久归档</text>
+
+<!-- Internal arrows -->
+<line x1="510" y1="134" x2="510" y2="148" stroke="#4f8cff" stroke-width="1.4" marker-end="url(#ab)"/>
+<line x1="421" y1="298" x2="421" y2="312" stroke="#31c48d" stroke-width="1.4" marker-end="url(#ag)"/>
+<line x1="599" y1="298" x2="599" y2="312" stroke="#4f8cff" stroke-width="1.4" marker-end="url(#ab)"/>
+
+<!-- Left to Center HTTPS arrows -->
+<path d="M250,242 L284,242 L284,103 L333,103" fill="none" stroke="#4f8cff" stroke-width="1.6" marker-end="url(#ab)"/>
+<path d="M250,400 L284,400 L284,242" fill="none" stroke="#31c48d" stroke-width="1.6"/>
+<text x="284" y="92" text-anchor="middle" fill="#9aa3b2" font-size="10">HTTPS</text>
+
+<!-- Right column: AI Vision & Backup -->
+<rect x="770" y="72" width="232" height="176" rx="14" fill="#1d2129" stroke="#f5a623" stroke-opacity=".65"/>
+<text x="886" y="102" text-anchor="middle" fill="#f5a623" font-size="14.5" font-weight="700">🧠 OpenAI 兼容视觉 API</text>
+<text x="886" y="128" text-anchor="middle" fill="#e6e8ec" font-size="12">环境变量自由切换供应商</text>
+<text x="886" y="152" text-anchor="middle" fill="#9aa3b2" font-size="11.5">• 阿里云百炼 Qwen-VL-Max</text>
+<text x="886" y="172" text-anchor="middle" fill="#9aa3b2" font-size="11.5">• 火山豆包 Doubao-Vision</text>
+<text x="886" y="192" text-anchor="middle" fill="#9aa3b2" font-size="11.5">• 硅基流动 / OneAPI / OpenAI</text>
+<text x="886" y="218" text-anchor="middle" fill="#31c48d" font-size="11">返回结构化 JSON（含同义别名）</text>
+
+<rect x="770" y="294" width="232" height="152" rx="14" fill="#1d2129" stroke="#31c48d" stroke-opacity=".55"/>
+<text x="886" y="324" text-anchor="middle" fill="#31c48d" font-size="14.5" font-weight="700">☁️ 零痛容灾备份</text>
+<text x="886" y="350" text-anchor="middle" fill="#9aa3b2" font-size="11.5">宿主机单目录挂载 ./data</text>
+<text x="886" y="372" text-anchor="middle" fill="#9aa3b2" font-size="11.5">cron 定时 sqlite .backup</text>
+<text x="886" y="394" text-anchor="middle" fill="#9aa3b2" font-size="11.5">rclone 同步至网盘 / 副机</text>
+<text x="886" y="420" text-anchor="middle" fill="#e6e8ec" font-size="11">换服务器拷目录即 100% 恢复</text>
+
+<!-- Center to Right arrows -->
+<line x1="682" y1="184" x2="764" y2="148" stroke="#f5a623" stroke-width="1.6" marker-end="url(#aw)"/>
+<line x1="770" y1="188" x2="688" y2="218" stroke="#f5a623" stroke-width="1.4" stroke-dasharray="5,4" marker-end="url(#aw)"/>
+<text x="728" y="150" text-anchor="middle" fill="#f5a623" font-size="10">图+提示</text>
+<text x="730" y="218" text-anchor="middle" fill="#9aa3b2" font-size="10">JSON</text>
+
+<line x1="682" y1="376" x2="764" y2="376" stroke="#31c48d" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#ag)"/>
+<text x="725" y="366" text-anchor="middle" fill="#31c48d" font-size="10">定时同步</text>
+</svg>
+</div>
+
+<div class="grid2">
+<div class="card">
+<h3 style="margin-top:0">技术栈选型</h3>
+<ul>
+<li><b>前端</b>：React 18 + Vite + TypeScript + Tailwind CSS + <code>vite-plugin-pwa</code>，构建产物直接由 Express 静态托管。</li>
+<li><b>后端</b>：Node.js 22 LTS + Express + TypeScript，REST API 与静态资源同源无跨域。</li>
+<li><b>数据库</b>：<code>better-sqlite3</code>（WAL 模式 + FTS5 全文检索），单文件零运维。</li>
+<li><b>图片处理</b>：<code>multer</code> + <code>sharp</code>，支持手机常见 JPEG/PNG/HEIC 自动旋正并生成 WebP 展示图与缩略图。</li>
+<li><b>AI 视觉层</b>：标准 <code>openai</code> Node SDK，改 3 个环境变量即可切任意 OpenAI 兼容视觉模型。</li>
+</ul>
+</div>
+<div class="card">
+<h3 style="margin-top:0">项目目录规划</h3>
+<pre style="margin-top:4px"><code>boxsnap/
+├── client/          # React + Tailwind PWA 前端
+│   └── src/
+│       ├── pages/   # Home, BoxDetail, Activity, AdminTags
+│       └── components/ # PhotoSheet, AiDiffReview, MoveModal
+├── server/          # Express + TS 后端
+│   └── src/
+│       ├── db/      # SQLite 建表迁移与 FTS5 触发器
+│       ├── routes/  # auth, bootstrap, boxes, items, search
+│       └── services/# aiVision.ts, image.ts
+├── data/            # 宿主机数据卷 (boxsnap.db + uploads/)
+├── Dockerfile
+└── docker-compose.yml</code></pre>
+</div>
+</div>
+</div></section>
+
+<section id="db"><div class="wrap">
+<h2><span class="num">04</span>数据库表结构设计（SQLite）</h2>
+<p class="h2sub">共 6 张核心业务表 + 1 张 FTS5 全文检索虚拟表。设计重点：<b>支持多级空间树</b>、<b>历史拍照快照不覆盖删除</b>、<b>同义别名零延迟本地检索</b>、<b>全量变更留痕</b>。</p>
+
+<div class="card">
+<svg viewBox="0 0 1020 430" style="width:100%;height:auto">
+<defs>
+<marker id="er1" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0L7,3L0,6Z" fill="#4f8cff"/></marker>
+<marker id="er2" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0L7,3L0,6Z" fill="#31c48d"/></marker>
+<marker id="er3" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0L7,3L0,6Z" fill="#a78bfa"/></marker>
+</defs>
+
+<!-- Row 1 -->
+<!-- members -->
+<rect x="18" y="20" width="210" height="142" rx="12" fill="#1d2129" stroke="#4f8cff" stroke-opacity=".6"/>
+<rect x="18" y="20" width="210" height="32" rx="12" fill="rgba(79,140,255,.16)"/>
+<text x="123" y="41" text-anchor="middle" fill="#e6e8ec" font-size="13.5" font-weight="700" font-family="SF Mono,Consolas,monospace">members (家庭成员)</text>
+<text x="32" y="72" fill="#22d3ee" font-size="11.5" font-family="SF Mono,Consolas,monospace">PK  id INTEGER</text>
+<text x="32" y="92" fill="#e6e8ec" font-size="11.5" font-family="SF Mono,Consolas,monospace">    name TEXT</text>
+<text x="32" y="112" fill="#9aa3b2" font-size="11.5" font-family="SF Mono,Consolas,monospace">    avatar_emoji TEXT</text>
+<text x="32" y="132" fill="#9aa3b2" font-size="11.5" font-family="SF Mono,Consolas,monospace">    color TEXT</text>
+<text x="32" y="150" fill="#9aa3b2" font-size="11.5" font-family="SF Mono,Consolas,monospace">    created_at TEXT</text>
+
+<!-- locations -->
+<rect x="272" y="20" width="216" height="142" rx="12" fill="#1d2129" stroke="#22d3ee" stroke-opacity=".6"/>
+<rect x="272" y="20" width="216" height="32" rx="12" fill="rgba(34,211,238,.14)"/>
+<text x="380" y="41" text-anchor="middle" fill="#e6e8ec" font-size="13.5" font-weight="700" font-family="SF Mono,Consolas,monospace">locations (空间树)</text>
+<text x="286" y="72" fill="#22d3ee" font-size="11.5" font-family="SF Mono,Consolas,monospace">PK  id INTEGER</text>
+<text x="286" y="92" fill="#f5a623" font-size="11.5" font-family="SF Mono,Consolas,monospace">FK  parent_id (自关联)</text>
+<text x="286" y="112" fill="#e6e8ec" font-size="11.5" font-family="SF Mono,Consolas,monospace">    name TEXT (次卧/床底)</text>
+<text x="286" y="132" fill="#9aa3b2" font-size="11.5" font-family="SF Mono,Consolas,monospace">    icon TEXT</text>
+<text x="286" y="150" fill="#9aa3b2" font-size="11.5" font-family="SF Mono,Consolas,monospace">    sort_order INTEGER</text>
+
+<!-- boxes -->
+<rect x="532" y="20" width="228" height="168" rx="12" fill="#1d2129" stroke="#31c48d" stroke-width="1.5"/>
+<rect x="532" y="20" width="228" height="32" rx="12" fill="rgba(49,196,141,.16)"/>
+<text x="646" y="41" text-anchor="middle" fill="#e6e8ec" font-size="13.5" font-weight="700" font-family="SF Mono,Consolas,monospace">boxes (收纳箱主表)</text>
+<text x="546" y="72" fill="#22d3ee" font-size="11.5" font-family="SF Mono,Consolas,monospace">PK  id INTEGER</text>
+<text x="546" y="92" fill="#31c48d" font-size="11.5" font-family="SF Mono,Consolas,monospace">UK  code TEXT ('05','A01')</text>
+<text x="546" y="112" fill="#e6e8ec" font-size="11.5" font-family="SF Mono,Consolas,monospace">    title / note TEXT</text>
+<text x="546" y="132" fill="#f5a623" font-size="11.5" font-family="SF Mono,Consolas,monospace">FK  location_id INTEGER</text>
+<text x="546" y="152" fill="#9aa3b2" font-size="11.5" font-family="SF Mono,Consolas,monospace">    cover_photo_id INTEGER</text>
+<text x="546" y="172" fill="#f5a623" font-size="11.5" font-family="SF Mono,Consolas,monospace">FK  updated_by / updated_at</text>
+
+<!-- photos -->
+<rect x="802" y="20" width="200" height="168" rx="12" fill="#1d2129" stroke="#a78bfa" stroke-opacity=".65"/>
+<rect x="802" y="20" width="200" height="32" rx="12" fill="rgba(167,139,250,.15)"/>
+<text x="902" y="41" text-anchor="middle" fill="#e6e8ec" font-size="13.5" font-weight="700" font-family="SF Mono,Consolas,monospace">photos (照片快照)</text>
+<text x="816" y="72" fill="#22d3ee" font-size="11.5" font-family="SF Mono,Consolas,monospace">PK  id INTEGER</text>
+<text x="816" y="92" fill="#f5a623" font-size="11.5" font-family="SF Mono,Consolas,monospace">FK  box_id INTEGER</text>
+<text x="816" y="112" fill="#e6e8ec" font-size="11.5" font-family="SF Mono,Consolas,monospace">    file_path / thumb_path</text>
+<text x="816" y="132" fill="#31c48d" font-size="11.5" font-family="SF Mono,Consolas,monospace">    is_current (1=现行 0=历史)</text>
+<text x="816" y="152" fill="#9aa3b2" font-size="11.5" font-family="SF Mono,Consolas,monospace">    user_hint / ai_raw_json</text>
+<text x="816" y="172" fill="#9aa3b2" font-size="11.5" font-family="SF Mono,Consolas,monospace">FK  taken_by / created_at</text>
+
+<!-- Row 2 -->
+<!-- activity_logs -->
+<rect x="18" y="236" width="290" height="170" rx="12" fill="#1d2129" stroke="#f5a623" stroke-opacity=".6"/>
+<rect x="18" y="236" width="290" height="32" rx="12" fill="rgba(245,166,35,.14)"/>
+<text x="163" y="257" text-anchor="middle" fill="#e6e8ec" font-size="13.5" font-weight="700" font-family="SF Mono,Consolas,monospace">activity_logs (变动动态流)</text>
+<text x="32" y="288" fill="#22d3ee" font-size="11.5" font-family="SF Mono,Consolas,monospace">PK  id INTEGER</text>
+<text x="32" y="308" fill="#e6e8ec" font-size="11.5" font-family="SF Mono,Consolas,monospace">    action_type (move/scan/take...)</text>
+<text x="32" y="328" fill="#f5a623" font-size="11.5" font-family="SF Mono,Consolas,monospace">FK  box_id / target_box_id</text>
+<text x="32" y="348" fill="#e6e8ec" font-size="11.5" font-family="SF Mono,Consolas,monospace">    summary TEXT (人类可读摘要)</text>
+<text x="32" y="368" fill="#9aa3b2" font-size="11.5" font-family="SF Mono,Consolas,monospace">    diff_json TEXT (变更详情)</text>
+<text x="32" y="388" fill="#f5a623" font-size="11.5" font-family="SF Mono,Consolas,monospace">FK  actor_id / created_at</text>
+
+<!-- items -->
+<rect x="358" y="236" width="322" height="170" rx="12" fill="#1d2129" stroke="#31c48d" stroke-opacity=".65"/>
+<rect x="358" y="236" width="322" height="32" rx="12" fill="rgba(49,196,141,.14)"/>
+<text x="519" y="257" text-anchor="middle" fill="#e6e8ec" font-size="13.5" font-weight="700" font-family="SF Mono,Consolas,monospace">items (箱内物品表)</text>
+<text x="372" y="288" fill="#22d3ee" font-size="11.5" font-family="SF Mono,Consolas,monospace">PK  id INTEGER</text>
+<text x="372" y="308" fill="#f5a623" font-size="11.5" font-family="SF Mono,Consolas,monospace">FK  box_id INTEGER (ON DELETE CASCADE)</text>
+<text x="372" y="328" fill="#e6e8ec" font-size="11.5" font-family="SF Mono,Consolas,monospace">    name TEXT · category TEXT · quantity TEXT</text>
+<text x="372" y="348" fill="#31c48d" font-size="11.5" font-family="SF Mono,Consolas,monospace">    aliases TEXT ('排插,插座,接线板')</text>
+<text x="372" y="368" fill="#9aa3b2" font-size="11.5" font-family="SF Mono,Consolas,monospace">    status ('in_box' | 'taken_out') · source</text>
+<text x="372" y="388" fill="#9aa3b2" font-size="11.5" font-family="SF Mono,Consolas,monospace">    note TEXT · updated_by · updated_at</text>
+
+<!-- items_fts -->
+<rect x="730" y="236" width="272" height="170" rx="12" fill="#1d2129" stroke="#22d3ee" stroke-dasharray="5,4"/>
+<rect x="730" y="236" width="272" height="32" rx="12" fill="rgba(34,211,238,.12)"/>
+<text x="866" y="257" text-anchor="middle" fill="#22d3ee" font-size="13.5" font-weight="700" font-family="SF Mono,Consolas,monospace">items_fts (FTS5 虚拟索引)</text>
+<text x="746" y="290" fill="#e6e8ec" font-size="11.5">• 索引字段：name / aliases / category / note</text>
+<text x="746" y="314" fill="#9aa3b2" font-size="11.5">• 经 INSERT/UPDATE/DELETE 触发器同步</text>
+<text x="746" y="338" fill="#9aa3b2" font-size="11.5">• 中文单字/子串配合 LIKE 双路兜底</text>
+<text x="746" y="362" fill="#31c48d" font-size="11.5">• 零外部搜索引擎 · 毫秒级全屋命中</text>
+<text x="746" y="386" fill="#9aa3b2" font-size="11.5">• 搜索不花任何大模型 API 费用</text>
+
+<!-- Relations -->
+<line x1="488" y1="92" x2="528" y2="92" stroke="#4f8cff" stroke-width="1.5" marker-end="url(#er1)"/>
+<text x="508" y="84" text-anchor="middle" fill="#9aa3b2" font-size="10">1:N</text>
+
+<line x1="760" y1="92" x2="798" y2="92" stroke="#a78bfa" stroke-width="1.5" marker-end="url(#er3)"/>
+<text x="779" y="84" text-anchor="middle" fill="#9aa3b2" font-size="10">1:N</text>
+
+<path d="M600,188 L600,212 L519,212 L519,232" fill="none" stroke="#31c48d" stroke-width="1.5" marker-end="url(#er2)"/>
+<text x="568" y="206" text-anchor="middle" fill="#31c48d" font-size="10">1:N 箱内物品</text>
+
+<line x1="680" y1="320" x2="726" y2="320" stroke="#4f8cff" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#er1)"/>
+<text x="703" y="311" text-anchor="middle" fill="#22d3ee" font-size="9.5">触发器</text>
+
+<line x1="123" y1="162" x2="123" y2="232" stroke="#4f8cff" stroke-width="1.4" marker-end="url(#er1)"/>
+<text x="150" y="202" text-anchor="middle" fill="#9aa3b2" font-size="10">操作人</text>
+
+<path d="M565,188 L565,208 L260,208 L260,232" fill="none" stroke="#4f8cff" stroke-width="1.3" stroke-dasharray="4,3" marker-end="url(#er1)"/>
+<text x="392" y="202" text-anchor="middle" fill="#9aa3b2" font-size="10">记录每箱变更</text>
+</svg>
+
+<details>
+<summary>查看完整 SQLite 建表 DDL 与 FTS5 触发器 SQL</summary>
+<button class="copybtn" data-copy="sqlDdl" type="button" style="margin-top:8px">复制 SQL</button>
+<pre id="sqlDdl"><code>PRAGMA journal_mode = WAL;
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE members (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL UNIQUE,
+  avatar_emoji TEXT NOT NULL DEFAULT '🙂',
+  color TEXT NOT NULL DEFAULT '#4f8cff',
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE locations (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  parent_id INTEGER REFERENCES locations(id) ON DELETE SET NULL,
+  name TEXT NOT NULL,
+  icon TEXT NOT NULL DEFAULT '🏠',
+  sort_order INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE boxes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  code TEXT NOT NULL UNIQUE,          -- 对应 NFC URL /b/:code
+  title TEXT NOT NULL DEFAULT '',
+  location_id INTEGER REFERENCES locations(id) ON DELETE SET NULL,
+  cover_photo_id INTEGER,
+  note TEXT NOT NULL DEFAULT '',
+  updated_by INTEGER REFERENCES members(id) ON DELETE SET NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE photos (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  box_id INTEGER NOT NULL REFERENCES boxes(id) ON DELETE CASCADE,
+  file_path TEXT NOT NULL,
+  thumb_path TEXT NOT NULL,
+  is_current INTEGER NOT NULL DEFAULT 1, -- 1=当前展示批次, 0=历史快照
+  user_hint TEXT NOT NULL DEFAULT '',
+  ai_raw_json TEXT,
+  taken_by INTEGER REFERENCES members(id) ON DELETE SET NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE items (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  box_id INTEGER NOT NULL REFERENCES boxes(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  aliases TEXT NOT NULL DEFAULT '',      -- 逗号分隔的 AI 同义搜索词
+  category TEXT NOT NULL DEFAULT '其他',
+  quantity TEXT NOT NULL DEFAULT '',
+  note TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'in_box', -- in_box | taken_out
+  source TEXT NOT NULL DEFAULT 'ai',     -- ai | manual
+  updated_by INTEGER REFERENCES members(id) ON DELETE SET NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE activity_logs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  action_type TEXT NOT NULL,             -- box_create|box_move|box_scan_update|item_add|item_remove|item_move
+  box_id INTEGER REFERENCES boxes(id) ON DELETE SET NULL,
+  target_box_id INTEGER REFERENCES boxes(id) ON DELETE SET NULL,
+  summary TEXT NOT NULL,
+  diff_json TEXT,
+  actor_id INTEGER REFERENCES members(id) ON DELETE SET NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX idx_boxes_location ON boxes(location_id);
+CREATE INDEX idx_items_box_status ON items(box_id, status);
+CREATE INDEX idx_photos_box_current ON photos(box_id, is_current);
+CREATE INDEX idx_logs_created ON activity_logs(created_at DESC);
+
+-- FTS5 全文索引与自动同步触发器
+CREATE VIRTUAL TABLE items_fts USING fts5(
+  name, aliases, category, note,
+  content='items', content_rowid='id', tokenize='unicode61'
+);
+CREATE TRIGGER items_ai AFTER INSERT ON items BEGIN
+  INSERT INTO items_fts(rowid, name, aliases, category, note)
+  VALUES (new.id, new.name, new.aliases, new.category, new.note);
+END;
+CREATE TRIGGER items_ad AFTER DELETE ON items BEGIN
+  INSERT INTO items_fts(items_fts, rowid, name, aliases, category, note)
+  VALUES ('delete', old.id, old.name, old.aliases, old.category, old.note);
+END;
+CREATE TRIGGER items_au AFTER UPDATE ON items BEGIN
+  INSERT INTO items_fts(items_fts, rowid, name, aliases, category, note)
+  VALUES ('delete', old.id, old.name, old.aliases, old.category, old.note);
+  INSERT INTO items_fts(rowid, name, aliases, category, note)
+  VALUES (new.id, new.name, new.aliases, new.category, new.note);
+END;</code></pre>
+</details>
+</div>
+</div></section>
+
+<section id="api"><div class="wrap">
+<h2><span class="num">05</span>REST API 与 AI 视觉识别规范</h2>
+<p class="h2sub">接口统一采用轻量 JSON，唯一涉及文件上传的是 <code>/analyze</code>。前端与后端通过两阶段提交（<code>analyze</code> 出草稿与 Diff → 用户 3 秒确认 → <code>commit</code> 落库）保证识别结果可控。</p>
+
+<div class="card">
+<h3 style="margin-top:0">核心接口一览</h3>
+<div class="table-wrap">
+<table>
+<tr><th>分类</th><th>Method &amp; Path</th><th>职责与返回重点</th></tr>
+<tr><td><b>口令鉴权</b></td><td><code>GET /api/auth/status</code><br><code>POST /api/auth/verify</code></td><td>校验 <code>FAMILY_PASSCODE</code>，成功后签发 1 年期 HttpOnly Cookie，此后碰 NFC 零拦截直达</td></tr>
+<tr><td><b>首屏聚合</b></td><td><code>GET /api/bootstrap</code></td><td>单次拉取家庭成员、空间位置树、箱子数量统计与最近 10 条动态，首屏极速渲染</td></tr>
+<tr><td><b>全局搜索</b></td><td><code>GET /api/search?q=...</code></td><td>FTS5 + 中文 <code>LIKE</code> 双路匹配物品名/别名/分类/箱号，返回命中物品 + 位置面包屑 + 箱子缩略图</td></tr>
+<tr><td><b>箱子读写</b></td><td><code>GET /api/boxes/:code</code><br><code>POST /api/boxes</code><br><code>PATCH /api/boxes/:code</code></td><td>查询箱子详情（现行图、历史快照、物品、日志）；初始化空箱；修改位置/标题并自动记动态</td></tr>
+<tr><td><b>AI 拍照分析</b></td><td><code>POST /api/boxes/:code/analyze</code></td><td>上传 1~4 张图 + <code>hint</code> + <code>mode(replace|append)</code>；<code>sharp</code> 压缩后调视觉模型，返回草稿与 Diff</td></tr>
+<tr><td><b>确认入库</b></td><td><code>POST /api/boxes/:code/commit</code></td><td>事务写入用户确认后的物品清单、绑定批次照片、将旧图归档为快照并写入 <code>activity_logs</code></td></tr>
+<tr><td><b>单件微调</b></td><td><code>POST /api/boxes/:code/items</code><br><code>PATCH /api/items/:id</code><br><code>POST /api/items/:id/move</code></td><td>手动补录/编辑单件物品、标记已取出/放回、把单件物品直接转移到另一个箱子</td></tr>
+<tr><td><b>动态与基础</b></td><td><code>GET /api/activities</code><br><code>CRUD /api/locations</code> &amp; <code>/api/members</code></td><td>分页动态时间线；房间/柜位及家庭成员增删改</td></tr>
+</table>
+</div>
+</div>
+
+<div class="card">
+<button class="copybtn" data-copy="visionPrompt" type="button">复制视觉 Prompt</button>
+<h3 style="margin-top:0">AI 视觉识别 System Prompt（防命名漂移 + 同义词生成）</h3>
+<pre id="visionPrompt"><code>你是一个中国家庭物品收纳盘点助手。用户会发来 1~4 张收纳箱开盖照片，并可能附带一段文字补充（例如箱子底层被遮挡的物品）以及该箱子原有的旧清单。
+
+请综合所有照片与用户补充说明，严格输出合法 JSON（不要输出任何 Markdown 代码块标记或多余解释），格式如下：
+{
+  "suggestedBoxTitle": "4~10字的箱子主题摘要，如：数码线材与备用电池",
+  "items": [
+    {
+      "name": "日常通俗中文物品名（保留可见品牌或关键规格，如：公牛插线板、南孚5号电池）",
+      "aliases": ["3~6个家人找东西时可能搜的口语同义词或大类词"],
+      "category": "数码线材|工具耗材|衣物被褥|医药个护|厨卫日用|证件文具|母婴玩具|其他",
+      "quantity": "可见明确数量时填写如 3根/1盒，单件留空",
+      "note": "颜色、位置或特殊备注（若是用户文字补充的底层物品请注明：箱底补充）"
+    }
+  ]
+}
+
+识别要求：
+1. 尽量复用旧清单里已有的物品叫法，避免同一件东西每次起不同名字。
+2. 看不清具体型号时按实用大类命名，不要胡编品牌。
+3. 同一类零散小物（如一捆扎带、一袋橡皮筋）合并为 1 条记录，不要拆得过碎。</code></pre>
+<div class="note">💡 <b>图片预处理策略</b>：手机拍出的 4~8MB 原图经 <code>sharp</code> 自动按 EXIF 旋转后，保存两份 WebP：<b>展示图</b>（长边 1600px，~150KB）与<b>缩略图</b>（长边 400px，~25KB）；送往视觉大模型 API 时统一缩放到长边 ≤ <code>1280px</code>，既能看清包装文字又省 70% Token 耗时。</div>
+</div>
+
+<div class="card">
+<h3 style="margin-top:0">推荐 OpenAI 兼容视觉模型配置</h3>
+<div class="table-wrap">
+<table>
+<tr><th>服务商</th><th><code>AI_BASE_URL</code></th><th>推荐视觉模型</th><th>特点与成本</th></tr>
+<tr><td><b>阿里云百炼</b> <span class="pill g">推荐</span></td><td><code>https://dashscope.aliyuncs.com/compatible-mode/v1</code></td><td><code>qwen-vl-max</code> / <code>qwen2.5-vl-72b-instruct</code></td><td class="rec">✔ 中文日用品、国产包装小字识别极准，单次拍照仅几厘钱</td></tr>
+<tr><td><b>火山方舟（豆包）</b></td><td><code>https://ark.cn-beijing.volces.com/api/v3</code></td><td><code>doubao-1-5-vision-pro-*</code></td><td>国内直连延迟低、性价比高，需在控制台创建视觉接入点</td></tr>
+<tr><td><b>硅基流动 / OneAPI</b></td><td><code>https://api.siliconflow.cn/v1</code>（或自建聚合地址）</td><td><code>Qwen/Qwen2.5-VL-72B-Instruct</code></td><td>一个 Key 灵活切换多模型，方便横向对比识物效果</td></tr>
+<tr><td><b>OpenAI / 兼容代理</b></td><td><code>https://api.openai.com/v1</code></td><td><code>gpt-4o-mini</code> / <code>gpt-4o</code></td><td>原生 Structured Output 极稳，适合已有海外 API 额度用户</td></tr>
+</table>
+</div>
+</div>
+</div></section>
+
+<section id="deploy"><div class="wrap">
+<h2><span class="num">06</span>家里服务器部署与 HTTPS 接入</h2>
+<p class="h2sub">全部代码与运行时打包为一个 Docker 镜像，数据仅挂载宿主机 <code>./data</code> 目录。重点是给家里服务器配好合法 HTTPS，确保 iOS/Android 碰 NFC 与 PWA 桌面体验丝滑。</p>
+
+<div class="note warn">⚠️ <b>为什么必须配 HTTPS？</b> ① iPhone 后台读取 NFC 打开 <code>https://</code> 最稳妥，无不安全警告；② 手机「添加到主屏幕（PWA）」与安卓 Chrome 的 <code>Web NFC</code> 批量写卡接口均强制要求 HTTPS 安全上下文。</div>
+
+<div class="card">
+<h3 style="margin-top:0">三种家庭 HTTPS 接入方案对比</h3>
+<div class="table-wrap">
+<table>
+<tr><th>方案</th><th>前置条件</th><th>核心优点</th><th>注意事项</th></tr>
+<tr><td><b>方案 A：Cloudflare Tunnel</b> <span class="pill g">最推荐</span></td><td>一个自有域名（几十元/年）</td><td class="rec">✔ 无需公网 IP、无需路由器端口映射、自动免费 HTTPS；出门逛超市也能随时查家里还有没有备用电池/滤芯</td><td>必须设置 <code>FAMILY_PASSCODE</code> 家庭暗号；流量经 CF 节点（WebP 缩略图仅 25KB，体感很快）</td></tr>
+<tr><td><b>方案 B：Tailscale Serve</b></td><td>无域名、无公网 IP</td><td>全私有加密通道不暴露公网，自动签发合法 <code>*.ts.net</code> HTTPS 证书，零安全焦虑</td><td>家人手机需安装 Tailscale App 并保持后台开启</td></tr>
+<tr><td><b>方案 C：内网 Caddy/Nginx + DNS-01</b></td><td>自有域名，仅在家连 Wi-Fi 用</td><td>千兆局域网直连秒开、图片不走外网、同样是合法真 HTTPS</td><td>路由器需配内网 DNS 将域名指向家里服务器局域网 IP；离开家连不上</td></tr>
+</table>
+</div>
+</div>
+
+<div class="grid2">
+<div class="card">
+<button class="copybtn" data-copy="dockerYaml" type="button">复制 Compose</button>
+<h3 style="margin-top:0">docker-compose.yml</h3>
+<pre id="dockerYaml"><code>services:
+  boxsnap:
+    build: .
+    container_name: boxsnap
+    restart: unless-stopped
+    ports:
+      - "3880:3000"
+    volumes:
+      - ./data:/app/data
+    env_file:
+      - .env</code></pre>
+</div>
+<div class="card">
+<button class="copybtn" data-copy="envSample" type="button">复制 .env</button>
+<h3 style="margin-top:0">.env.example</h3>
+<pre id="envSample"><code>PORT=3000
+PUBLIC_BASE_URL=https://box.yourdomain.com
+FAMILY_PASSCODE=your-family-passcode
+
+# OpenAI 兼容视觉模型配置（以百炼为例）
+AI_BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1
+AI_API_KEY=sk-xxxxxxxxxxxxxxxx
+AI_MODEL=qwen-vl-max
+AI_TIMEOUT_MS=45000</code></pre>
+</div>
+</div>
+
+<div class="note ok">💾 <b>一键备份策略</b>：家里服务器加一条每日凌晨 <code>cron</code>，先执行 <code>sqlite3 ./data/boxsnap.db ".backup './data/boxsnap.bak.db'"</code> 确保热备一致性，再用 <code>rclone sync ./data remote:boxsnap-backup</code> 增量同步到网盘或副机。</div>
+</div></section>
+
+<section id="nfc"><div class="wrap">
+<h2><span class="num">07</span>NFC 贴纸选购与双端制卡实操</h2>
+<p class="h2sub">硬件总投入约 20~30 元，一次写码终身免改。最关键的是<b>选对芯片型号</b>和<b>选对贴签位置</b>。</p>
+
+<div class="note danger">🚨 <b>头号避坑：千万不要买成 M1 / IC / ID 门禁卡贴纸！</b> iPhone 后台自动读取仅支持符合 NFC Forum Type 2 标准且写有 NDEF URL 的 <b>NTAG 系列芯片</b>（NTAG213 / 215 / 216）。</div>
+
+<div class="card">
+<h3 style="margin-top:0">采购清单（BOM）</h3>
+<div class="table-wrap">
+<table>
+<tr><th>品类</th><th>精确规格</th><th>适用场景</th><th>参考价</th><th>选购要点</th></tr>
+<tr><td><b>普通 NFC 贴纸</b></td><td><b>NTAG215</b>（504 字节，25mm/30mm 圆形白标）</td><td>塑料箱、纸箱、布艺箱、木质抽屉</td><td>¥15~25 / 50 枚</td><td class="rec">✔ 白色哑光纸面可直接用油性笔手写大号箱号 <code>01</code>、<code>02</code>，清晰耐磨</td></tr>
+<tr><td><b>抗金属 NFC 标签</b></td><td><b>抗金属 NTAG215</b>（带铁氧体吸波背层）</td><td>铁皮储物柜、金属工具箱、冰箱侧面</td><td>¥1~2 / 枚</td><td>普通贴纸贴金属表面会因涡流彻底失灵，金属材质务必用抗金属款</td></tr>
+<tr><td><b>编号辅助（可选）</b></td><td>油性记号笔 或 热敏标签机（如精臣/硕方）</td><td>箱体外部大号编号 / 备用二维码</td><td>¥0~80</td><td>系统 <code>/admin/tags</code> 支持直接 A4 排版打印「大号编号 + 二维码」贴在 NFC 旁</td></tr>
+</table>
+</div>
+</div>
+
+<div class="grid2">
+<div class="card">
+<h3 style="margin-top:0">🤖 安卓端制卡与日常触发</h3>
+<ul>
+<li><b>批量写卡（最快）</b>：用安卓 Chrome 打开 <code>/admin/tags</code>，设定起始号（如 <code>01</code>–<code>30</code>），点击「开始连续写卡」，把空白贴纸依次往手机背面碰一下即可自动递增写入，1 分钟写完 30 张。</li>
+<li><b>日常碰一碰</b>：开启系统 NFC，亮屏状态下用<b>手机背面中上部</b>轻贴标签，自动跳转打开对应箱子页。</li>
+</ul>
+</div>
+<div class="card">
+<h3 style="margin-top:0">📱 iPhone 端制卡与日常触发</h3>
+<ul>
+<li><b>写卡方式</b>：因 iOS Safari 暂不开放 Web NFC 写权限，下载免费 App <b>NFC Tools</b> → <code>写入</code> → <code>添加记录</code> → <code>URL / URI</code> → 粘贴 <code>/admin/tags</code> 提供的一键复制短链写入（每张约 5 秒，终身只写这一次）。</li>
+<li><b>日常碰一碰</b>：iPhone XS 及以上无需开任何 App，亮屏时用<b>手机顶部边缘（摄像头/听筒旁）</b>轻贴标签 0.5 秒 → 点顶部弹出的 Safari 横幅直达箱子页。</li>
+</ul>
+</div>
+</div>
+
+<div class="card">
+<h3 style="margin-top:0">贴签 4 条物理铁律</h3>
+<ol>
+<li><b>贴正前方、绝不贴盖顶</b>：贴在箱子正面偏上、叠放后依然露在外面的平滑面，避免箱子摞起来后手机伸不进去。</li>
+<li><b>编号必须肉眼可见</b>：线上搜到「在 08 号箱」后，走到储物间靠大号编号一眼锁定目标箱子，不用挨个拿手机碰。</li>
+<li><b>URL 尽量短</b>：直接写 <code>https://box.yourdomain.com/b/01</code>（仅 ~30 字节），读写极快且不易出错。</li>
+<li><b>写卡时千万别点「锁定只读（Lock）」</b>：保持可复写状态，以后万一更换域名或箱子报废，贴纸还能重新刷写复用。</li>
+</ol>
+</div>
+</div></section>
+
+<section id="plan"><div class="wrap">
+<h2><span class="num">08</span>分阶段实施计划（可勾选记录进度）</h2>
+<p class="h2sub">点击任意步骤即可勾选并自动保存在本地浏览器，方便开工后按阶段逐步验收。</p>
+
+<div class="progwrap">
+<div class="progbar"><i id="progfill"></i></div>
+<div class="progtxt">
+<span id="progtxt">已完成 0 / 15 步（0%）</span>
+<button class="resetbtn" id="resetprog" type="button">重置进度</button>
+</div>
+</div>
+
+<div class="phase"><span class="ph">阶段 0</span>采购准备与网络定型 <span class="ph phcnt"></span><small>· 10 分钟下单</small></div>
+<label class="chk"><input type="checkbox" id="ck-n0-1"><div class="tk"><b>0.1 采购 NTAG215 贴纸（及少量抗金属标签）</b>
+<p class="do">📋 做什么：网购 50 枚直径 25~30mm 白色 NTAG215 不干胶贴纸；若家里有铁皮柜/金属工具箱，顺手加购 5~10 枚抗金属 NTAG215。</p>
+<p class="eff">✅ 预期效果：确认芯片为 NTAG215（非 M1 门禁卡），到货后用手机能正常识别空白 NDEF 标签。</p></div></label>
+<label class="chk"><input type="checkbox" id="ck-n0-2"><div class="tk"><b>0.2 确定家里服务器的 HTTPS 接入方式与访问域名</b>
+<p class="do">📋 做什么：在 Cloudflare Tunnel、Tailscale Serve、内网 Caddy 反代三者中选定一种，先测通手机端（iOS + 安卓）能免警告访问该 HTTPS 域名。</p>
+<p class="eff">✅ 预期效果：拿到最终固定短域名（如 <code>https://box.xxx.com</code>），后续写 NFC 标签一步到位不返工。</p></div></label>
+<label class="chk"><input type="checkbox" id="ck-n0-3"><div class="tk"><b>0.3 准备 OpenAI 兼容视觉模型 API Key</b>
+<p class="do">📋 做什么：开通阿里云百炼（Qwen-VL）、火山方舟（豆包视觉）或硅基流动/OpenAI 账号并生成 API Key，记录 <code>BASE_URL</code> 与模型名。</p>
+<p class="eff">✅ 预期效果：API Key 可用，单次识图成本低于 1 分钱。</p></div></label>
+
+<div class="phase"><span class="ph">阶段 1</span>后端核心与 SQLite 数据库开发 <span class="ph phcnt"></span><small>· 核心骨架</small></div>
+<label class="chk"><input type="checkbox" id="ck-n1-1"><div class="tk"><b>1.1 初始化 Node.js + Express + TypeScript 工程与 SQLite Schema</b>
+<p class="do">📋 做什么：搭建 <code>server/</code> 目录，配置 <code>better-sqlite3</code> WAL 模式，编写建表迁移脚本（6 张核心表 + FTS5 索引与触发器）并预置默认家庭房间模板。</p>
+<p class="eff">✅ 预期效果：服务启动自动建库建表，重启无报错、数据持久化在 <code>./data/boxsnap.db</code>。</p></div></label>
+<label class="chk"><input type="checkbox" id="ck-n1-2"><div class="tk"><b>1.2 实现家庭暗号 Cookie 鉴权、空间树与基础 CRUD 接口</b>
+<p class="do">📋 做什么：完成 <code>/api/auth/*</code>、<code>/api/bootstrap</code>、<code>/api/boxes</code>、<code>/api/locations</code>、<code>/api/members</code>、<code>/api/activities</code> 及 <code>/api/search</code> 双路中文搜索。</p>
+<p class="eff">✅ 预期效果：未输口令时拦截 API，输对一次后 1 年免密；搜别名能毫秒级定位对应箱子。</p></div></label>
+<label class="chk"><input type="checkbox" id="ck-n1-3"><div class="tk"><b>1.3 实现 Sharp 图片压缩管线与 OpenAI 兼容 AI 识物服务</b>
+<p class="do">📋 做什么：接入 <code>multer + sharp</code> 支持 1~4 张图上传并自动旋正转 WebP（展示图 + 缩略图）；编写 <code>aiVision.ts</code> 注入箱子旧清单、解析严格 JSON、输出 <code>matched / added / possiblyMissing</code> Diff。</p>
+<p class="eff">✅ 预期效果：实拍一箱杂物，5 秒内返回准确的中文物品清单、同义别名与防遮挡 Diff 提示。</p></div></label>
+<label class="chk"><input type="checkbox" id="ck-n1-4"><div class="tk"><b>1.4 实现事务落库 <code>/commit</code>、单件转移与历史照片快照</b>
+<p class="do">📋 做什么：实现确认入库接口（覆盖/追加双模式，旧图自动降级为历史快照）、单件标记取出与跨箱转移，所有写操作统一记入 <code>activity_logs</code>。</p>
+<p class="eff">✅ 预期效果：每一次改动都有操作人、时间与前后对比，历史照片可随时回看。</p></div></label>
+
+<div class="phase"><span class="ph">阶段 2</span>移动端 PWA 前端与制卡助手开发 <span class="ph phcnt"></span><small>· 单手极简体验</small></div>
+<label class="chk"><input type="checkbox" id="ck-n2-1"><div class="tk"><b>2.1 搭建 React + Vite + Tailwind PWA 移动端壳子</b>
+<p class="do">📋 做什么：配置 PWA manifest 与图标、首次家庭暗号输入页、底部导航（找东西 / 空间 / 动态 / 制卡）与顶部轻身份切换器。</p>
+<p class="eff">✅ 预期效果：iOS Safari 与安卓 Chrome 均可「添加到主屏幕」全屏运行，像原生 App 一样顺手。</p></div></label>
+<label class="chk"><input type="checkbox" id="ck-n2-2"><div class="tk"><b>2.2 完成箱子详情页 <code>/b/:code</code> 与 AI 拍照 Diff 抽屉</b>
+<p class="do">📋 做什么：实现空编号引导建档、实拍画廊与历史快照切换、多图拍照+文字/语音补充、3 秒勾选 Diff 确认卡片、一键换房间位置及单件取出/转移。</p>
+<p class="eff">✅ 预期效果：从碰 NFC 到拍照入库完成，全程单手 3 次点击以内跑通。</p></div></label>
+<label class="chk"><input type="checkbox" id="ck-n2-3"><div class="tk"><b>2.3 完成首页秒搜、空间树浏览与家庭动态流</b>
+<p class="do">📋 做什么：实现即时输入防抖搜索（高亮命中别名与位置面包屑）、按房间折叠箱子卡片网格、动态流时间线筛选。</p>
+<p class="eff">✅ 预期效果：输入口语词 1 秒内看到箱号、具体位置和实拍图。</p></div></label>
+<label class="chk"><input type="checkbox" id="ck-n2-4"><div class="tk"><b>2.4 完成 <code>/admin/tags</code> NFC 批量制卡与 A4 二维码打印页</b>
+<p class="do">📋 做什么：集成安卓 Chrome <code>NDEFReader.write()</code> 连续递增写卡模式、iPhone 一键复制 URL 列表、以及可打印的「大号箱号 + 备用二维码」A4 排版视图。</p>
+<p class="eff">✅ 预期效果：双端制卡顺畅，打印剪贴后箱子同时具备 NFC + 二维码 + 肉眼编号三重定位。</p></div></label>
+
+<div class="phase"><span class="ph">阶段 3</span>家里服务器部署、批量贴签与验收 <span class="ph phcnt"></span><small>· 正式投入服役</small></div>
+<label class="chk"><input type="checkbox" id="ck-n3-1"><div class="tk"><b>3.1 编写 Multi-stage Dockerfile 并部署到家里服务器</b>
+<p class="do">📋 做什么：构建单容器镜像，配置 <code>docker-compose.yml</code> 与 <code>.env</code>，绑定 HTTPS 隧道/反代并启动服务。</p>
+<p class="eff">✅ 预期效果：电脑与手机通过正式域名访问流畅，上传图片正确落盘到宿主机 <code>./data/uploads</code>。</p></div></label>
+<label class="chk"><input type="checkbox" id="ck-n3-2"><div class="tk"><b>3.2 首批烧录 10~20 枚 NFC 标签并粘贴编号</b>
+<p class="do">📋 做什么：先用安卓手机连写（或 iPhone NFC Tools）刷入 <code>01</code>–<code>20</code>，在贴纸表面写上大号数字并贴在高频收纳箱正前方。</p>
+<p class="eff">✅ 预期效果：iPhone 与安卓分别碰 <code>#01</code> 均能 1 秒弹开对应箱子页，无解锁阻断或证书报错。</p></div></label>
+<label class="chk"><input type="checkbox" id="ck-n3-3"><div class="tk"><b>3.3 和家人一起完成首批 5~10 个箱子实战建档与互测</b>
+<p class="do">📋 做什么：两人分别在自己手机上输入一次家庭暗号、选好身份，各自拍照建档几个箱子，再故意把其中一个箱子挪到另一个房间，测试动态流与全局搜索。</p>
+<p class="eff">✅ 预期效果：家里另一半无需教程就能 5 秒完成「碰→拍→存」，搜索和动态流同步无误。</p></div></label>
+<label class="chk"><input type="checkbox" id="ck-n3-4"><div class="tk"><b>3.4 配置 <code>./data</code> 定时自动备份</b>
+<p class="do">📋 做什么：在家里服务器加一条每日凌晨 <code>cron</code>，使用 <code>sqlite3 .backup</code> + <code>rclone</code> 备份数据库与原图目录。</p>
+<p class="eff">✅ 预期效果：碰箱记 BoxSnap 正式长期服役 🎉，再也不怕忘东西或家人换位置。</p></div></label>
+</div></section>
+
+<section id="risk"><div class="wrap">
+<h2><span class="num">09</span>避坑指南与演进建议</h2>
+<div class="grid2">
+<div class="card">
+<h3 style="margin-top:0">🏷️ 物理与 NFC 高频踩坑</h3>
+<ul>
+<li><b>贴纸买错芯片</b>：认准 <b>NTAG215</b>，避开 M1 / UID / ID 门禁贴纸（iPhone 后台读不出来）。</li>
+<li><b>金属表面失灵</b>：铁皮柜、铁盒、金属架必须买<b>抗金属款</b>，否则手机贴上去毫无反应。</li>
+<li><b>贴在盖子顶上</b>：箱子叠放后根本碰不到，务必贴在正前方靠外侧的平滑面。</li>
+<li><b>iPhone 感应区找不对</b>：iPhone 的 NFC 天线在<b>机身最顶部边缘</b>（不是背面正中央），用顶部轻点贴纸最灵敏。</li>
+<li><b>锁定标签为只读</b>：写卡工具里不要勾选“永久锁定/保护”，保留以后改域名复写的余地。</li>
+</ul>
+</div>
+<div class="card">
+<h3 style="margin-top:0">🧠 AI 识别与家庭协作踩坑</h3>
+<ul>
+<li><b>只拍一张导致箱底漏记</b>：箱子深或分层叠放时，放一层拍一张（最多连拍 4 张），或拍完用键盘语音补一句「底下有两件羽绒服」。</li>
+<li><b>颗粒度记太细</b>：尽量记「一袋备用数据线 / 常用感冒药盒」而非细到每颗螺丝，颗粒度越粗越不容易因小拿小放失效。</li>
+<li><b>公网裸奔忘记设暗号</b>：如果用 Cloudflare Tunnel 暴露到公网，务必在 <code>.env</code> 配置 <code>FAMILY_PASSCODE</code>，防止外人看到家里实拍照片。</li>
+<li><b>先从 5 个痛点箱子开始</b>：不要第一天就把全家 50 个箱子全折腾一遍，先贴最容易忘的杂物箱、药箱、线材箱和换季箱，跑顺两周再扩展。</li>
+</ul>
+</div>
+</div>
+
+<div class="note ok">📌 <b>一句话落地路线</b>：买 50 枚 NTAG215 白标贴纸（约 ¥20）→ 家里服务器用 Docker 跑起 <b>Node.js + SQLite 单容器 BoxSnap</b> 并挂上 HTTPS → 用安卓 Chrome 一键连写 <code>/b/01</code>~<code>/b/20</code> 贴在箱子正面 → 以后每次收拾完「碰一下、拍张照、3 秒点确认」，平时找东西点开桌面图标一搜秒定房间、箱号与实拍图。</div>
+</div></section>
+
+<footer><div class="wrap">碰箱记 BoxSnap · NFC + AI 家庭收纳管理系统设计方案 · <a href="/">返回全部项目目录</a></div></footer>
+
+<script>
+(function(){
+  // 1. Copy buttons
+  document.querySelectorAll('.copybtn[data-copy]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var el=document.getElementById(btn.getAttribute('data-copy'));
+      if(!el)return;
+      var txt=el.textContent;
+      var orig=btn.textContent;
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(txt).then(function(){
+          btn.textContent='已复制 ✔';
+          setTimeout(function(){btn.textContent=orig},1800);
+        });
+      }
+    });
+  });
+
+  // 2. Interactive Mobile Prototype Simulator
+  var demoUrls={box:'box.home/b/05',search:'box.home/',feed:'box.home/activity'};
+  document.querySelectorAll('.demo-tab').forEach(function(tab){
+    tab.addEventListener('click',function(){
+      var t=tab.getAttribute('data-tab');
+      document.querySelectorAll('.demo-tab').forEach(function(x){x.classList.toggle('active',x===tab)});
+      document.querySelectorAll('.demo-panel').forEach(function(p){p.classList.toggle('active',p.id==='panel-'+t)});
+      document.getElementById('demoUrl').textContent=demoUrls[t]||'box.home/';
+    });
+  });
+
+  var baseItems=[
+    {name:'公牛三位插线板',meta:'数码线材 · 别名: 排插, 插座, 接线板',qty:'1个',state:'keep'},
+    {name:'Type-C 快充数据线',meta:'数码线材 · 含1根红色编织线',qty:'3根',state:'keep'},
+    {name:'南孚 5 号干电池',meta:'工具耗材 · 别名: 五号电池, AA电池',qty:'1盒',state:'keep'},
+    {name:'3M 无痕粘钩',meta:'工具耗材 · 压在箱底夹层',qty:'1包',state:'keep'}
+  ];
+  var diffMode=false;
+  var locations=['次卧 › 衣柜顶层左侧','阳台 › 储物柜中层','客厅 › 电视柜右格','储藏室 › 货架第二层'];
+  var locIdx=0;
+
+  function renderBoxItems(){
+    var wrap=document.getElementById('demoItemList');
+    var list=diffMode ? [
+      {name:'出国万能转换头',meta:'数码线材 · 别名: 旅游插头, 转换插头',qty:'1个',state:'add'},
+      baseItems[0],
+      baseItems[1],
+      baseItems[2],
+      {name:'3M 无痕粘钩',meta:'未在本次照片中看到 · 拿走了还是压在箱底？',qty:'1包',state:'miss'}
+    ] : baseItems;
+    wrap.innerHTML=list.map(function(it){
+      var cls=it.state==='add'?'item-row diff-add':(it.state==='miss'?'item-row diff-miss':'item-row');
+      var badge=it.state==='add'?'<span class="pill g">+ AI 新增</span>':(it.state==='miss'?'<span class="pill w">⚠ 疑似压底/已拿</span>':'<span class="pill">'+it.qty+'</span>');
+      return '<div class="'+cls+'"><div><b>'+it.name+'</b><small>'+it.meta+'</small></div><div>'+badge+'</div></div>';
+    }).join('');
+    document.getElementById('demoDiffBanner').style.display=diffMode?'block':'none';
+    document.getElementById('btnSimReset').style.display=diffMode?'inline-block':'none';
+  }
+  document.getElementById('btnSimAi').addEventListener('click',function(){diffMode=true;renderBoxItems()});
+  document.getElementById('btnSimReset').addEventListener('click',function(){diffMode=false;renderBoxItems()});
+  document.getElementById('btnSimMove').addEventListener('click',function(){
+    locIdx=(locIdx+1)%locations.length;
+    document.getElementById('demoLocText').textContent='📍 '+locations[locIdx]+' · 刚刚由 👩 老婆移动';
+  });
+  renderBoxItems();
+
+  var mockDb=[
+    {name:'公牛三位插线板',aliases:'排插 插座 接线板 电源线',box:'#05',loc:'次卧 › 衣柜顶层左侧',by:'老公 · 3天前'},
+    {name:'南孚 5 号干电池',aliases:'五号电池 aa电池 电池 耗材',box:'#05',loc:'次卧 › 衣柜顶层左侧',by:'老公 · 3天前'},
+    {name:'3M 无痕粘钩',aliases:'挂钩 墙钩 粘钩 免打孔',box:'#05',loc:'次卧 › 衣柜顶层左侧',by:'老公 · 3天前'},
+    {name:'戴森备用吹风机',aliases:'电吹风 吹头发 小家电',box:'#08',loc:'阳台 › 储物柜中层',by:'老婆 · 2小时前'},
+    {name:'邦迪防水创可贴',aliases:'创可贴 止血贴 医药 急救',box:'#02',loc:'客厅 › 餐边柜二层',by:'老婆 · 上周'}
+  ];
+  function runSearch(q){
+    var kw=(q||'').trim().toLowerCase();
+    var hits=mockDb.filter(function(r){
+      return !kw || (r.name+' '+r.aliases+' '+r.box+' '+r.loc).toLowerCase().indexOf(kw)!==-1;
+    });
+    var el=document.getElementById('demoSearchResults');
+    if(!hits.length){
+      el.innerHTML='<div class="muted" style="font-size:13px;padding:12px 4px">没有找到匹配物品，试试上方快捷关键词。</div>';
+      return;
+    }
+    el.innerHTML=hits.map(function(r){
+      return '<div class="item-row"><div><b>'+r.name+'</b><small>📍 '+r.loc+' · 更新：'+r.by+'</small><small style="color:#6ea6ff">别名库：'+r.aliases+'</small></div><span class="pill c">'+r.box+'</span></div>';
+    }).join('');
+  }
+  var sInput=document.getElementById('demoSearchInput');
+  sInput.addEventListener('input',function(){runSearch(sInput.value)});
+  document.querySelectorAll('.qchip').forEach(function(ch){
+    ch.addEventListener('click',function(){sInput.value=ch.getAttribute('data-q');runSearch(sInput.value)});
+  });
+  runSearch(sInput.value);
+
+  // 3. Checklist progress persistence
+  var KEY='ai-nfc-storage-progress-v1';
+  var boxes=[].slice.call(document.querySelectorAll('.chk input[type=checkbox]'));
+  var saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+  function refresh(){
+    var n=0,st={};
+    boxes.forEach(function(b){
+      st[b.id]=b.checked;
+      if(b.checked)n++;
+      b.closest('.chk').classList.toggle('done',b.checked);
+    });
+    try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}
+    var pct=boxes.length?Math.round(n/boxes.length*100):0;
+    document.getElementById('progfill').style.width=pct+'%';
+    document.getElementById('progtxt').textContent='已完成 '+n+' / '+boxes.length+' 步（'+pct+'%）'+(n===boxes.length&&n>0?' 🎉 BoxSnap 家庭收纳系统已正式服役！':'');
+    document.querySelectorAll('.phase').forEach(function(ph){
+      var total=0,done=0,el=ph.nextElementSibling;
+      while(el&&!el.classList.contains('phase')){
+        el.querySelectorAll('input[type=checkbox]').forEach(function(b){total++;if(b.checked)done++});
+        el=el.nextElementSibling;
+      }
+      var badge=ph.querySelector('.phcnt');
+      if(badge)badge.textContent=done+'/'+total;
+    });
+  }
+  boxes.forEach(function(b){
+    if(saved[b.id])b.checked=true;
+    b.addEventListener('change',refresh);
+  });
+  document.getElementById('resetprog').addEventListener('click',function(){
+    if(confirm('确定清空全部勾选进度？')){localStorage.removeItem(KEY);location.reload()}
+  });
+  refresh();
+})();
+</script>
+</body></html>

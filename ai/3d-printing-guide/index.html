@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>个人 3D 打印定制入门指南 · 单色 × 多色 DIY 全流程科普</title>
-<meta name="description" content="写给完全不懂怎么开始的个人 DIY 爱好者：家用 3D 打印单色与多色耗材路线深度对比、AMS 废料省料模拟器、零建模定制方法、设备清单、切片 5 参数实验与翻车急诊室。">
+<meta name="description" content="写给个人 DIY 爱好者的 3D 打印全流程指南：单色与多色 AMS 废料模拟、设备清单、Bambu Studio 全参数解析与场景配方、打印机配置与 G-code 实战、翻车急诊室。">
 <meta name="index-title" content="个人 3D 打印定制入门指南">
-<meta name="index-desc" content="个人 DIY 3D 打印零基础科普 · 单色 vs 多色 AMS 废料模拟器、设备选型、不懂建模怎么定制、切片实验室与翻车急诊室">
+<meta name="index-desc" content="个人 DIY 3D 打印零基础科普 · 单色 vs 多色废料模拟、Bambu Studio 全参数与 G-code 实战、切片实验室与翻车急诊室">
 <meta name="index-icon" content="🧊">
 <meta name="index-tag" content="Hardware DIY">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0f17'/%3E%3Cpolygon points='16,5 27,11 27,21 16,27 5,21 5,11' fill='none' stroke='%2338bdf8' stroke-width='2.2'/%3E%3Cpolyline points='5,11 16,17 27,11' fill='none' stroke='%23f472b6' stroke-width='2'/%3E%3Cline x1='16' y1='17' x2='16' y2='27' stroke='%2334d399' stroke-width='2'/%3E%3C/svg%3E">
@@ -42,6 +42,8 @@
       <a href="#gear">设备耗材</a>
       <a href="#workflow">6步流程</a>
       <a href="#postprocess">打磨上色</a>
+      <a href="#bambu-studio">Bambu配置</a>
+      <a href="#gcode">打印机G-code</a>
       <a href="#failures">翻车急诊</a>
       <a href="#care">安全维护</a>
       <a href="#checklist">7天上手</a>
@@ -69,7 +71,7 @@
         <div class="hero-cta">
           <a class="btn btn-primary" href="#intro">先测测我适合哪种路线 →</a>
           <a class="btn btn-secondary" href="#colormode">单色 vs 多色废料模拟</a>
-          <a class="btn btn-secondary" href="#workflow">零建模 6 步上手</a>
+          <a class="btn btn-secondary" href="#bambu-studio">Bambu Studio 参数 &amp; G-code</a>
         </div>
         <div class="stats">
           <div class="stat"><b>¥1,200+</b><span>家用单色起步价</span></div>
@@ -375,7 +377,7 @@
       <div class="step-card">
         <span class="step-badge">STEP 02 · 切片翻译</span>
         <h4>用切片软件生成打印指令</h4>
-        <p>把下载的 <code>.stl</code> 或 <code>.3mf</code> 拖进 <b>Bambu Studio</b> 或开源的 <b>OrcaSlicer</b>。选好你的机器与耗材，只需检查 <b>5 个核心参数</b>（层高、墙数、填充、支撑、裙边），点「切片」即可看到精确耗时、用料克数和废料预览！</p>
+        <p>把下载的 <code>.stl</code> 或 <code>.3mf</code> 拖进 <b>Bambu Studio</b> 或开源的 <b>OrcaSlicer</b>。选好机器与耗材，新手先懂下方 <b>5 个核心参数</b>，进阶可直接查阅 <a class="inline-link" href="#bambu-studio"><b>第 05 章 Bambu Studio 全参数与 G-code 配置详解</b></a>！</p>
       </div>
       <div class="step-card">
         <span class="step-badge">STEP 03 · 备料与洗板</span>
@@ -534,17 +536,223 @@
 </section>
 
 <!-- =========================================================
-     SECTION 05 · 新手翻车急诊室
+     SECTION 05 · Bambu Studio 配置全解 & 打印机 G-code 实战
+     ========================================================= -->
+<section id="bambu-studio">
+  <div class="wrap">
+    <h2><span class="num">05</span>Bambu Studio 配置全解：参数含义、常用配方与打印机 G-code</h2>
+    <p class="h2sub">打开 Bambu Studio 看到满屏几十个选项直接头大？先别急着背参数——理解左侧栏<strong>「打印机 → 耗材丝 → 工艺」3 层结构</strong>后，每个选项到底管什么、常用值填多少、什么场景该开该关，一查全懂！</p>
+
+    <!-- 3-Tier Architecture Visual -->
+    <div class="stage-box" id="bambuHierarchySlot" style="margin-bottom:18px"></div>
+
+    <div class="grid3" style="margin-bottom:20px">
+      <div class="card card-compact">
+        <h4>🧭 1. 全局 vs 对象 vs 修改器</h4>
+        <p class="muted">左侧工艺栏顶部有 <b>全局 (Global)</b> 与 <b>对象 (Objects)</b> 两个开关：调全盘改「全局」，单改某个零件切「对象」；右键模型选 <b>添加修改器</b> 还能只给螺丝孔区域局部设 4 墙 + 50% 填充！</p>
+      </div>
+      <div class="card card-compact">
+        <h4>🛠️ 2. 顶部 4 大高频宝藏工具</h4>
+        <p class="muted"><b>可变层高</b>（弧顶自动消等高线）、<b>支撑/接缝绘制</b>（指哪打哪不乱长）、<b>切割</b>（大模型一键加销钉拆件）、<b>负零件</b>（不懂建模也能直接挖磁铁槽/穿线孔）。</p>
+      </div>
+      <div class="card card-compact">
+        <h4>🎯 3. 换第三方耗材先跑「校准」</h4>
+        <p class="muted">官方拓竹料自带 RFID 免折腾；买第三方 PLA/PETG 时，点顶部 <b>校准</b> 跑一次「动态流量 (K 值)」与「流量比例」，保存成专属预设，表面光滑度直接追平原厂！</p>
+      </div>
+    </div>
+
+    <!-- INTERACTIVE LAB 05: Bambu Studio Parameter Encyclopedia -->
+    <div class="lab-panel">
+      <div class="lab-header">
+        <div class="lab-title"><span class="lab-badge">INTERACTIVE LAB 05</span>Bambu Studio 全选项参数词典（52 项核心详解）</div>
+        <span class="small-muted">按官方标签页浏览，或直接输入中文/英文/痛点关键词跨分类秒搜</span>
+      </div>
+      <div class="lab-body">
+        <div class="bs-search-bar">
+          <div class="bs-search-input-wrap">
+            <span class="bs-search-ico" aria-hidden="true">🔍</span>
+            <input type="search" id="bsParamSearch" placeholder="搜参数名或场景痛点：如 翘边 / 熨烫 / 孔洞 / 接缝 / Gyroid / Arachne / 风扇 / 省料..." autocomplete="off">
+            <button type="button" class="bs-clear-btn" id="bsParamClear" style="display:none" title="清空搜索">✕</button>
+          </div>
+          <div class="bs-quick-kws">
+            <span class="small-muted">热搜：</span>
+            <button type="button" class="bs-kw-pill" data-bskw="翘边">防翘边</button>
+            <button type="button" class="bs-kw-pill" data-bskw="拉丝">防拉丝</button>
+            <button type="button" class="bs-kw-pill" data-bskw="孔洞">孔偏小</button>
+            <button type="button" class="bs-kw-pill" data-bskw="熨烫">顶面镜面</button>
+            <button type="button" class="bs-kw-pill" data-bskw="接缝">隐藏接缝</button>
+            <button type="button" class="bs-kw-pill" data-bskw="省料">多色省料</button>
+            <button type="button" class="bs-kw-pill" data-bskw="丝绸">丝绸出片</button>
+            <button type="button" class="bs-kw-pill" data-bskw="PETG">PETG</button>
+          </div>
+        </div>
+
+        <div class="seg-tabs" id="bsParamTabs"></div>
+        <div class="bs-meta-banner" id="bsParamMeta"></div>
+        <div class="bs-param-grid" id="bsParamGrid"></div>
+      </div>
+    </div>
+
+    <!-- INTERACTIVE LAB 06: 6 High-Frequency Scenario Presets -->
+    <div class="lab-panel">
+      <div class="lab-header">
+        <div class="lab-title"><span class="lab-badge pink">INTERACTIVE LAB 06</span>6 大高频场景 · Bambu Studio 常用参数一键抄作业</div>
+        <span class="small-muted">不确定参数怎么组合？点选你今天要打的模型类型，直接照着这套值微调！</span>
+      </div>
+      <div class="lab-body">
+        <div class="seg-tabs">
+          <button type="button" class="seg-btn active" data-bspreset="daily">📦 日常收纳小物</button>
+          <button type="button" class="seg-btn" data-bspreset="figure">✨ 手办 / 丝绸高颜值</button>
+          <button type="button" class="seg-btn" data-bspreset="strong">🔩 承重 / 电子外壳</button>
+          <button type="button" class="seg-btn" data-bspreset="lithophane">🖼️ 透光浮雕照片</button>
+          <button type="button" class="seg-btn" data-bspreset="ams_save">🎨 AMS 多色省料</button>
+          <button type="button" class="seg-btn" data-bspreset="vase">🏺 螺旋花瓶 / 灯罩</button>
+        </div>
+
+        <div class="pp-head">
+          <div>
+            <strong id="bsPresetTitle" style="font-size:16.5px"></strong>
+            <p class="muted" id="bsPresetSub" style="margin-top:3px"></p>
+          </div>
+          <div class="pp-badges" id="bsPresetBadges"></div>
+        </div>
+
+        <div class="note ok" style="margin-top:0">
+          <b>🎯 配方核心思路：</b><span id="bsPresetWhy"></span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:130px">所属页签</th>
+                <th style="width:170px">核心参数</th>
+                <th style="width:240px">推荐常用值</th>
+                <th>为什么这样设 / 实操要点</th>
+              </tr>
+            </thead>
+            <tbody id="bsPresetTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         PRINTER SETTINGS & G-CODE CONFIGURATION SUBSECTION
+         ========================================================= -->
+    <div id="gcode" class="post-anchor">
+      <h3>🖨️ 打印机配置详解 &amp; 怎么安全设置 G-code？</h3>
+      <p class="muted" style="margin-bottom:14px">点击 Bambu Studio 左上角「打印机」名称右侧的 <b>✏️（编辑预设）</b>，就能进入打印机硬件与 G-code 配置面板。日常 95% 情况保持拓竹原厂配置就够稳，但当你换装不同口径喷嘴、想静音夜打、埋磁铁暂停或定制自动排风时，下面这些知识会让你彻底进阶！</p>
+
+      <!-- Printer 4 Tabs Inspector -->
+      <div class="card">
+        <div class="seg-tabs" id="bsPrinterTabs" style="margin-bottom:12px"></div>
+        <p class="muted" id="bsPrinterDesc" style="margin-bottom:14px"></p>
+        <div class="bs-printer-grid" id="bsPrinterGrid"></div>
+
+        <h4 style="font-size:15.5px;margin:20px 0 8px">🔧 不同口径喷嘴配置速查（挤出机页切换对应官方预设即可）</h4>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>喷嘴口径</th>
+                <th>材质建议</th>
+                <th>推荐层高范围</th>
+                <th>相对速度</th>
+                <th>最适合的打印场景</th>
+                <th>避坑提醒</th>
+              </tr>
+            </thead>
+            <tbody id="bsNozzleTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- G-code Beginner Primer & Command Table -->
+      <div class="card">
+        <h4 style="font-size:16px;margin-bottom:6px">📜 3 分钟看懂 G-code：打印机到底在读什么指令？</h4>
+        <p class="muted" style="margin-bottom:12px">切片软件本质上是翻译官——把 3D 模型翻译成几万行纯文本坐标指令（<code>.gcode</code>）。记住两条极简规律：<b><code>G</code> 开头管运动与调平</b>，<b><code>M</code> 开头管加热/风扇/暂停等机器硬件</b>，<b>分号 <code>;</code> 后面全是注释</b>（机器自动忽略）。Bambu Studio 还支持 <code>[变量名]</code> 与 <code>{if ...}</code> 条件语法！</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:165px">G-code 指令</th>
+                <th style="width:92px">分类</th>
+                <th style="width:200px">含义</th>
+                <th>作用解析与拓竹专属差异</th>
+              </tr>
+            </thead>
+            <tbody id="bsGcodeCmdTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE LAB 07: Practical G-code Templates -->
+      <div class="lab-panel">
+        <div class="lab-header">
+          <div class="lab-title"><span class="lab-badge">INTERACTIVE LAB 07</span>Bambu Studio 5 大高频 G-code 实战设置模板</div>
+          <span class="small-muted">点选实战场景查看设置路径、逐行中文注释代码，支持一键复制</span>
+        </div>
+        <div class="lab-body">
+          <div class="seg-tabs">
+            <button type="button" class="seg-btn active" data-gcode="pause_magnet">🧲 暂停埋磁铁/换色</button>
+            <button type="button" class="seg-btn" data-gcode="start_tweak">🎛️ 起始 G-code 微调</button>
+            <button type="button" class="seg-btn" data-gcode="end_exhaust">🌬️ 结束自动排风除味</button>
+            <button type="button" class="seg-btn" data-gcode="layer_temptower">🌡️ 换层自动温度塔</button>
+            <button type="button" class="seg-btn" data-gcode="filament_swap">🔄 单色机手动多色</button>
+          </div>
+
+          <div class="bs-gcode-head">
+            <div>
+              <strong id="bsGcodeTitle" style="font-size:16px"></strong>
+              <div class="bs-gcode-path"><b>📍 在哪里设置：</b><span id="bsGcodeWhere"></span></div>
+            </div>
+            <span class="pill cyan" id="bsGcodeBadge"></span>
+          </div>
+
+          <p class="muted" id="bsGcodeSummary" style="margin-bottom:12px"></p>
+
+          <div class="bs-code-box">
+            <div class="bs-code-bar">
+              <span>BAMBU STUDIO // G-CODE SNIPPET</span>
+              <button type="button" class="bs-copy-btn" id="bsGcodeCopy">📋 复制代码</button>
+            </div>
+            <pre><code id="bsGcodePre"></code></pre>
+          </div>
+
+          <div class="diag-block fix" style="margin:14px 0 0">
+            <b>✅ 关键细节与实操注意</b>
+            <ul id="bsGcodeNotes" style="margin-top:6px"></ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Safety Red Lines for Custom G-code -->
+      <div class="note danger" style="margin-bottom:0">
+        🚨 <b>修改打印机 G-code 的 4 条安全红线（改前必读！）</b>
+        <ol style="margin-top:6px">
+          <li><b>永远先「另存为新预设」</b>（例如命名为 <code>Bambu A1 - 静音自定义版</code>），绝不破坏原厂配置，翻车 1 秒切回默认！</li>
+          <li><b>绝不盲目照搬 Marlin/Klipper 网上老代码</b>：比如拓竹暂停用 <code>M400 U1</code>（不是 <code>M600</code>），三路风扇是 <code>M106 P1/P2/P3</code>；写错坐标前务必确认当前是绝对坐标 <code>G90</code> 还是相对坐标 <code>G91</code>，否则有撞机风险！</li>
+          <li><b>Z-offset（<code>G29.1 Z{...}</code>）每次微调严禁超过 <code>±0.02mm</code></b>：小数点少打一个零（如写成 <code>-0.4</code>）会让热喷嘴直接犁废 PEI 打印板！</li>
+          <li><b>先看预览再真机首跑</b>：改完后先切片导出 <code>.gcode</code> 搜索确认变量已正确展开；第一次真机测试起始/结束 G-code 时，人站在机器旁边、随时准备点急停！</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SECTION 06 · 新手翻车急诊室
      ========================================================= -->
 <section id="failures">
   <div class="wrap">
-    <h2><span class="num">05</span>新手翻车急诊室：8 大常见故障一眼自救</h2>
+    <h2><span class="num">06</span>新手翻车急诊室：8 大常见故障一眼自救</h2>
     <p class="h2sub">就算最贵的打印机偶尔也会遇到炒面、翘边或拉丝。遇到问题别慌，点选你看到的画面，10 秒找到病根与一招立解方案！</p>
 
-    <!-- INTERACTIVE LAB 5 -->
+    <!-- INTERACTIVE LAB 8 -->
     <div class="lab-panel">
       <div class="lab-header">
-        <div class="lab-title"><span class="lab-badge pink">INTERACTIVE LAB 05</span>3D 打印翻车诊断仪</div>
+        <div class="lab-title"><span class="lab-badge pink">INTERACTIVE LAB 08</span>3D 打印翻车诊断仪</div>
         <span class="small-muted">点击下方任意故障卡片查看示意图、原因与修复步骤</span>
       </div>
       <div class="lab-body">
@@ -564,11 +772,11 @@
 </section>
 
 <!-- =========================================================
-     SECTION 06 · 居家摆放、健康安全与日常维护
+     SECTION 07 · 居家摆放、健康安全与日常维护
      ========================================================= -->
 <section id="care">
   <div class="wrap">
-    <h2><span class="num">06</span>居家摆放、健康安全与省心保养要点</h2>
+    <h2><span class="num">07</span>居家摆放、健康安全与省心保养要点</h2>
     <p class="h2sub">打算在家里长期愉快地玩 3D 打印，这 4 个生活细节一定要在开机前就安排妥当。</p>
 
     <div class="grid2">
@@ -616,11 +824,11 @@
 </section>
 
 <!-- =========================================================
-     SECTION 07 · 个人定制新手 7 天上手打卡清单
+     SECTION 08 · 个人定制新手 7 天上手打卡清单
      ========================================================= -->
 <section id="checklist">
   <div class="wrap">
-    <h2><span class="num">07</span>零基础 7 天上手打卡清单（先体验再买机，绝不吃灰！）</h2>
+    <h2><span class="num">08</span>零基础 7 天上手打卡清单（先体验再买机，绝不吃灰！）</h2>
     <p class="h2sub">不知道怎么迈出第一步？照着下面 10 项循序渐进打卡（进度自动保存在你的浏览器本地），先 0 元摸透软件，再开心开箱造物！</p>
 
     <div class="progwrap">
@@ -683,6 +891,7 @@
 </footer>
 
 <script src="diagrams.js"></script>
+<script src="bambu-studio.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
